@@ -1,0 +1,126 @@
+<?php
+/**
+ * Lesson Model
+ */
+
+require_once __DIR__ . '/../config/database.php';
+
+class Lesson {
+    public static function getAll(?string $level = null, ?int $categoryId = null, ?string $search = null): array {
+        $db = Database::getConnection();
+        $sql = "SELECT l.*, c.name as category_name, c.slug as category_slug 
+                FROM lessons l 
+                LEFT JOIN categories c ON l.category_id = c.id 
+                WHERE 1=1";
+        $params = [];
+
+        if (!empty($level) && $level !== 'ALL') {
+            $sql .= " AND l.level = ?";
+            $params[] = $level;
+        }
+
+        if (!empty($categoryId)) {
+            $sql .= " AND l.category_id = ?";
+            $params[] = $categoryId;
+        }
+
+        if (!empty($search)) {
+            $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ?)";
+            $searchTerm = "%$search%";
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
+            $params[] = $searchTerm;
+        }
+
+        $sql .= " ORDER BY l.id DESC";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public static function findById(int $id): ?array {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("SELECT l.*, c.name as category_name 
+                              FROM lessons l 
+                              LEFT JOIN categories c ON l.category_id = c.id 
+                              WHERE l.id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        if ($row) {
+            $row['sentences_data'] = json_decode($row['sentences'], true) ?? [];
+        }
+        return $row ?: null;
+    }
+
+    public static function findBySlug(string $slug): ?array {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("SELECT l.*, c.name as category_name 
+                              FROM lessons l 
+                              LEFT JOIN categories c ON l.category_id = c.id 
+                              WHERE l.slug = ?");
+        $stmt->execute([$slug]);
+        $row = $stmt->fetch();
+        if ($row) {
+            $row['sentences_data'] = json_decode($row['sentences'], true) ?? [];
+        }
+        return $row ?: null;
+    }
+
+    public static function create(array $data): int {
+        $db = Database::getConnection();
+        
+        $title = trim($data['title']);
+        $slug = self::slugify($title) . '-' . time();
+        $level = in_array($data['level'], ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) ? $data['level'] : 'B1';
+        $categoryId = !empty($data['category_id']) ? (int)$data['category_id'] : 1;
+        $description = trim($data['description'] ?? '');
+        $content = trim($data['content']);
+        $audioSource = $data['audio_source'] ?? 'tts';
+        $audioUrl = !empty($data['audio_url']) ? trim($data['audio_url']) : null;
+
+        $sentences = Database::splitSentences($content);
+        $totalWords = str_word_count($content);
+
+        $stmt = $db->prepare("INSERT INTO lessons 
+            (category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        
+        $stmt->execute([
+            $categoryId,
+            $title,
+            $slug,
+            $level,
+            $description,
+            $content,
+            json_encode($sentences, JSON_UNESCAPED_UNICODE),
+            $audioSource,
+            $audioUrl,
+            $totalWords
+        ]);
+
+        return (int)$db->lastInsertId();
+    }
+
+    public static function incrementViews(int $id): void {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("UPDATE lessons SET views_count = views_count + 1 WHERE id = ?");
+        $stmt->execute([$id]);
+    }
+
+    public static function getCount(): int {
+        $db = Database::getConnection();
+        return (int)$db->query("SELECT COUNT(*) FROM lessons")->fetchColumn();
+    }
+
+    private static function slugify(string $text): string {
+        $text = preg_replace('~[^\pL\d]+~u', '-', $text);
+        $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
+        $text = preg_replace('~[^-\w]+~', '', $text);
+        $text = trim($text, '-');
+        $text = preg_replace('~-+~', '-', $text);
+        $text = strtolower($text);
+        return empty($text) ? 'lesson' : $text;
+    }
+}
+

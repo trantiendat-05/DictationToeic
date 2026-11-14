@@ -1,0 +1,28 @@
+# ===================================================
+# DictaFlow - Git Ignore Configuration
+# ===================================================
+
+# Audio Files (Dung lượng lớn ~309MB, nên để trên Drive/OneDrive nếu public repo)
+# Bỏ comment dòng dưới nếu muốn loại trừ toàn bộ thư mục AUDIO khi push lên GitHub:
+# AUDIO/
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.venv
+env/
+venv/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.bak
+
+# Logs
+*.log
+
