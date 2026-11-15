@@ -51,6 +51,13 @@ class DictationEngine {
             resumeBanner: document.getElementById('resumeBanner'),
             resumeSentenceNum: document.getElementById('resumeSentenceNum'),
             btnRestartLesson: document.getElementById('btnRestartLesson'),
+            sentenceSidebar: document.getElementById('sentenceSidebar'),
+            sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+            sentenceNavList: document.getElementById('sentenceNavList'),
+            sidebarProgressCount: document.getElementById('sidebarProgressCount'),
+            btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+            btnCloseSidebarMobile: document.getElementById('btnCloseSidebarMobile'),
+            mobileSentenceIndicator: document.getElementById('mobileSentenceIndicator'),
             btnPlay: document.getElementById('btnPlay'),
             btnRepeat: document.getElementById('btnRepeat'),
             speedSelect: document.getElementById('speedSelect'),
@@ -74,6 +81,7 @@ class DictationEngine {
         };
 
         this.bindEvents();
+        this.renderSentenceNavList();
 
         // Khôi phục tiến độ nếu có (hoặc bắt đầu từ câu 0)
         this.initProgressAndStart();
@@ -202,6 +210,7 @@ class DictationEngine {
         }
 
         this.loadSentence(0);
+        this.updateSentenceNavList();
     }
 
     initVoice() {
@@ -262,6 +271,17 @@ class DictationEngine {
         // Sang câu tiếp theo
         this.dom.btnNext.addEventListener('click', () => this.nextSentence());
 
+        // Mở / Đóng menu danh sách câu trên điện thoại
+        if (this.dom.btnToggleSidebar) {
+            this.dom.btnToggleSidebar.addEventListener('click', () => this.toggleMobileSidebar());
+        }
+        if (this.dom.btnCloseSidebarMobile) {
+            this.dom.btnCloseSidebarMobile.addEventListener('click', () => this.closeMobileSidebar());
+        }
+        if (this.dom.sidebarBackdrop) {
+            this.dom.sidebarBackdrop.addEventListener('click', () => this.closeMobileSidebar());
+        }
+
         // Phím tắt (chủ yếu cho máy tính, trên điện thoại hỗ trợ chạm mượt mà)
         document.addEventListener('keydown', (e) => this.handleHotkeys(e));
 
@@ -272,6 +292,113 @@ class DictationEngine {
                 this.adjustWordBoxWidths();
             }, 200);
         });
+    }
+
+    toggleMobileSidebar() {
+        if (!this.dom.sentenceSidebar) return;
+        if (this.dom.sentenceSidebar.classList.contains('sidebar-open')) {
+            this.closeMobileSidebar();
+        } else {
+            this.openMobileSidebar();
+        }
+    }
+
+    openMobileSidebar() {
+        if (this.dom.sentenceSidebar) this.dom.sentenceSidebar.classList.add('sidebar-open');
+        if (this.dom.sidebarBackdrop) this.dom.sidebarBackdrop.classList.add('backdrop-active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    closeMobileSidebar() {
+        if (this.dom.sentenceSidebar) this.dom.sentenceSidebar.classList.remove('sidebar-open');
+        if (this.dom.sidebarBackdrop) this.dom.sidebarBackdrop.classList.remove('backdrop-active');
+        document.body.style.overflow = '';
+    }
+
+    renderSentenceNavList() {
+        if (!this.dom.sentenceNavList) return;
+        this.dom.sentenceNavList.innerHTML = '';
+
+        this.sentences.forEach((s, idx) => {
+            const item = document.createElement('div');
+            item.className = 'sentence-nav-item';
+            item.id = `nav_item_${idx}`;
+            item.dataset.index = idx;
+
+            const left = document.createElement('div');
+            left.className = 'sentence-nav-item-left';
+
+            const label = document.createElement('div');
+            label.className = 'sentence-nav-label';
+            const labelText = s.label || `Câu ${idx + 1}`;
+            label.textContent = labelText;
+            label.title = labelText;
+
+            const snippet = document.createElement('div');
+            snippet.className = 'sentence-nav-snippet';
+            const wordCount = s.word_count || (s.text ? s.text.trim().split(/\s+/).length : 0);
+            snippet.textContent = `${wordCount} từ`;
+
+            left.appendChild(label);
+            left.appendChild(snippet);
+
+            const badge = document.createElement('span');
+            badge.className = 'nav-acc-badge state-pending';
+            badge.id = `nav_badge_${idx}`;
+            badge.textContent = '○';
+
+            item.appendChild(left);
+            item.appendChild(badge);
+
+            item.addEventListener('click', () => {
+                this.loadSentence(idx);
+                this.closeMobileSidebar();
+            });
+
+            this.dom.sentenceNavList.appendChild(item);
+        });
+    }
+
+    updateSentenceNavList() {
+        if (!this.dom.sentenceNavList) return;
+
+        let completedCount = 0;
+
+        this.sentences.forEach((s, idx) => {
+            const item = document.getElementById(`nav_item_${idx}`);
+            const badge = document.getElementById(`nav_badge_${idx}`);
+            if (!item || !badge) return;
+
+            // Đánh dấu câu đang làm
+            if (idx === this.currentIndex) {
+                item.classList.add('active');
+                try {
+                    item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } catch (e) {}
+            } else {
+                item.classList.remove('active');
+            }
+
+            // Đánh dấu câu đã hoàn thành và điểm số
+            const saved = this.savedSentenceState[idx];
+            if (saved && saved.isChecked) {
+                completedCount++;
+                const acc = saved.accuracy !== undefined ? saved.accuracy : 100;
+                badge.textContent = `${acc}%`;
+                badge.className = `nav-acc-badge ${acc >= 80 ? 'state-correct' : (acc >= 60 ? 'state-warning' : 'state-error')}`;
+            } else {
+                badge.textContent = '○';
+                badge.className = 'nav-acc-badge state-pending';
+            }
+        });
+
+        // Cập nhật số đếm tiến độ
+        if (this.dom.sidebarProgressCount) {
+            this.dom.sidebarProgressCount.textContent = `${completedCount}/${this.totalSentences}`;
+        }
+        if (this.dom.mobileSentenceIndicator) {
+            this.dom.mobileSentenceIndicator.textContent = `${this.currentIndex + 1}/${this.totalSentences}`;
+        }
     }
 
     handleHotkeys(e) {
@@ -349,6 +476,9 @@ class DictationEngine {
 
         // Render Word-by-Word Input Boxes
         this.renderWordBoxes(currentSentence.text);
+
+        // Cập nhật trạng thái câu đang chọn trên thanh menu bên trái
+        this.updateSentenceNavList();
 
         // Kiểm tra xem câu này đã từng làm trước đó chưa
         const saved = this.savedSentenceState[this.currentIndex];
@@ -721,6 +851,9 @@ class DictationEngine {
 
         // TỰ ĐỘNG LƯU TIẾN ĐỘ NGAY LẬP TỨC VÀO LOCALSTORAGE VÀ SERVER
         this.persistProgress();
+
+        // Cập nhật trạng thái điểm số câu vừa kiểm tra lên thanh menu bên trái
+        this.updateSentenceNavList();
 
         // Cập nhật giao diện đối chiếu
         this.dom.accuracyBadge.textContent = `${accuracy}% ĐỘ CHÍNH XÁC`;
