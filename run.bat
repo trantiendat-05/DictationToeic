@@ -1,4 +1,5 @@
 @echo off
+cd /d "%~dp0"
 title DictaFlow - Minimalist English Dictation Platform
 echo ===================================================
 echo Starting DictaFlow on http://localhost:8000
