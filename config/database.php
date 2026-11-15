@@ -23,6 +23,8 @@ class Database {
                     if ($isNew) {
                         self::initializeSchema(self::$instance);
                         self::seedInitialData(self::$instance);
+                    } else {
+                        self::runMigrations(self::$instance);
                     }
                 } catch (PDOException $e) {
                     die("Database SQLite Connection Error: " . $e->getMessage());
@@ -75,6 +77,7 @@ class Database {
 
         CREATE TABLE IF NOT EXISTS practice_records (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id VARCHAR(64) NULL,
             lesson_id INTEGER,
             mode VARCHAR(30) DEFAULT 'sentence_by_sentence',
             accuracy_rate REAL NOT NULL,
@@ -87,6 +90,20 @@ class Database {
             FOREIGN KEY (lesson_id) REFERENCES lessons(id)
         );
 
+        CREATE TABLE IF NOT EXISTS user_progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id VARCHAR(64) NOT NULL,
+            lesson_id INTEGER NOT NULL,
+            current_index INTEGER DEFAULT 0,
+            total_sentences INTEGER DEFAULT 0,
+            completed_count INTEGER DEFAULT 0,
+            saved_state TEXT,
+            results_json TEXT,
+            is_finished INTEGER DEFAULT 0,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, lesson_id)
+        );
+
         CREATE TABLE IF NOT EXISTS user_notes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             word VARCHAR(100) NOT NULL,
@@ -97,6 +114,38 @@ class Database {
         );
 SQL;
         $db->exec($schema);
+    }
+
+    private static function runMigrations(PDO $db): void {
+        try {
+            $cols = $db->query("PRAGMA table_info(practice_records)")->fetchAll();
+            $hasUserId = false;
+            foreach ($cols as $col) {
+                if ($col['name'] === 'user_id') {
+                    $hasUserId = true;
+                    break;
+                }
+            }
+            if (!$hasUserId) {
+                $db->exec("ALTER TABLE practice_records ADD COLUMN user_id VARCHAR(64) NULL");
+            }
+
+            $db->exec("CREATE TABLE IF NOT EXISTS user_progress (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id VARCHAR(64) NOT NULL,
+                lesson_id INTEGER NOT NULL,
+                current_index INTEGER DEFAULT 0,
+                total_sentences INTEGER DEFAULT 0,
+                completed_count INTEGER DEFAULT 0,
+                saved_state TEXT,
+                results_json TEXT,
+                is_finished INTEGER DEFAULT 0,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, lesson_id)
+            )");
+        } catch (PDOException $e) {
+            // Log or ignore migration conflicts
+        }
     }
 
     private static function seedInitialData(PDO $db): void {

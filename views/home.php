@@ -8,26 +8,26 @@ require __DIR__ . '/layouts/header.php';
     <section class="hero-section">
         <h1 class="hero-title">Luyện Nghe Chép Chính Tả</h1>
         <p class="hero-subtitle">
-            Lắng nghe trực tiếp audio giọng bản xứ chuẩn. Từng từ được chia thành các ô nhập liệu riêng biệt, hỗ trợ phím Space nhảy từ mượt mà, gợi ý từng ô thông minh và canh mốc thời gian phát âm thanh chuẩn xác.
+            Lắng nghe trực tiếp audio giọng bản xứ chuẩn. Từng từ được chia thành các ô nhập liệu riêng biệt, hỗ trợ phím Space nhảy từ mượt mà, gợi ý từng ô thông minh và tự động lưu tiến độ.
         </p>
 
         <!-- STATS BAR -->
         <div class="stats-bar">
             <div class="stat-item">
                 <div class="stat-num"><?= $stats['total_lessons'] ?></div>
-                <div class="stat-label">Bài học 2026</div>
+                <div class="stat-label">Tổng bài học</div>
             </div>
             <div class="stat-item">
                 <div class="stat-num"><?= $stats['total_sessions'] ?></div>
-                <div class="stat-label">Lượt đã luyện tập</div>
+                <div class="stat-label">Lượt bạn đã làm</div>
             </div>
             <div class="stat-item">
                 <div class="stat-num"><?= $stats['total_words'] ?></div>
-                <div class="stat-label">Số từ đã chép</div>
+                <div class="stat-label">Số từ bạn đã chép</div>
             </div>
             <div class="stat-item">
                 <div class="stat-num"><?= $stats['average_accuracy'] ?>%</div>
-                <div class="stat-label">Độ chính xác TB</div>
+                <div class="stat-label">Độ chính xác của bạn</div>
             </div>
         </div>
     </section>
@@ -38,11 +38,11 @@ require __DIR__ . '/layouts/header.php';
             <a href="index.php" class="level-filter-btn <?= empty($_GET['q']) ? 'active' : '' ?>">
                 TẤT CẢ
             </a>
-            <a href="index.php" class="level-filter-btn <?= (empty($_GET['q']) || strpos($_GET['q'], 'Test') !== false) ? 'active' : '' ?>">
+            <a href="index.php?q=Test" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === 'Test') ? 'active' : '' ?>">
                 2026
             </a>
 
-            <select onchange="window.location.href=this.value;" class="level-filter-btn" style="cursor:pointer;outline:none;font-family:inherit;font-weight:700;padding:6px 12px;">
+            <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn đề thi">
                 <option value="index.php" <?= empty($_GET['q']) ? 'selected' : '' ?>>-- Lọc theo Test (1 - 8) --</option>
                 <?php for($i = 1; $i <= 8; $i++): 
                     $tVal = "Test $i";
@@ -56,16 +56,17 @@ require __DIR__ . '/layouts/header.php';
         </div>
 
         <form action="index.php" method="GET" class="search-box">
-            <input type="search" name="q" placeholder="Tìm theo Part 1, Part 2..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
-            <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+            <input type="search" name="q" placeholder="Tìm theo Part 1, Part 2..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" class="search-input">
+            <button type="submit" class="btn btn-primary btn-sm btn-search">Tìm kiếm</button>
         </form>
     </div>
 
     <!-- LESSONS GRID -->
     <?php if (empty($lessons)): ?>
-        <div class="card" style="text-align:center;padding:60px 20px;margin-bottom:60px;">
-            <h3 style="margin-bottom:12px;">Không tìm thấy bài học nào phù hợp</h3>
-            <p style="color:var(--text-secondary);margin-bottom:20px;">Thử thay đổi từ khóa tìm kiếm để khám phá các bài luyện Test 1 - 8.</p>
+        <div class="card empty-state-card">
+            <div class="empty-state-icon">🔍</div>
+            <h3 class="empty-state-title">Không tìm thấy bài học nào phù hợp</h3>
+            <p class="empty-state-desc">Thử thay đổi từ khóa tìm kiếm để khám phá các bài luyện Test 1 - 8.</p>
             <a href="index.php" class="btn btn-primary">Xem Tất Cả Bài Học</a>
         </div>
     <?php else: ?>
@@ -75,6 +76,7 @@ require __DIR__ . '/layouts/header.php';
                     <div>
                         <div class="lesson-card-header">
                             <span class="badge">2026</span>
+                            <span class="badge badge-subtle"><?= $l['total_words'] ?> TỪ</span>
                         </div>
                         <h2 class="lesson-title"><?= htmlspecialchars($l['title']) ?></h2>
                         <p class="lesson-desc"><?= htmlspecialchars($l['description']) ?></p>
@@ -82,11 +84,11 @@ require __DIR__ . '/layouts/header.php';
 
                     <div>
                         <div class="lesson-meta">
-                            <span><?= $l['total_words'] ?> TỪ VỰNG</span>
                             <span>AUDIO ĐỀ THI THẬT</span>
+                            <span>GIỌNG BẢN XỨ</span>
                         </div>
                         <div style="margin-top:16px;">
-                            <a href="index.php?route=practice&id=<?= $l['id'] ?>" class="btn btn-primary" style="width:100%;">
+                            <a href="index.php?route=practice&id=<?= $l['id'] ?>" class="btn btn-primary btn-start-lesson">
                                 Bắt Đầu Luyện Chép ➔
                             </a>
                         </div>

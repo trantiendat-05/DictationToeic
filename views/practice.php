@@ -8,16 +8,16 @@ require __DIR__ . '/layouts/header.php';
         <!-- PRACTICE HEADER -->
         <div class="practice-header">
             <div>
-                <a href="index.php" style="font-size:0.8rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.5px;">
+                <a href="index.php" class="back-link">
                     ← Quay lại danh sách bài học
                 </a>
-                <h1 style="font-size:1.5rem;font-weight:800;margin-top:6px;"><?= htmlspecialchars($lesson['title']) ?></h1>
+                <h1 class="practice-lesson-title"><?= htmlspecialchars($lesson['title']) ?></h1>
                 <div class="practice-meta-tags">
                     <span class="badge"><?= htmlspecialchars($lesson['category_name'] ?? '2026') ?></span>
                     <span class="badge"><?= $lesson['total_words'] ?> TỔNG SỐ TỪ</span>
                 </div>
             </div>
-            <div>
+            <div class="practice-header-right">
                 <div class="progress-info">
                     CÂU <span id="currentSentenceIndex">1</span> / <span id="totalSentencesCount"><?= count($lesson['sentences_data']) ?></span>
                 </div>
@@ -30,26 +30,37 @@ require __DIR__ . '/layouts/header.php';
             <div id="progressBar" class="progress-bar-fill"></div>
         </div>
 
+        <!-- RESUME PROGRESS BANNER -->
+        <div id="resumeBanner" class="resume-banner" style="display:none;">
+            <div class="resume-banner-text">
+                <span class="resume-badge">TIẾN ĐỘ ĐANG LÀM DỞ</span>
+                <span>Tự động tiếp tục từ câu <strong id="resumeSentenceNum">1</strong></span>
+            </div>
+            <button id="btnRestartLesson" class="btn btn-sm btn-restart-subtle" title="Bắt đầu lại bài học này từ câu 1">
+                ↺ Làm lại từ đầu
+            </button>
+        </div>
+
         <!-- MAIN WORKSPACE -->
         <div id="practiceWorkspace">
             <!-- AUDIO CONTROLLER TOOLBAR -->
             <div class="audio-toolbar">
                 <div class="audio-controls-group">
-                    <button id="btnPlay" class="btn btn-primary btn-sm" title="Phát hoặc nghe lại (Ctrl+Space)">
+                    <button id="btnPlay" class="btn btn-primary btn-sm btn-play-audio" title="Phát hoặc nghe lại (Ctrl+Space)">
                         ▶ Nghe câu
                     </button>
                     <button id="btnRepeat" class="btn btn-sm" title="Nghe lại câu từ đầu">
                         ⟲ Nghe lại
                     </button>
                     <select id="speedSelect" class="speed-select" title="Tốc độ phát">
-                        <option value="0.75">0.75x (Chậm)</option>
-                        <option value="1.0" selected>1.0x (Chuẩn)</option>
-                        <option value="1.25">1.25x (Nhanh)</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1.0" selected>1.0x</option>
+                        <option value="1.25">1.25x</option>
                     </select>
                 </div>
 
                 <div class="audio-controls-group">
-                    <button id="btnHint" class="btn btn-sm" title="Bật gợi ý (Alt+H)">
+                    <button id="btnHint" class="btn btn-sm btn-hint-box" title="Bật gợi ý (Alt+H)">
                         💡 Gợi ý
                     </button>
                 </div>
@@ -59,7 +70,7 @@ require __DIR__ . '/layouts/header.php';
             <div class="input-zone">
                 <div class="input-label">
                     <span>Nghe và gõ từng từ vào các ô tương ứng:</span>
-                    <span style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-muted);">
+                    <span class="input-label-hint">
                         SPACE ĐỂ SANG TỪ TIẾP • ENTER ĐỂ KIỂM TRA
                     </span>
                 </div>
@@ -71,16 +82,16 @@ require __DIR__ . '/layouts/header.php';
                 </div>
             </div>
 
-            <!-- ACTION BUTTONS -->
-            <div style="display:flex;gap:12px;align-items:center;">
-                <button id="btnPrev" class="btn btn-lg" style="min-width:140px;" title="Quay lại câu trước (Alt+B)">
-                    ← Câu trước
+            <!-- ACTION BUTTONS (RESPONSIVE) -->
+            <div class="practice-action-bar">
+                <button id="btnPrev" class="btn btn-lg btn-action-prev" title="Quay lại câu trước (Alt+B)">
+                    ← <span class="btn-text-label">Câu trước</span>
                 </button>
-                <button id="btnCheck" class="btn btn-primary btn-lg" style="flex:1;">
-                    Kiểm Tra Câu (Enter) ➔
+                <button id="btnCheck" class="btn btn-primary btn-lg btn-action-main">
+                    Kiểm Tra Câu <span class="hotkey-hint">(Enter)</span> ➔
                 </button>
-                <button id="btnNext" class="btn btn-primary btn-lg" style="flex:1;display:none;">
-                    Sang Câu Tiếp Theo (Enter) ➔
+                <button id="btnNext" class="btn btn-primary btn-lg btn-action-main" style="display:none;">
+                    Sang Câu Tiếp Theo <span class="hotkey-hint">(Enter)</span> ➔
                 </button>
             </div>
 
@@ -102,7 +113,7 @@ require __DIR__ . '/layouts/header.php';
                 </div>
             </div>
 
-            <!-- HOTKEYS HELPER -->
+            <!-- HOTKEYS HELPER (ẨN TRÊN ĐIỆN THOẠI) -->
             <div class="hotkeys-helper">
                 <div class="hotkey-item"><kbd>Ctrl</kbd> + <kbd>Space</kbd> Phát / Nghe lại</div>
                 <div class="hotkey-item"><kbd>Space</kbd> Sang ô từ tiếp</div>
@@ -136,7 +147,7 @@ require __DIR__ . '/layouts/header.php';
                 </div>
             </div>
 
-            <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;">
+            <div class="result-actions-group">
                 <button onclick="window.location.reload();" class="btn btn-primary">
                     ↺ Luyện Lại Bài Này
                 </button>
@@ -155,9 +166,11 @@ require __DIR__ . '/layouts/header.php';
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const sentences = <?= json_encode($lesson['sentences_data'], JSON_UNESCAPED_UNICODE) ?>;
+        const savedProgress = <?= json_encode($savedProgress ?? null, JSON_UNESCAPED_UNICODE) ?>;
         new DictationEngine({
             lessonId: <?= (int)$lesson['id'] ?>,
-            sentences: sentences
+            sentences: sentences,
+            savedProgress: savedProgress
         });
     });
 </script>

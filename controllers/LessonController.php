@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../models/Lesson.php';
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/PracticeRecord.php';
+require_once __DIR__ . '/../services/UserService.php';
 
 class LessonController {
     public function index(): void {
@@ -15,7 +16,9 @@ class LessonController {
 
         $lessons = Lesson::getAll($level, $categoryId, $search);
         $categories = Category::getAll();
-        $stats = PracticeRecord::getStats();
+        
+        $userId = UserService::getUserId();
+        $stats = PracticeRecord::getStats($userId);
 
         require __DIR__ . '/../views/home.php';
     }
@@ -57,4 +60,3 @@ class LessonController {
         exit;
     }
 }
-

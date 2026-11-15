@@ -23,7 +23,7 @@ require __DIR__ . '/layouts/header.php';
             </div>
         <?php endif; ?>
 
-        <form action="index.php?route=store" method="POST" class="card card-solid" style="padding:32px;">
+        <form action="index.php?route=store" method="POST" class="card card-solid" style="padding:24px;">
             <div style="margin-bottom:20px;">
                 <label style="display:block;font-size:0.85rem;font-weight:700;text-transform:uppercase;margin-bottom:6px;">
                     Tiêu đề bài học *
@@ -31,7 +31,7 @@ require __DIR__ . '/layouts/header.php';
                 <input type="text" name="title" required placeholder="Ví dụ: Tin Tức Công Nghệ: Sự Phát Triển Của Trí Tuệ Nhân Tạo" autofocus>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+            <div class="form-grid-2">
                 <div>
                     <label style="display:block;font-size:0.85rem;font-weight:700;text-transform:uppercase;margin-bottom:6px;">
                         Cấp độ khó

@@ -1,6 +1,11 @@
 /**
  * DictaFlow - Granular Word-by-Word Dictation Engine
- * Handles Word Input Boxes, Progressive Hint, Real Audio MP3 Trimming, and Instant Scoring
+ * Features:
+ * - Word Input Boxes with adaptive mobile responsive sizing
+ * - Automatic Per-Sentence Progress Persistence (LocalStorage + Cloud Sync)
+ * - Seamless Resume & Restart Functionality
+ * - Multi-user Identity Isolation
+ * - Progressive Hint & Instant Realtime Scoring
  */
 
 class DictationEngine {
@@ -15,11 +20,10 @@ class DictationEngine {
         this.wordUnits = [];
         this.isChecked = false;
         this.savedSentenceState = {};
+        this.initialSavedProgress = config.savedProgress || null;
 
-        // TTS Voice fallback
-        this.voice = null;
-        this.synth = window.speechSynthesis;
-        this.initVoice();
+        // User Identity Sync
+        this.userId = this.initUserIdentity();
 
         // Native Audio Player for Real MP3 Files
         this.audioPlayer = new Audio();
@@ -33,12 +37,20 @@ class DictationEngine {
             }
         });
 
+        // TTS Voice fallback
+        this.voice = null;
+        this.synth = window.speechSynthesis;
+        this.initVoice();
+
         // DOM elements
         this.dom = {
             currentSentenceIndex: document.getElementById('currentSentenceIndex'),
             totalSentencesCount: document.getElementById('totalSentencesCount'),
             sentenceLabel: document.getElementById('sentenceLabel'),
             progressBar: document.getElementById('progressBar'),
+            resumeBanner: document.getElementById('resumeBanner'),
+            resumeSentenceNum: document.getElementById('resumeSentenceNum'),
+            btnRestartLesson: document.getElementById('btnRestartLesson'),
             btnPlay: document.getElementById('btnPlay'),
             btnRepeat: document.getElementById('btnRepeat'),
             speedSelect: document.getElementById('speedSelect'),
@@ -62,6 +74,133 @@ class DictationEngine {
         };
 
         this.bindEvents();
+
+        // Khôi phục tiến độ nếu có (hoặc bắt đầu từ câu 0)
+        this.initProgressAndStart();
+    }
+
+    /**
+     * Đồng bộ User ID qua Cookie và LocalStorage để nhận diện độc lập từng thiết bị
+     */
+    initUserIdentity() {
+        const getCookie = (name) => {
+            const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+            return v ? v[2] : null;
+        };
+
+        let uid = getCookie('dictaflow_uid');
+        if (!uid) {
+            uid = localStorage.getItem('dictaflow_uid');
+            if (uid) {
+                document.cookie = `dictaflow_uid=${uid};path=/;max-age=31536000;SameSite=Lax`;
+            }
+        } else {
+            localStorage.setItem('dictaflow_uid', uid);
+        }
+        return uid || '';
+    }
+
+    getUserId() {
+        return this.userId || localStorage.getItem('dictaflow_uid') || '';
+    }
+
+    /**
+     * Khôi phục tiến độ đã lưu từ Server hoặc LocalStorage
+     */
+    initProgressAndStart() {
+        let savedState = null;
+        let savedResults = null;
+        let targetIndex = 0;
+
+        // 1. Thử lấy từ dữ liệu Server truyền xuống
+        if (this.initialSavedProgress && !this.initialSavedProgress.is_finished) {
+            try {
+                if (this.initialSavedProgress.saved_state) {
+                    savedState = typeof this.initialSavedProgress.saved_state === 'string'
+                        ? JSON.parse(this.initialSavedProgress.saved_state)
+                        : this.initialSavedProgress.saved_state;
+                }
+                if (this.initialSavedProgress.results_json) {
+                    savedResults = typeof this.initialSavedProgress.results_json === 'string'
+                        ? JSON.parse(this.initialSavedProgress.results_json)
+                        : this.initialSavedProgress.results_json;
+                }
+            } catch (e) {
+                console.warn('Lỗi đọc tiến độ từ server:', e);
+            }
+        }
+
+        // 2. Kiểm tra LocalStorage (nếu mới hơn hoặc server chưa có)
+        try {
+            const localRaw = localStorage.getItem(`dictaflow_progress_${this.lessonId}`);
+            if (localRaw) {
+                const localData = JSON.parse(localRaw);
+                if (localData && localData.savedSentenceState && Object.keys(localData.savedSentenceState).length > 0) {
+                    savedState = localData.savedSentenceState;
+                    savedResults = localData.results || [];
+                }
+            }
+        } catch (e) {
+            console.warn('Lỗi đọc tiến độ từ LocalStorage:', e);
+        }
+
+        // 3. Nếu có trạng thái đã làm
+        if (savedState && Object.keys(savedState).length > 0) {
+            this.savedSentenceState = savedState;
+            this.results = savedResults || [];
+
+            // Tìm câu đầu tiên chưa làm (hoặc câu tiếp theo sau câu đã làm gần nhất)
+            for (let i = 0; i < this.totalSentences; i++) {
+                if (this.savedSentenceState[i] && this.savedSentenceState[i].isChecked) {
+                    targetIndex = i + 1;
+                } else {
+                    targetIndex = i;
+                    break;
+                }
+            }
+
+            if (targetIndex >= this.totalSentences) {
+                targetIndex = this.totalSentences - 1;
+            }
+
+            // Hiển thị banner khôi phục nếu đang ở câu > 0
+            if (targetIndex > 0 && this.dom.resumeBanner) {
+                if (this.dom.resumeSentenceNum) {
+                    this.dom.resumeSentenceNum.textContent = targetIndex + 1;
+                }
+                this.dom.resumeBanner.style.display = 'flex';
+            }
+        }
+
+        this.loadSentence(targetIndex);
+    }
+
+    /**
+     * Bắt đầu lại bài học từ câu 1
+     */
+    restartLesson() {
+        if (!confirm('Bạn có chắc chắn muốn làm lại bài học này từ đầu không?')) {
+            return;
+        }
+
+        this.savedSentenceState = {};
+        this.results = [];
+        this.startTime = Date.now();
+
+        try {
+            localStorage.removeItem(`dictaflow_progress_${this.lessonId}`);
+        } catch (e) {}
+
+        // Báo server xóa tiến độ
+        fetch(`index.php?route=api/clear-progress&lesson_id=${this.lessonId}`, {
+            method: 'POST',
+            headers: { 'X-User-Id': this.getUserId() }
+        }).catch(() => {});
+
+        if (this.dom.resumeBanner) {
+            this.dom.resumeBanner.style.display = 'none';
+        }
+
         this.loadSentence(0);
     }
 
@@ -80,7 +219,7 @@ class DictationEngine {
     }
 
     bindEvents() {
-        // Play / Pause
+        // Nút phát/nghe audio
         this.dom.btnPlay.addEventListener('click', () => {
             const currentSentence = this.sentences[this.currentIndex];
             const audioUrl = currentSentence.audio_url || currentSentence.audioUrl;
@@ -92,10 +231,10 @@ class DictationEngine {
             }
         });
 
-        // Repeat sentence
+        // Nghe lại từ đầu
         this.dom.btnRepeat.addEventListener('click', () => this.speakCurrentSentence());
 
-        // Speed change
+        // Thay đổi tốc độ
         this.dom.speedSelect.addEventListener('change', (e) => {
             this.rate = parseFloat(e.target.value);
             if (this.audioPlayer) {
@@ -104,22 +243,35 @@ class DictationEngine {
             this.speakCurrentSentence();
         });
 
-        // Progressive Hint (Gợi ý từng ô chưa đúng hoặc chưa nhập)
+        // Gợi ý từng ô
         this.dom.btnHint.addEventListener('click', () => this.triggerProgressiveHint());
 
-        // Previous sentence (Quay lại câu trước)
+        // Nút quay lại câu trước
         if (this.dom.btnPrev) {
             this.dom.btnPrev.addEventListener('click', () => this.prevSentence());
         }
 
-        // Check sentence
+        // Nút làm lại từ đầu trên Resume Banner
+        if (this.dom.btnRestartLesson) {
+            this.dom.btnRestartLesson.addEventListener('click', () => this.restartLesson());
+        }
+
+        // Kiểm tra câu
         this.dom.btnCheck.addEventListener('click', () => this.checkCurrentSentence());
 
-        // Next sentence
+        // Sang câu tiếp theo
         this.dom.btnNext.addEventListener('click', () => this.nextSentence());
 
-        // Hotkeys
+        // Phím tắt (chủ yếu cho máy tính, trên điện thoại hỗ trợ chạm mượt mà)
         document.addEventListener('keydown', (e) => this.handleHotkeys(e));
+
+        // Tự động điều chỉnh kích thước ô khi xoay màn hình điện thoại
+        window.addEventListener('resize', () => {
+            clearTimeout(this.resizeTimer);
+            this.resizeTimer = setTimeout(() => {
+                this.adjustWordBoxWidths();
+            }, 200);
+        });
     }
 
     handleHotkeys(e) {
@@ -178,13 +330,13 @@ class DictationEngine {
             }
         }
 
-        // Cập nhật tiến độ
+        // Cập nhật thanh tiến độ
         this.dom.currentSentenceIndex.textContent = this.currentIndex + 1;
         this.dom.totalSentencesCount.textContent = this.totalSentences;
         const progressPct = ((this.currentIndex) / this.totalSentences) * 100;
         this.dom.progressBar.style.width = progressPct + '%';
 
-        // Cập nhật nhãn phân loại (Câu hỏi / Đáp án A / B / C)
+        // Nhãn phân loại câu
         const currentSentence = this.sentences[this.currentIndex];
         if (this.dom.sentenceLabel) {
             if (currentSentence.label) {
@@ -198,7 +350,7 @@ class DictationEngine {
         // Render Word-by-Word Input Boxes
         this.renderWordBoxes(currentSentence.text);
 
-        // Kiểm tra xem câu này đã từng được làm và lưu chưa
+        // Kiểm tra xem câu này đã từng làm trước đó chưa
         const saved = this.savedSentenceState[this.currentIndex];
         if (saved && saved.isChecked) {
             this.isChecked = true;
@@ -209,7 +361,7 @@ class DictationEngine {
             // Phục hồi giá trị các ô
             saved.userValues.forEach((val, i) => {
                 if (this.wordUnits[i]) {
-                    this.wordUnits[i].inputEl.value = val;
+                    this.wordUnits[i].inputEl.value = val === '___' ? '' : val;
                     this.wordUnits[i].inputEl.disabled = true;
                     if (saved.correctFlags && saved.correctFlags[i]) {
                         this.wordUnits[i].inputEl.className = 'word-input-box state-correct';
@@ -219,6 +371,13 @@ class DictationEngine {
                     }
                 }
             });
+
+            // Hiển thị bảng đối chiếu
+            this.dom.userDiff.textContent = saved.userValues.join(' ');
+            this.dom.targetDiff.textContent = currentSentence.text;
+            if (saved.accuracy !== undefined) {
+                this.dom.accuracyBadge.textContent = `${saved.accuracy}% ĐỘ CHÍNH XÁC`;
+            }
 
             // Hiện bản dịch tiếng Việt
             if (this.dom.translationBox && this.dom.translationText) {
@@ -232,7 +391,7 @@ class DictationEngine {
             if (this.currentIndex === this.totalSentences - 1) {
                 this.dom.btnNext.textContent = 'Hoàn Thành & Xem Kết Quả ➔';
             } else {
-                this.dom.btnNext.textContent = 'Sang Câu Tiếp Theo ➔ (Enter)';
+                this.dom.btnNext.textContent = 'Sang Câu Tiếp Theo ➔';
             }
         } else {
             this.isChecked = false;
@@ -244,24 +403,24 @@ class DictationEngine {
             }
         }
 
-        // Tự động phát âm thanh câu
+        // Tự động phát âm thanh sau 300ms
         setTimeout(() => {
             this.speakCurrentSentence();
         }, 300);
     }
 
     /**
-     * Tách câu thành từng từ và tạo ô input tương ứng
+     * Tách câu thành từng từ và tạo ô nhập liệu vuông vắn
+     * Tính toán chiều rộng ô thích ứng hoàn hảo với màn hình điện thoại
      */
     renderWordBoxes(sentenceText) {
         this.dom.wordBoxesContainer.innerHTML = '';
         this.wordUnits = [];
 
-        // Tách câu thành danh sách từ
         const rawTokens = sentenceText.trim().split(/\s+/).filter(Boolean);
+        const isMobile = window.innerWidth <= 600;
 
         rawTokens.forEach((tok, idx) => {
-            // Tách dấu câu cuối (như ? . , !)
             const match = tok.match(/^(.*?)([.,?!;:]*)$/);
             const word = match ? match[1] : tok;
             const punct = match ? match[2] : '';
@@ -278,19 +437,27 @@ class DictationEngine {
             input.autocomplete = 'off';
             input.autocapitalize = 'off';
             input.spellcheck = false;
+            input.setAttribute('inputmode', 'text');
+            input.setAttribute('enterkeyhint', idx === rawTokens.length - 1 ? 'done' : 'next');
 
-            // Tính toán độ rộng ô theo độ dài từ để giao diện cân đối
-            const approxWidth = Math.max(54, Math.min(220, word.length * 15 + 24));
+            // Tính toán độ rộng ô thích ứng màn hình
+            const minW = isMobile ? 42 : 52;
+            const maxW = isMobile ? Math.min(160, window.innerWidth - 70) : 220;
+            const charW = isMobile ? 12 : 15;
+            const pad = isMobile ? 14 : 22;
+            const approxWidth = Math.max(minW, Math.min(maxW, word.length * charW + pad));
+
             input.style.width = `${approxWidth}px`;
+            input.style.maxWidth = '100%';
 
-            // Gắn sự kiện gõ phím cho từng ô
+            // Bắt sự kiện bàn phím
             input.addEventListener('keydown', (e) => this.handleBoxKeydown(e, idx));
             input.addEventListener('input', (e) => {
                 const clean = (str) => str.toLowerCase().replace(/[^a-z0-9]/g, '');
                 const userVal = clean(input.value);
                 const targetVal = clean(word);
 
-                // Gõ đúng ô nào -> ô đó đổi ngay sang màu xanh lá
+                // Gõ đúng ô nào đổi màu xanh ô đó ngay lập tức
                 if (userVal === targetVal) {
                     input.classList.remove('state-incorrect', 'state-hinted');
                     input.classList.add('state-correct');
@@ -326,10 +493,22 @@ class DictationEngine {
             });
         });
 
-        // Focus vào ô đầu tiên
-        if (this.wordUnits.length > 0) {
+        // Tự động focus vào ô đầu tiên nếu không phải thiết bị cảm ứng nhỏ (tránh bàn phím ảo bật che màn hình khi mới load)
+        if (this.wordUnits.length > 0 && !isMobile) {
             setTimeout(() => this.wordUnits[0].inputEl.focus(), 150);
         }
+    }
+
+    adjustWordBoxWidths() {
+        const isMobile = window.innerWidth <= 600;
+        this.wordUnits.forEach(u => {
+            const minW = isMobile ? 42 : 52;
+            const maxW = isMobile ? Math.min(160, window.innerWidth - 70) : 220;
+            const charW = isMobile ? 12 : 15;
+            const pad = isMobile ? 14 : 22;
+            const approxWidth = Math.max(minW, Math.min(maxW, u.targetWord.length * charW + pad));
+            u.inputEl.style.width = `${approxWidth}px`;
+        });
     }
 
     handleBoxKeydown(e, idx) {
@@ -349,7 +528,6 @@ class DictationEngine {
             e.preventDefault();
             const prevInput = this.wordUnits[idx - 1].inputEl;
             prevInput.focus();
-            // Đặt con trỏ vào cuối ô trước
             prevInput.selectionStart = prevInput.selectionEnd = prevInput.value.length;
             return;
         }
@@ -371,7 +549,7 @@ class DictationEngine {
 
     handleBoxInput(e, idx) {
         const input = e.target;
-        // Nếu người dùng vô tình dán hoặc gõ khoảng trắng vào ô
+        // Nếu người dùng vô tình dán hoặc gõ khoảng trắng
         if (input.value.includes(' ')) {
             input.value = input.value.replace(/\s+/g, '');
             if (idx < this.wordUnits.length - 1) {
@@ -380,10 +558,6 @@ class DictationEngine {
         }
     }
 
-    /**
-     * Chức năng Gợi Ý Từng Ô:
-     * Quét tìm ô đầu tiên chưa nhập hoặc gõ sai -> Điền từ đúng và chuyển sang ô kế tiếp
-     */
     triggerProgressiveHint() {
         if (this.isChecked) return;
 
@@ -394,13 +568,11 @@ class DictationEngine {
             const currentVal = unit.inputEl.value.trim();
             const target = unit.targetWord;
 
-            // Nếu ô này rỗng hoặc sai so với từ gốc
             if (clean(currentVal) !== clean(target)) {
                 unit.inputEl.value = target;
                 unit.inputEl.classList.remove('state-incorrect');
                 unit.inputEl.classList.add('state-hinted');
 
-                // Chuyển focus sang ô chưa đúng tiếp theo
                 let nextToFocus = null;
                 for (let j = i + 1; j < this.wordUnits.length; j++) {
                     const nextVal = this.wordUnits[j].inputEl.value.trim();
@@ -519,26 +691,46 @@ class DictationEngine {
             }
         });
 
-        // Lưu trạng thái câu để khi quay lại vẫn giữ nguyên
-        this.savedSentenceState[this.currentIndex] = {
-            isChecked: true,
-            userValues: userTypedWords,
-            correctFlags: correctFlags
-        };
-
         const totalWords = this.wordUnits.length;
         const accuracy = totalWords > 0 ? Math.round((correctCount / totalWords) * 100) : 0;
 
-        // Cập nhật badge độ chính xác
+        // Lưu trạng thái câu hiện tại
+        this.savedSentenceState[this.currentIndex] = {
+            isChecked: true,
+            userValues: userTypedWords,
+            correctFlags: correctFlags,
+            accuracy: accuracy
+        };
+
+        // Cập nhật kết quả câu
+        const existingResultIdx = this.results.findIndex(r => r.index === this.currentIndex);
+        const resultItem = {
+            index: this.currentIndex,
+            target: this.sentences[this.currentIndex].text,
+            userInput: userTypedWords.join(' '),
+            accuracy: accuracy,
+            correctWords: correctCount,
+            totalWords: totalWords
+        };
+
+        if (existingResultIdx >= 0) {
+            this.results[existingResultIdx] = resultItem;
+        } else {
+            this.results.push(resultItem);
+        }
+
+        // TỰ ĐỘNG LƯU TIẾN ĐỘ NGAY LẬP TỨC VÀO LOCALSTORAGE VÀ SERVER
+        this.persistProgress();
+
+        // Cập nhật giao diện đối chiếu
         this.dom.accuracyBadge.textContent = `${accuracy}% ĐỘ CHÍNH XÁC`;
         this.dom.accuracyBadge.className = 'badge';
 
-        // Render bảng đối chiếu
         this.dom.userDiff.textContent = userTypedWords.join(' ');
         this.dom.targetDiff.textContent = this.sentences[this.currentIndex].text;
         this.dom.comparisonArea.classList.add('show');
 
-        // Hiển thị Bản dịch tiếng Việt nếu có
+        // Bản dịch nghĩa tiếng Việt
         const currentSentence = this.sentences[this.currentIndex];
         if (this.dom.translationBox && this.dom.translationText) {
             const trans = currentSentence.vi_translation || currentSentence.translation || '';
@@ -548,16 +740,6 @@ class DictationEngine {
             }
         }
 
-        // Lưu kết quả của câu
-        this.results.push({
-            index: this.currentIndex,
-            target: this.sentences[this.currentIndex].text,
-            userInput: userTypedWords.join(' '),
-            accuracy: accuracy,
-            correctWords: correctCount,
-            totalWords: totalWords
-        });
-
         // Nút điều khiển
         this.dom.btnCheck.style.display = 'none';
         this.dom.btnNext.style.display = 'inline-flex';
@@ -565,9 +747,47 @@ class DictationEngine {
         if (this.currentIndex === this.totalSentences - 1) {
             this.dom.btnNext.textContent = 'Hoàn Thành & Xem Kết Quả ➔';
         } else {
-            this.dom.btnNext.textContent = 'Sang Câu Tiếp Theo ➔ (Enter)';
+            this.dom.btnNext.textContent = 'Sang Câu Tiếp Theo ➔';
         }
         this.dom.btnNext.focus();
+    }
+
+    /**
+     * Tự động lưu tiến độ vào cả LocalStorage và Server PHP
+     */
+    persistProgress() {
+        // 1. Lưu LocalStorage (đảm bảo không bao giờ mất dù mất mạng)
+        try {
+            const localData = {
+                lessonId: this.lessonId,
+                currentIndex: this.currentIndex,
+                savedSentenceState: this.savedSentenceState,
+                results: this.results,
+                updatedAt: Date.now()
+            };
+            localStorage.setItem(`dictaflow_progress_${this.lessonId}`, JSON.stringify(localData));
+        } catch (e) {
+            console.warn('LocalStorage save error:', e);
+        }
+
+        // 2. Đồng bộ ngầm lên Server PHP
+        fetch('index.php?route=api/save-progress', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': this.getUserId()
+            },
+            body: JSON.stringify({
+                lesson_id: this.lessonId,
+                current_index: this.currentIndex,
+                total_sentences: this.totalSentences,
+                completed_count: Object.keys(this.savedSentenceState).length,
+                saved_state: this.savedSentenceState,
+                results_json: this.results
+            })
+        }).catch(err => {
+            console.warn('Progress sync to server delayed:', err);
+        });
     }
 
     nextSentence() {
@@ -592,6 +812,9 @@ class DictationEngine {
         const totalErrors = totalWords - totalCorrect;
 
         this.dom.practiceWorkspace.style.display = 'none';
+        if (this.dom.resumeBanner) {
+            this.dom.resumeBanner.style.display = 'none';
+        }
         this.dom.resultScreen.classList.add('show');
 
         this.dom.finalAccuracy.textContent = overallAccuracy + '%';
@@ -600,7 +823,12 @@ class DictationEngine {
         this.dom.totalWordsCount.textContent = totalWords;
         this.dom.errorWordsCount.textContent = totalErrors;
 
-        // Lưu kết quả lên server PHP
+        // Xóa bản nháp trong LocalStorage vì bài đã hoàn thành
+        try {
+            localStorage.removeItem(`dictaflow_progress_${this.lessonId}`);
+        } catch (e) {}
+
+        // Lưu kết quả chính thức lên Server
         this.saveRecordToServer({
             lesson_id: this.lessonId,
             mode: 'word_boxes',
@@ -609,6 +837,7 @@ class DictationEngine {
             incorrect_words: totalErrors,
             missing_words: 0,
             time_spent_seconds: timeSpent,
+            total_sentences: this.totalSentences,
             user_transcript: JSON.stringify(this.results)
         });
     }
@@ -617,7 +846,10 @@ class DictationEngine {
         try {
             const res = await fetch('index.php?route=api/save-record', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Id': this.getUserId()
+                },
                 body: JSON.stringify(data)
             });
             await res.json();

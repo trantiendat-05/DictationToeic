@@ -42,6 +42,14 @@ switch ($route) {
         (new PracticeController())->saveRecord();
         break;
 
+    case 'api/save-progress':
+        (new PracticeController())->saveProgress();
+        break;
+
+    case 'api/clear-progress':
+        (new PracticeController())->clearProgress();
+        break;
+
     case 'stream-audio':
         $test = $_GET['test'] ?? '';
         $file = $_GET['file'] ?? '';
