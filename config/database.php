@@ -23,9 +23,17 @@ class Database {
         return self::$driver;
     }
 
+    private static function getEnv(string $key, ?string $default = null): ?string {
+        if (!empty($_SERVER[$key])) return (string)$_SERVER[$key];
+        if (!empty($_ENV[$key])) return (string)$_ENV[$key];
+        $val = getenv($key);
+        if ($val !== false && $val !== '') return (string)$val;
+        return $default;
+    }
+
     private static function connect(): void {
         // 1. Kiểm tra cấu hình MySQL (từ Railway URL hoặc Biến môi trường hoặc Local XAMPP)
-        $mysqlUrl = getenv('MYSQL_URL') ?: getenv('DATABASE_URL');
+        $mysqlUrl = self::getEnv('MYSQL_URL') ?: (self::getEnv('DATABASE_URL') ?: self::getEnv('MYSQL_PRIVATE_URL'));
         $host = '127.0.0.1';
         $port = '3306';
         $dbName = 'dictaflow';
@@ -40,11 +48,11 @@ class Database {
             $pass = $parsed['pass'] ?? '';
             $dbName = ltrim($parsed['path'] ?? 'dictaflow', '/');
         } else {
-            $host = getenv('MYSQLHOST') ?: (getenv('DB_HOST') ?: '127.0.0.1');
-            $port = (string)(getenv('MYSQLPORT') ?: (getenv('DB_PORT') ?: '3306'));
-            $dbName = getenv('MYSQLDATABASE') ?: (getenv('DB_NAME') ?: 'dictaflow');
-            $user = getenv('MYSQLUSER') ?: (getenv('DB_USER') ?: 'root');
-            $pass = getenv('MYSQLPASSWORD') ?: (getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+            $host = self::getEnv('MYSQLHOST') ?: (self::getEnv('DB_HOST') ?: '127.0.0.1');
+            $port = (string)(self::getEnv('MYSQLPORT') ?: (self::getEnv('DB_PORT') ?: '3306'));
+            $dbName = self::getEnv('MYSQLDATABASE') ?: (self::getEnv('DB_NAME') ?: 'dictaflow');
+            $user = self::getEnv('MYSQLUSER') ?: (self::getEnv('DB_USER') ?: 'root');
+            $pass = self::getEnv('MYSQLPASSWORD') ?: (self::getEnv('DB_PASS') !== null ? self::getEnv('DB_PASS') : '');
         }
 
         // Thử kết nối MySQL trước

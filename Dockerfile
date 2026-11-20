@@ -20,8 +20,9 @@ COPY . /var/www/html/
 RUN chown -R www-data:www-data /var/www/html/data /var/www/html/public
 
 # Script khởi động tại RUNTIME:
-# 1. Xóa triệt để mọi file MPM xung đột (mpm_event, mpm_worker) do Railway tự động nạp lúc khởi động container
-# 2. Đảm bảo chỉ có duy nhất mpm_prefork cho PHP
-# 3. Gán dynamic PORT do Railway chỉ định
-# 4. Tự động kích hoạt khởi tạo Database MySQL và nạp bài học
-CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && a2enmod mpm_prefork 2>/dev/null || true && sed -i \"s/Listen 80/Listen ${PORT:-80}/g\" /etc/apache2/ports.conf && sed -i \"s/:80/:${PORT:-80}/g\" /etc/apache2/sites-available/*.conf && php -r 'require \"/var/www/html/config/database.php\"; Database::getConnection();' 2>/dev/null || true && apache2-foreground"]
+# 1. Chuyển tiếp toàn bộ biến môi trường Railway sang Apache (PassEnv & envvars)
+# 2. Xóa triệt để mọi file MPM xung đột (mpm_event, mpm_worker) do Railway tự động nạp lúc khởi động container
+# 3. Đảm bảo chỉ có duy nhất mpm_prefork cho PHP
+# 4. Gán dynamic PORT do Railway chỉ định
+# 5. Tự động kích hoạt khởi tạo Database MySQL và nạp bài học
+CMD ["sh", "-c", "echo 'PassEnv MYSQL_URL MYSQLHOST MYSQLPORT MYSQLUSER MYSQLPASSWORD MYSQLDATABASE DATABASE_URL JWT_SECRET PORT' > /etc/apache2/conf-available/railway-env.conf && a2enconf railway-env 2>/dev/null || true && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && a2enmod mpm_prefork 2>/dev/null || true && sed -i \"s/Listen 80/Listen ${PORT:-80}/g\" /etc/apache2/ports.conf && sed -i \"s/:80/:${PORT:-80}/g\" /etc/apache2/sites-available/*.conf && php -r 'require \"/var/www/html/config/database.php\"; Database::getConnection();' 2>/dev/null || true && apache2-foreground"]

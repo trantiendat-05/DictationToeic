@@ -15,9 +15,11 @@ class User {
         $role = $data['role'] ?? 'user';
         $hashed = password_hash($password, PASSWORD_BCRYPT);
         $name = trim($data['name'] ?? $username);
+        // Luôn cung cấp email tự động dựa theo username để tương thích 100% với ràng buộc NOT NULL của mọi Database
+        $email = strtolower(trim($data['email'] ?? ($username . '@dictaflow.app')));
 
-        $stmt = $db->prepare("INSERT INTO users (username, name, password, role) VALUES (?, ?, ?, ?)");
-        $stmt->execute([$username, $name, $hashed, $role]);
+        $stmt = $db->prepare("INSERT INTO users (username, name, email, password, role) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$username, $name, $email, $hashed, $role]);
         return (int)$db->lastInsertId();
     }
 
