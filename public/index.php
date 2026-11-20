@@ -133,7 +133,7 @@ switch ($route) {
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
                 'server_time' => date('Y-m-d H:i:s'),
-                'deploy_version' => 'v2.1-db-sync'
+                'deploy_version' => 'v2.2-db-sync'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         } catch (Exception $e) {
             echo json_encode([
