@@ -78,12 +78,18 @@ class Database {
         // Nếu chưa có host cụ thể mà có URL (Railway tự cấp MYSQL_URL)
         if ((!$host || $host === '127.0.0.1') && $mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
             $parsed = parse_url($mysqlUrl);
-            if ($parsed) {
-                if (!empty($parsed['host'])) $host = $parsed['host'];
+            if ($parsed && !empty($parsed['host'])) {
+                $host = $parsed['host'];
                 if (!empty($parsed['port'])) $port = (string)$parsed['port'];
                 if (!empty($parsed['user'])) $user = urldecode($parsed['user']);
                 if (isset($parsed['pass'])) $pass = urldecode($parsed['pass']);
                 if (!empty($parsed['path'])) $dbName = ltrim($parsed['path'], '/');
+            } elseif (preg_match('/^mysql:\/\/([^:]+):(.*)@([^:\/]+)(?::(\d+))?\/(.*)$/', $mysqlUrl, $matches)) {
+                $user = urldecode($matches[1]);
+                $pass = urldecode($matches[2]);
+                $host = $matches[3];
+                $port = !empty($matches[4]) ? (string)$matches[4] : '3306';
+                $dbName = !empty($matches[5]) ? ltrim($matches[5], '/') : 'railway';
             }
         }
 
