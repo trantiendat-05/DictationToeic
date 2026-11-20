@@ -111,10 +111,24 @@ switch ($route) {
                 $tables = $stmt->fetchAll(PDO::FETCH_COLUMN);
             }
 
+            $envKeys = [];
+            $envFile = __DIR__ . '/../config/env.json';
+            if (file_exists($envFile)) {
+                $rawEnv = json_decode(@file_get_contents($envFile), true);
+                if (is_array($rawEnv)) {
+                    $envKeys = array_keys($rawEnv);
+                }
+            }
+            // Lọc các key liên quan đến DB và hệ thống (không lộ password)
+            $relevantKeys = array_values(array_filter($envKeys, function($k) {
+                return preg_match('/(MYSQL|DATABASE|DB_|PORT|RAILWAY)/i', $k);
+            }));
+
             echo json_encode([
                 'status' => 'success',
                 'driver' => $driver,
                 'connection' => $info,
+                'detected_db_keys' => $relevantKeys,
                 'users_in_db' => $userCount,
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
