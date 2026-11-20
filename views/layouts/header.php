@@ -12,7 +12,18 @@ $currentRoute = $_GET['route'] ?? 'home';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?= file_exists(__DIR__ . '/../../public/css/style.css') ? filemtime(__DIR__ . '/../../public/css/style.css') : time() ?>">
+    <!-- Critical Defensive Navigation Styles -->
+    <style>
+        .btn-mobile-menu-toggle { display: none !important; }
+        .mobile-nav-backdrop, .mobile-nav-drawer { display: none !important; }
+        @media (max-width: 768px) {
+            .desktop-nav { display: none !important; }
+            .btn-mobile-menu-toggle { display: flex !important; }
+            .mobile-nav-backdrop { display: block !important; }
+            .mobile-nav-drawer { display: flex !important; }
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
