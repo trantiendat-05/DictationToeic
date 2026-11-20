@@ -7,12 +7,21 @@ require_once __DIR__ . '/../models/Lesson.php';
 require_once __DIR__ . '/../models/PracticeRecord.php';
 require_once __DIR__ . '/../models/UserProgress.php';
 require_once __DIR__ . '/../services/UserService.php';
+require_once __DIR__ . '/../services/AuthService.php';
 
 class PracticeController {
     public function practice(): void {
         $id = (int)($_GET['id'] ?? 0);
         if ($id <= 0) {
             header('Location: index.php');
+            exit;
+        }
+
+        // YÊU CẦU ĐĂNG NHẬP ĐỂ LÀM BÀI VÀ LƯU TIẾN ĐỘ
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu bài luyện nghe TOEIC và lưu lại tiến độ học tập của bạn.';
+            header('Location: index.php?route=login&redirect=' . urlencode("index.php?route=practice&id={$id}"));
             exit;
         }
 
@@ -32,6 +41,12 @@ class PracticeController {
 
     public function saveRecord(): void {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để lưu kết quả bài làm.']);
+            exit;
+        }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             echo json_encode(['success' => false, 'message' => 'Invalid request method']);
@@ -81,6 +96,12 @@ class PracticeController {
      */
     public function saveProgress(): void {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để lưu tiến độ bài làm.']);
+            exit;
+        }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             echo json_encode(['success' => false, 'message' => 'Invalid request method']);

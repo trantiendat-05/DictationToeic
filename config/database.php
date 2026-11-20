@@ -106,8 +106,9 @@ class Database {
         $schema = <<<SQL
         CREATE TABLE IF NOT EXISTS users (
             id INT AUTO_INCREMENT PRIMARY KEY,
-            name VARCHAR(100) NOT NULL,
-            email VARCHAR(191) NOT NULL UNIQUE,
+            username VARCHAR(64) NOT NULL UNIQUE,
+            name VARCHAR(100) NULL,
+            email VARCHAR(191) NULL,
             password VARCHAR(255) NOT NULL,
             role VARCHAR(20) DEFAULT 'user',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -169,14 +170,30 @@ class Database {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL;
         $db->exec($schema);
+
+        // Auto-migration for existing MySQL users table: ensure username column exists
+        try {
+            $cols = $db->query("SHOW COLUMNS FROM users LIKE 'username'")->fetchAll();
+            if (empty($cols)) {
+                $db->exec("ALTER TABLE users ADD COLUMN username VARCHAR(64) NULL AFTER id");
+                $db->exec("UPDATE users SET username = CONCAT('user_', id) WHERE username IS NULL OR username = ''");
+                $db->exec("ALTER TABLE users MODIFY COLUMN username VARCHAR(64) NOT NULL");
+                $db->exec("ALTER TABLE users ADD UNIQUE KEY unique_username (username)");
+                $db->exec("ALTER TABLE users MODIFY COLUMN name VARCHAR(100) NULL");
+                $db->exec("ALTER TABLE users MODIFY COLUMN email VARCHAR(191) NULL");
+            }
+        } catch (Exception $e) {
+            // Already migrated or handled
+        }
     }
 
     public static function ensureSQLiteSchema(PDO $db): void {
         $schema = <<<SQL
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name VARCHAR(100) NOT NULL,
-            email VARCHAR(191) NOT NULL UNIQUE,
+            username VARCHAR(64) NOT NULL UNIQUE,
+            name VARCHAR(100),
+            email VARCHAR(191),
             password VARCHAR(255) NOT NULL,
             role VARCHAR(20) DEFAULT 'user',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -235,6 +252,19 @@ SQL;
         );
 SQL;
         $db->exec($schema);
+
+        // Auto-migration for existing SQLite users table
+        try {
+            $cols = $db->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_ASSOC);
+            $colNames = array_column($cols, 'name');
+            if (!in_array('username', $colNames)) {
+                $db->exec("ALTER TABLE users ADD COLUMN username VARCHAR(64)");
+                $db->exec("UPDATE users SET username = 'user_' || id WHERE username IS NULL OR username = ''");
+                $db->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)");
+            }
+        } catch (Exception $e) {
+            // Already migrated or handled
+        }
     }
 
     public static function autoSeedIfEmpty(PDO $mysqlDb): void {

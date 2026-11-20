@@ -2,6 +2,7 @@
 /**
  * Auth Controller
  * Handles User Login, Registration, Logout, and Profile
+ * Strictly 2 authentication credentials: username and password (JWT protected)
  */
 
 require_once __DIR__ . '/../models/User.php';
@@ -10,14 +11,18 @@ require_once __DIR__ . '/../services/AuthService.php';
 
 class AuthController {
     public function showLogin(): void {
+        $redirect = trim($_GET['redirect'] ?? '');
+
         if (AuthService::check()) {
-            header('Location: index.php');
+            $target = !empty($redirect) ? $redirect : 'index.php';
+            header('Location: ' . $target);
             exit;
         }
 
         $error = $_SESSION['auth_error'] ?? null;
         $success = $_SESSION['auth_success'] ?? null;
-        unset($_SESSION['auth_error'], $_SESSION['auth_success']);
+        $notice = $_SESSION['auth_notice'] ?? null;
+        unset($_SESSION['auth_error'], $_SESSION['auth_success'], $_SESSION['auth_notice']);
 
         $pageTitle = 'Đăng Nhập';
         require __DIR__ . '/../views/auth/login.php';
@@ -26,36 +31,57 @@ class AuthController {
     public function processLogin(): void {
         AuthService::init();
 
-        $email = trim($_POST['email'] ?? '');
+        $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
         $remember = !empty($_POST['remember']);
+        $redirect = trim($_POST['redirect'] ?? '');
 
-        if (empty($email) || empty($password)) {
-            $_SESSION['auth_error'] = 'Vui lòng nhập đầy đủ email và mật khẩu.';
-            header('Location: index.php?route=login');
+        if (empty($username) || empty($password)) {
+            $_SESSION['auth_error'] = 'Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.';
+            $target = 'index.php?route=login';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
-        $user = User::findByEmail($email);
+        $user = User::findByUsername($username);
+        // Fallback for users registered prior with email
+        if (!$user && filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            $user = User::findByEmail($username);
+        }
+
         if (!$user || !User::verifyPassword($password, $user['password'])) {
-            $_SESSION['auth_error'] = 'Email hoặc mật khẩu không chính xác.';
-            header('Location: index.php?route=login');
+            $_SESSION['auth_error'] = 'Tên tài khoản hoặc mật khẩu không chính xác.';
+            $target = 'index.php?route=login';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
+        // Tạo JWT và cấp cho người dùng
         AuthService::login($user, $remember);
-        header('Location: index.php');
+
+        // Chuyển hướng về bài làm trước đó nếu có
+        if (!empty($redirect) && (strpos($redirect, 'index.php') === 0 || strpos($redirect, '/') === 0)) {
+            header('Location: ' . $redirect);
+        } else {
+            header('Location: index.php');
+        }
         exit;
     }
 
     public function showRegister(): void {
+        $redirect = trim($_GET['redirect'] ?? '');
+
         if (AuthService::check()) {
-            header('Location: index.php');
+            $target = !empty($redirect) ? $redirect : 'index.php';
+            header('Location: ' . $target);
             exit;
         }
 
         $error = $_SESSION['auth_error'] ?? null;
-        unset($_SESSION['auth_error']);
+        $notice = $_SESSION['auth_notice'] ?? null;
+        unset($_SESSION['auth_error'], $_SESSION['auth_notice']);
 
         $pageTitle = 'Đăng Ký Tài Khoản';
         require __DIR__ . '/../views/auth/register.php';
@@ -64,59 +90,63 @@ class AuthController {
     public function processRegister(): void {
         AuthService::init();
 
-        $name = trim($_POST['name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
+        $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
-        $passwordConfirm = trim($_POST['password_confirm'] ?? '');
+        $redirect = trim($_POST['redirect'] ?? '');
 
-        if (empty($name) || empty($email) || empty($password)) {
-            $_SESSION['auth_error'] = 'Vui lòng điền đầy đủ các trường thông tin.';
-            header('Location: index.php?route=register');
+        if (empty($username) || empty($password)) {
+            $_SESSION['auth_error'] = 'Vui lòng điền đầy đủ tên tài khoản và mật khẩu.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $_SESSION['auth_error'] = 'Địa chỉ email không hợp lệ.';
-            header('Location: index.php?route=register');
+        // Validate username (chỉ chứa chữ cái, số, gạch dưới, gạch ngang, 3-30 ký tự)
+        if (!preg_match('/^[a-zA-Z0-9_.-]{3,30}$/', $username)) {
+            $_SESSION['auth_error'] = 'Tên tài khoản phải từ 3 đến 30 ký tự, chỉ gồm chữ cái, số hoặc dấu gạch nối/dưới.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
         if (strlen($password) < 6) {
             $_SESSION['auth_error'] = 'Mật khẩu phải có ít nhất 6 ký tự.';
-            header('Location: index.php?route=register');
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
-        if ($password !== $passwordConfirm) {
-            $_SESSION['auth_error'] = 'Mật khẩu xác nhận không khớp.';
-            header('Location: index.php?route=register');
+        // Kiểm tra trùng username
+        if (User::findByUsername($username)) {
+            $_SESSION['auth_error'] = 'Tên tài khoản này đã được sử dụng. Vui lòng chọn tên khác hoặc đăng nhập.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
             exit;
         }
 
-        // Kiểm tra email đã tồn tại chưa
-        if (User::findByEmail($email)) {
-            $_SESSION['auth_error'] = 'Email này đã được sử dụng. Vui lòng đăng nhập hoặc dùng email khác.';
-            header('Location: index.php?route=register');
-            exit;
-        }
+        // Tạo tài khoản và băm mật khẩu bằng BCRYPT
+        $userId = User::create([
+            'username' => $username,
+            'password' => $password,
+            'role' => 'user'
+        ]);
 
-        try {
-            $userId = User::create([
-                'name' => $name,
-                'email' => $email,
-                'password' => $password
-            ]);
+        $newUser = User::findById($userId);
 
-            $user = User::findById($userId);
-            AuthService::login($user, true);
+        // Tự động đăng nhập và phát hành JWT
+        AuthService::login($newUser, true);
 
+        // Chuyển hướng thẳng vào bài học nếu người dùng đang chuyển hướng từ bài làm
+        if (!empty($redirect) && (strpos($redirect, 'index.php') === 0 || strpos($redirect, '/') === 0)) {
+            header('Location: ' . $redirect);
+        } else {
             header('Location: index.php');
-            exit;
-        } catch (Exception $e) {
-            $_SESSION['auth_error'] = 'Đăng ký thất bại: ' . $e->getMessage();
-            header('Location: index.php?route=register');
-            exit;
         }
+        exit;
     }
 
     public function logout(): void {
@@ -126,17 +156,14 @@ class AuthController {
     }
 
     public function profile(): void {
-        if (!AuthService::check()) {
-            header('Location: index.php?route=login');
-            exit;
-        }
-
+        AuthService::requireAuth('index.php?route=profile');
         $user = AuthService::user();
-        $userId = (string)$user['id'];
-        $stats = PracticeRecord::getStats($userId);
-        $recentRecords = PracticeRecord::getRecent($userId, 20);
 
-        $pageTitle = 'Hồ Sơ & Tiến Độ Cá Nhân';
+        $userId = (string)$user['id'];
+        $stats = PracticeRecord::getUserStats($userId);
+        $recentRecords = PracticeRecord::getRecentByUserId($userId, 10);
+
+        $pageTitle = 'Hồ Sơ Của Tôi';
         require __DIR__ . '/../views/auth/profile.php';
     }
 }

@@ -8,8 +8,15 @@ require __DIR__ . '/../layouts/header.php';
         <div class="auth-header">
             <span class="auth-badge">TÀI KHOẢN DICTAFLOW</span>
             <h1 class="auth-title">Đăng Nhập</h1>
-            <p class="auth-subtitle">Đăng nhập để tự động đồng bộ tiến độ học và lịch sử điểm số trên mọi thiết bị.</p>
+            <p class="auth-subtitle">Đăng nhập tài khoản để vào luyện nghe và tự động đồng bộ tiến độ học tập.</p>
         </div>
+
+        <?php if (!empty($notice)): ?>
+            <div class="alert alert-warning" role="alert">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span><?= htmlspecialchars($notice) ?></span>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger" role="alert">
@@ -26,9 +33,13 @@ require __DIR__ . '/../layouts/header.php';
         <?php endif; ?>
 
         <form action="index.php?route=login" method="POST" class="auth-form" novalidate>
+            <?php if (!empty($redirect)): ?>
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+            <?php endif; ?>
+
             <div class="form-group">
-                <label for="email" class="form-label">Địa Chỉ Email</label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required autocomplete="email" autofocus>
+                <label for="username" class="form-label">Tên Tài Khoản</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Nhập tên tài khoản của bạn" required autocomplete="username" autofocus>
             </div>
 
             <div class="form-group">
@@ -47,7 +58,7 @@ require __DIR__ . '/../layouts/header.php';
                 <label class="checkbox-container">
                     <input type="checkbox" name="remember" value="1" checked>
                     <span class="checkbox-checkmark"></span>
-                    <span class="checkbox-label">Ghi nhớ đăng nhập trên thiết bị này</span>
+                    <span class="checkbox-label">Ghi nhớ đăng nhập (JWT Token)</span>
                 </label>
             </div>
 
@@ -55,7 +66,7 @@ require __DIR__ . '/../layouts/header.php';
         </form>
 
         <div class="auth-footer">
-            <p>Chưa có tài khoản? <a href="index.php?route=register" class="auth-link">Đăng ký tài khoản mới</a></p>
+            <p>Chưa có tài khoản? <a href="index.php?route=register<?= !empty($redirect) ? '&redirect=' . urlencode($redirect) : '' ?>" class="auth-link">Đăng ký tài khoản mới</a></p>
         </div>
     </div>
 </div>

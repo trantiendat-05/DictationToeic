@@ -8,8 +8,15 @@ require __DIR__ . '/../layouts/header.php';
         <div class="auth-header">
             <span class="auth-badge">THÀNH VIÊN MỚI</span>
             <h1 class="auth-title">Đăng Ký Tài Khoản</h1>
-            <p class="auth-subtitle">Tạo tài khoản để lưu lại tiến độ nghe chép chính tả và bảng điểm thống kê vĩnh viễn.</p>
+            <p class="auth-subtitle">Tạo tài khoản chỉ với 2 thông tin đơn giản để vào làm bài và lưu tiến độ vĩnh viễn.</p>
         </div>
+
+        <?php if (!empty($notice)): ?>
+            <div class="alert alert-warning" role="alert">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span><?= htmlspecialchars($notice) ?></span>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger" role="alert">
@@ -19,41 +26,30 @@ require __DIR__ . '/../layouts/header.php';
         <?php endif; ?>
 
         <form action="index.php?route=register" method="POST" class="auth-form" novalidate>
+            <?php if (!empty($redirect)): ?>
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+            <?php endif; ?>
+
             <div class="form-group">
-                <label for="name" class="form-label">Họ Và Tên / Biệt Danh</label>
-                <input type="text" id="name" name="name" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" required autofocus>
+                <label for="username" class="form-label">Tên Tài Khoản</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Ví dụ: tiendat2026 (từ 3 ký tự)" required autocomplete="username" autofocus>
             </div>
 
             <div class="form-group">
-                <label for="email" class="form-label">Địa Chỉ Email</label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required autocomplete="email">
-            </div>
-
-            <div class="form-group">
-                <label for="password" class="form-label">Mật Khẩu (Ít nhất 6 ký tự)</label>
+                <label for="password" class="form-label">Mật Khẩu</label>
                 <div class="password-input-wrapper">
-                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="•••••••• (từ 6 ký tự)" required autocomplete="new-password">
                     <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('password', this)" aria-label="Hiện/Ẩn mật khẩu">
                         <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     </button>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="password_confirm" class="form-label">Xác Nhận Mật Khẩu</label>
-                <div class="password-input-wrapper">
-                    <input type="password" id="password_confirm" name="password_confirm" class="form-control" placeholder="••••••••" required autocomplete="new-password">
-                    <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('password_confirm', this)" aria-label="Hiện/Ẩn mật khẩu">
-                        <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </button>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-auth-submit">TẠO TÀI KHOẢN MIỄN PHÍ</button>
+            <button type="submit" class="btn btn-primary btn-auth-submit">TẠO TÀI KHOẢN & VÀO HỌC NGAY</button>
         </form>
 
         <div class="auth-footer">
-            <p>Đã có tài khoản? <a href="index.php?route=login" class="auth-link">Đăng nhập ngay</a></p>
+            <p>Đã có tài khoản? <a href="index.php?route=login<?= !empty($redirect) ? '&redirect=' . urlencode($redirect) : '' ?>" class="auth-link">Đăng nhập ngay</a></p>
         </div>
     </div>
 </div>

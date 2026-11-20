@@ -1,4 +1,8 @@
 <?php
+if (!AuthService::check()) {
+    header('Location: index.php?route=login');
+    exit;
+}
 $pageTitle = 'Luyện tập: ' . $lesson['title'];
 require __DIR__ . '/layouts/header.php';
 ?>

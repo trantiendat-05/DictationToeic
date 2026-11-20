@@ -7,12 +7,12 @@ require __DIR__ . '/../layouts/header.php';
     <div class="profile-header-card">
         <div class="profile-user-info">
             <div class="profile-avatar">
-                <?= strtoupper(mb_substr($user['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
+                <?= strtoupper(mb_substr($user['username'] ?? $user['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
             </div>
             <div class="profile-meta">
-                <span class="profile-badge">THÀNH VIÊN CHÍNH THỨC</span>
-                <h1 class="profile-name"><?= htmlspecialchars($user['name']) ?></h1>
-                <p class="profile-email"><?= htmlspecialchars($user['email']) ?></p>
+                <span class="profile-badge">THÀNH VIÊN DICTAFLOW (JWT)</span>
+                <h1 class="profile-name">@<?= htmlspecialchars($user['username'] ?? $user['name']) ?></h1>
+                <p class="profile-email">Tài khoản bảo mật JWT • Tiến độ lưu MySQL</p>
             </div>
         </div>
         <div class="profile-header-actions">

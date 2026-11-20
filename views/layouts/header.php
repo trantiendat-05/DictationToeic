@@ -45,8 +45,8 @@ $currentRoute = $_GET['route'] ?? 'home';
                     <?php if ($currentUser): ?>
                         <div class="user-menu-wrapper">
                             <a href="index.php?route=profile" class="user-pill-btn <?= ($currentRoute === 'profile') ? 'active' : '' ?>" title="Hồ sơ cá nhân">
-                                <span class="user-avatar-badge"><?= strtoupper(mb_substr($currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
-                                <span class="user-name-text"><?= htmlspecialchars($currentUser['name']) ?></span>
+                                <span class="user-avatar-badge"><?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
+                                <span class="user-name-text">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></span>
                             </a>
                             <a href="index.php?route=logout" class="btn btn-outline btn-sm btn-nav-logout" title="Đăng xuất">
                                 Đăng Xuất
@@ -86,11 +86,11 @@ $currentRoute = $_GET['route'] ?? 'home';
             <?php if ($currentUser): ?>
                 <div class="mobile-user-card">
                     <div class="mobile-user-avatar">
-                        <?= strtoupper(mb_substr($currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
+                        <?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
                     </div>
                     <div class="mobile-user-info">
-                        <div class="mobile-user-name"><?= htmlspecialchars($currentUser['name']) ?></div>
-                        <div class="mobile-user-email"><?= htmlspecialchars($currentUser['email']) ?></div>
+                        <div class="mobile-user-name">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></div>
+                        <div class="mobile-user-email">Tài khoản thành viên (JWT)</div>
                     </div>
                 </div>
             <?php endif; ?>

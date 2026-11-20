@@ -895,7 +895,12 @@ class DictationEngine {
                 saved_state: this.savedSentenceState,
                 results_json: this.results
             })
-        }).then(res => res.json()).then(data => {
+        }).then(res => {
+            if (res.status === 401) {
+                window.location.href = `index.php?route=login&redirect=${encodeURIComponent(window.location.href)}`;
+            }
+            return res.json();
+        }).then(data => {
             // Đã lưu thành công vào MySQL
         }).catch(err => {
             console.warn('Lỗi lưu tiến độ lên MySQL:', err);
@@ -964,6 +969,11 @@ class DictationEngine {
                 },
                 body: JSON.stringify(data)
             });
+            if (res.status === 401) {
+                alert('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để lưu điểm thi.');
+                window.location.href = `index.php?route=login&redirect=${encodeURIComponent(window.location.href)}`;
+                return;
+            }
             await res.json();
         } catch (err) {
             console.error('Failed to save practice record:', err);
