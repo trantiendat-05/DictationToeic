@@ -128,6 +128,11 @@ switch ($route) {
             $dnsAAAA = @dns_get_record('mysql.railway.internal', DNS_AAAA);
             $resolvConf = @file_get_contents('/etc/resolv.conf');
 
+            $ipAddr = @shell_exec('ip -6 addr 2>&1') ?: @shell_exec('ifconfig 2>&1');
+            $pingDns = @shell_exec('ping -c 1 -W 2 fd12::10 2>&1');
+            $getent = @shell_exec('getent hosts mysql.railway.internal 2>&1');
+            $getentShort = @shell_exec('getent hosts mysql 2>&1');
+
             echo json_encode([
                 'status' => 'success',
                 'driver' => $driver,
@@ -136,14 +141,18 @@ switch ($route) {
                 'dns_check' => [
                     'A' => $dnsA,
                     'AAAA' => $dnsAAAA,
-                    'resolv_conf' => $resolvConf
+                    'resolv_conf' => $resolvConf,
+                    'ip_addr' => $ipAddr,
+                    'ping_dns' => $pingDns,
+                    'getent' => $getent,
+                    'getent_short' => $getentShort
                 ],
                 'detected_db_keys' => $relevantKeys,
                 'users_in_db' => $userCount,
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
                 'server_time' => date('Y-m-d H:i:s'),
-                'deploy_version' => 'v2.4-ipv6-direct'
+                'deploy_version' => 'v2.5-network-probe'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         } catch (Exception $e) {
             echo json_encode([
