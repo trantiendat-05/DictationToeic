@@ -31,12 +31,11 @@ $currentRoute = $_GET['route'] ?? 'home';
             <div class="nav-wrapper">
                 <div class="logo-area">
                     <a href="index.php" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
-                    <span class="logo-tag">2026</span>
                 </div>
 
                 <!-- Desktop Navigation Links -->
                 <ul class="nav-links desktop-nav">
-                    <li><a href="index.php" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Đề Thi 2026</a></li>
+                    <li><a href="index.php" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Chép</a></li>
                     <li><a href="index.php?route=stats" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
                 </ul>
 
@@ -99,7 +98,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <li>
                     <a href="index.php" class="mobile-nav-item <?= ($currentRoute === 'home') ? 'active' : '' ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                        <span>Trang Chủ / Đề Thi 2026</span>
+                        <span>Luyện Chép</span>
                     </a>
                 </li>
                 <li>

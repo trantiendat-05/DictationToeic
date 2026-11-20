@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Luyện Nghe Chép Đề Thi 2026';
+$pageTitle = 'Luyện Nghe Chép Chính Tả TOEIC';
 require __DIR__ . '/layouts/header.php';
 ?>
 
@@ -10,26 +10,6 @@ require __DIR__ . '/layouts/header.php';
         <p class="hero-subtitle">
             Lắng nghe trực tiếp audio giọng bản xứ chuẩn. Từng từ được chia thành các ô nhập liệu riêng biệt, hỗ trợ phím Space nhảy từ mượt mà, gợi ý từng ô thông minh và tự động lưu tiến độ.
         </p>
-
-        <!-- STATS BAR -->
-        <div class="stats-bar">
-            <div class="stat-item">
-                <div class="stat-num"><?= $stats['total_lessons'] ?></div>
-                <div class="stat-label">Tổng bài học</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-num"><?= $stats['total_sessions'] ?></div>
-                <div class="stat-label">Lượt bạn đã làm</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-num"><?= $stats['total_words'] ?></div>
-                <div class="stat-label">Số từ bạn đã chép</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-num"><?= $stats['average_accuracy'] ?>%</div>
-                <div class="stat-label">Độ chính xác của bạn</div>
-            </div>
-        </div>
     </section>
 
     <!-- FILTER & SEARCH -->
@@ -39,7 +19,7 @@ require __DIR__ . '/layouts/header.php';
                 TẤT CẢ
             </a>
             <a href="index.php?q=Test" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === 'Test') ? 'active' : '' ?>">
-                2026
+                TOEIC
             </a>
 
             <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn đề thi">

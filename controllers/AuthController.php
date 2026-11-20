@@ -92,10 +92,20 @@ class AuthController {
 
         $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
+        $passwordConfirm = trim($_POST['password_confirm'] ?? '');
         $redirect = trim($_POST['redirect'] ?? '');
 
-        if (empty($username) || empty($password)) {
+        if (empty($username) || empty($password) || empty($passwordConfirm)) {
             $_SESSION['auth_error'] = 'Vui lòng điền đầy đủ tên tài khoản và mật khẩu.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
+            exit;
+        }
+
+        // Kiểm tra xác nhận mật khẩu
+        if ($password !== $passwordConfirm) {
+            $_SESSION['auth_error'] = 'Mật khẩu xác nhận không khớp.';
             $target = 'index.php?route=register';
             if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
             header('Location: ' . $target);
