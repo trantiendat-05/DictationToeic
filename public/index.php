@@ -91,6 +91,43 @@ switch ($route) {
         AudioStreamer::stream($test, $file);
         break;
 
+    case 'api/db-status':
+        header('Content-Type: application/json; charset=utf-8');
+        try {
+            $pdo = Database::getConnection();
+            $driver = Database::getDriver();
+            $info = Database::getConnectionInfo();
+            $userCount = 0;
+            try {
+                $userCount = (int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+            } catch (Exception $e) {}
+            
+            $tables = [];
+            if ($driver === 'mysql') {
+                $stmt = $pdo->query("SHOW TABLES");
+                $tables = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            } else {
+                $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table'");
+                $tables = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            }
+
+            echo json_encode([
+                'status' => 'success',
+                'driver' => $driver,
+                'connection' => $info,
+                'users_in_db' => $userCount,
+                'tables' => $tables,
+                'last_error' => Database::getLastError(),
+                'server_time' => date('Y-m-d H:i:s')
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        } catch (Exception $e) {
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], JSON_PRETTY_PRINT);
+        }
+        exit;
+
     default:
         http_response_code(404);
         echo "<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style='font-family:sans-serif;padding:50px;text-align:center;'><h1>404 - Page Not Found</h1><p><a href='index.php'>Return to DictaFlow</a></p></body></html>";

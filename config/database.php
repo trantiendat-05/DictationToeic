@@ -8,6 +8,9 @@
 class Database {
     private static ?PDO $instance = null;
     private static string $driver = 'mysql';
+    private static array $connectionInfo = [];
+    private static ?string $lastError = null;
+    private static ?array $envCache = null;
 
     public static function getConnection(): PDO {
         if (self::$instance === null) {
@@ -23,7 +26,35 @@ class Database {
         return self::$driver;
     }
 
+    public static function getConnectionInfo(): array {
+        if (self::$instance === null) {
+            self::connect();
+        }
+        return self::$connectionInfo;
+    }
+
+    public static function getLastError(): ?string {
+        return self::$lastError;
+    }
+
     private static function getEnv(string $key, ?string $default = null): ?string {
+        if (self::$envCache === null) {
+            self::$envCache = [];
+            $envFile = __DIR__ . '/env.json';
+            if (file_exists($envFile)) {
+                $content = @file_get_contents($envFile);
+                if ($content) {
+                    $data = json_decode($content, true);
+                    if (is_array($data)) {
+                        self::$envCache = $data;
+                    }
+                }
+            }
+        }
+
+        if (isset(self::$envCache[$key]) && self::$envCache[$key] !== '') {
+            return (string)self::$envCache[$key];
+        }
         if (!empty($_SERVER[$key])) return (string)$_SERVER[$key];
         if (!empty($_ENV[$key])) return (string)$_ENV[$key];
         $val = getenv($key);
@@ -32,28 +63,36 @@ class Database {
     }
 
     private static function connect(): void {
-        // 1. Kiểm tra cấu hình MySQL (từ Railway URL hoặc Biến môi trường hoặc Local XAMPP)
-        $mysqlUrl = self::getEnv('MYSQL_URL') ?: (self::getEnv('DATABASE_URL') ?: self::getEnv('MYSQL_PRIVATE_URL'));
-        $host = '127.0.0.1';
-        $port = '3306';
-        $dbName = 'dictaflow';
-        $user = 'root';
-        $pass = '';
-
-        if ($mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
-            $parsed = parse_url($mysqlUrl);
-            $host = $parsed['host'] ?? '127.0.0.1';
-            $port = (string)($parsed['port'] ?? '3306');
-            $user = $parsed['user'] ?? 'root';
-            $pass = $parsed['pass'] ?? '';
-            $dbName = ltrim($parsed['path'] ?? 'dictaflow', '/');
-        } else {
-            $host = self::getEnv('MYSQLHOST') ?: (self::getEnv('DB_HOST') ?: '127.0.0.1');
-            $port = (string)(self::getEnv('MYSQLPORT') ?: (self::getEnv('DB_PORT') ?: '3306'));
-            $dbName = self::getEnv('MYSQLDATABASE') ?: (self::getEnv('DB_NAME') ?: 'dictaflow');
-            $user = self::getEnv('MYSQLUSER') ?: (self::getEnv('DB_USER') ?: 'root');
-            $pass = self::getEnv('MYSQLPASSWORD') ?: (self::getEnv('DB_PASS') !== null ? self::getEnv('DB_PASS') : '');
+        // 1. Thu thập thông tin kết nối MySQL từ Railway / Môi trường / XAMPP
+        $host = self::getEnv('MYSQLHOST') ?: self::getEnv('DB_HOST');
+        $port = self::getEnv('MYSQLPORT') ?: self::getEnv('DB_PORT');
+        $dbName = self::getEnv('MYSQLDATABASE') ?: self::getEnv('DB_NAME');
+        $user = self::getEnv('MYSQLUSER') ?: self::getEnv('DB_USER');
+        $pass = self::getEnv('MYSQLPASSWORD');
+        if ($pass === null) {
+            $pass = self::getEnv('DB_PASS');
         }
+
+        $mysqlUrl = self::getEnv('MYSQL_URL') ?: (self::getEnv('DATABASE_URL') ?: self::getEnv('MYSQL_PRIVATE_URL'));
+
+        // Nếu chưa có host cụ thể mà có URL (Railway tự cấp MYSQL_URL)
+        if ((!$host || $host === '127.0.0.1') && $mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
+            $parsed = parse_url($mysqlUrl);
+            if ($parsed) {
+                if (!empty($parsed['host'])) $host = $parsed['host'];
+                if (!empty($parsed['port'])) $port = (string)$parsed['port'];
+                if (!empty($parsed['user'])) $user = urldecode($parsed['user']);
+                if (isset($parsed['pass'])) $pass = urldecode($parsed['pass']);
+                if (!empty($parsed['path'])) $dbName = ltrim($parsed['path'], '/');
+            }
+        }
+
+        // Giá trị mặc định nếu chạy local và chưa đặt biến
+        $host = $host ?: '127.0.0.1';
+        $port = (string)($port ?: '3306');
+        $dbName = $dbName ?: 'dictaflow';
+        $user = $user ?: 'root';
+        $pass = $pass !== null ? (string)$pass : '';
 
         // Thử kết nối MySQL trước
         try {
@@ -65,15 +104,25 @@ class Database {
             ]);
             self::$instance = $pdo;
             self::$driver = 'mysql';
+            self::$connectionInfo = [
+                'driver' => 'mysql',
+                'host' => $host,
+                'port' => $port,
+                'database' => $dbName,
+                'user' => $user
+            ];
             self::ensureMySQLSchema(self::$instance);
             self::autoSeedIfEmpty(self::$instance);
             return;
         } catch (PDOException $e) {
-            // Nếu không kết nối được MySQL (hoặc database chưa tồn tại), thử tạo database hoặc fallback SQLite
+            self::$lastError = "MySQL direct connection failed ($host:$port/$dbName): " . $e->getMessage();
+            error_log(self::$lastError);
+
+            // Thử kết nối mà chưa có db để tạo db nếu cần
             try {
                 $rootPdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_TIMEOUT => 2
+                    PDO::ATTR_TIMEOUT => 3
                 ]);
                 $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
                 
@@ -83,10 +132,20 @@ class Database {
                 ]);
                 self::$instance = $pdo;
                 self::$driver = 'mysql';
+                self::$connectionInfo = [
+                    'driver' => 'mysql',
+                    'host' => $host,
+                    'port' => $port,
+                    'database' => $dbName,
+                    'user' => $user
+                ];
                 self::ensureMySQLSchema(self::$instance);
                 self::autoSeedIfEmpty(self::$instance);
                 return;
             } catch (PDOException $ex) {
+                self::$lastError .= " | Root creation failed: " . $ex->getMessage();
+                error_log(self::$lastError);
+
                 // Fallback sang SQLite nếu không có MySQL server chạy
                 self::connectSQLite();
             }
@@ -102,6 +161,11 @@ class Database {
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
             self::$instance = $pdo;
             self::$driver = 'sqlite';
+            self::$connectionInfo = [
+                'driver' => 'sqlite',
+                'path' => $dbPath,
+                'reason' => self::$lastError
+            ];
             
             // Đảm bảo các bảng luôn tồn tại (bao gồm cả users)
             self::ensureSQLiteSchema($pdo);
