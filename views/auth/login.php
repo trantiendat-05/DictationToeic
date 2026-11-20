@@ -39,7 +39,7 @@ require __DIR__ . '/../layouts/header.php';
 
             <div class="form-group">
                 <label for="username" class="form-label">Tên Tài Khoản</label>
-                <input type="text" id="username" name="username" class="form-control" placeholder="Nhập tên tài khoản của bạn" required autocomplete="username" autofocus>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Nhập tên tài khoản" required autocomplete="username" autofocus>
             </div>
 
             <div class="form-group">
