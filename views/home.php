@@ -32,19 +32,6 @@ require __DIR__ . '/layouts/header.php';
         </div>
     </section>
 
-    <?php if (!$currentUser): ?>
-        <div class="alert alert-warning" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                <span><strong>Lưu ý:</strong> Bạn cần đăng nhập tài khoản để vào làm bài và lưu tiến độ học tập.</span>
-            </div>
-            <div style="display:flex;gap:8px;">
-                <a href="index.php?route=login" class="btn btn-primary btn-sm">Đăng Nhập</a>
-                <a href="index.php?route=register" class="btn btn-outline btn-sm">Đăng Ký (2 bước)</a>
-            </div>
-        </div>
-    <?php endif; ?>
-
     <!-- FILTER & SEARCH -->
     <div class="filter-bar">
         <div class="level-filters">

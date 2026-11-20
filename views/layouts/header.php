@@ -90,7 +90,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                     </div>
                     <div class="mobile-user-info">
                         <div class="mobile-user-name">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></div>
-                        <div class="mobile-user-email">Tài khoản thành viên (JWT)</div>
+                        <div class="mobile-user-email">Tài khoản thành viên</div>
                     </div>
                 </div>
             <?php endif; ?>

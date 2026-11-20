@@ -10,9 +10,9 @@ require __DIR__ . '/../layouts/header.php';
                 <?= strtoupper(mb_substr($user['username'] ?? $user['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
             </div>
             <div class="profile-meta">
-                <span class="profile-badge">THÀNH VIÊN DICTAFLOW (JWT)</span>
+                <span class="profile-badge">THÀNH VIÊN DICTAFLOW</span>
                 <h1 class="profile-name">@<?= htmlspecialchars($user['username'] ?? $user['name']) ?></h1>
-                <p class="profile-email">Tài khoản bảo mật JWT • Tiến độ lưu MySQL</p>
+                <p class="profile-email">Tiến độ được lưu trong MySQL</p>
             </div>
         </div>
         <div class="profile-header-actions">

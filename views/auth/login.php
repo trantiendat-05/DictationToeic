@@ -58,7 +58,7 @@ require __DIR__ . '/../layouts/header.php';
                 <label class="checkbox-container">
                     <input type="checkbox" name="remember" value="1" checked>
                     <span class="checkbox-checkmark"></span>
-                    <span class="checkbox-label">Ghi nhớ đăng nhập (JWT Token)</span>
+                    <span class="checkbox-label">Ghi nhớ đăng nhập</span>
                 </label>
             </div>
 
