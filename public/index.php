@@ -128,47 +128,75 @@ switch ($route) {
             $dnsAAAA = @dns_get_record('mysql.railway.internal', DNS_AAAA);
             $resolvConf = @file_get_contents('/etc/resolv.conf');
 
-            // Truy vấn trực tiếp DNS server fd12::10 qua UDP socket
-            $rawDnsResult = 'none';
-            try {
+            // Hàm phân giải DNS trực tiếp qua UDP fd12::10
+            function resolveDnsDirect($host, $type = 1) { // 1 = A, 28 = AAAA
                 $fp = @fsockopen("udp://[fd12::10]", 53, $errno, $errstr, 2);
-                if ($fp) {
-                    $id = 0x1234;
-                    $packet = pack('nnnnnn', $id, 0x0100, 1, 0, 0, 0);
-                    foreach (explode('.', 'mysql.railway.internal') as $part) {
-                        $packet .= chr(strlen($part)) . $part;
-                    }
-                    $packet .= chr(0);
-                    $packet .= pack('nn', 28, 1); // AAAA
-                    fwrite($fp, $packet);
-                    stream_set_timeout($fp, 2);
-                    $raw = fread($fp, 512);
-                    fclose($fp);
-                    $rawDnsResult = $raw ? ('Hex response: ' . bin2hex($raw)) : 'No response from fd12::10';
-                } else {
-                    $rawDnsResult = "Cannot connect to [fd12::10]:53 - $errno: $errstr";
+                if (!$fp) return null;
+                $packet = pack('nnnnnn', rand(1000, 9999), 0x0100, 1, 0, 0, 0);
+                foreach (explode('.', $host) as $p) {
+                    $packet .= chr(strlen($p)) . $p;
                 }
-            } catch (Throwable $t) {
-                $rawDnsResult = "Exception: " . $t->getMessage();
+                $packet .= chr(0) . pack('nn', $type, 1);
+                fwrite($fp, $packet);
+                stream_set_timeout($fp, 2);
+                $res = fread($fp, 512);
+                fclose($fp);
+                if (!$res || strlen($res) < 12) return null;
+                
+                $rcode = ord($res[3]) & 0x0F;
+                $ancount = (ord($res[6]) << 8) | ord($res[7]);
+                if ($rcode !== 0 || $ancount === 0) return ['rcode' => $rcode, 'ancount' => $ancount];
+
+                // Bỏ qua header (12 bytes) + question
+                $offset = 12;
+                while ($offset < strlen($res) && ord($res[$offset]) !== 0) {
+                    $offset += ord($res[$offset]) + 1;
+                }
+                $offset += 5; // null byte + type(2) + class(2)
+
+                $ips = [];
+                for ($i = 0; $i < $ancount && $offset < strlen($res); $i++) {
+                    if ((ord($res[$offset]) & 0xC0) === 0xC0) {
+                        $offset += 2; // compressed name pointer
+                    } else {
+                        while ($offset < strlen($res) && ord($res[$offset]) !== 0) $offset += ord($res[$offset]) + 1;
+                        $offset++;
+                    }
+                    $rtype = (ord($res[$offset]) << 8) | ord($res[$offset + 1]);
+                    $rdlength = (ord($res[$offset + 8]) << 8) | ord($res[$offset + 9]);
+                    $rdata = substr($res, $offset + 10, $rdlength);
+                    $offset += 10 + $rdlength;
+
+                    if ($rtype === 1 && $rdlength === 4) { // IPv4
+                        $ips[] = inet_ntop($rdata);
+                    } elseif ($rtype === 28 && $rdlength === 16) { // IPv6
+                        $ips[] = inet_ntop($rdata);
+                    }
+                }
+                return ['rcode' => $rcode, 'ips' => $ips];
             }
+
+            $dnsResults = [
+                'mysql_A' => resolveDnsDirect('mysql.railway.internal', 1),
+                'mysql_AAAA' => resolveDnsDirect('mysql.railway.internal', 28),
+                'mysql_short_A' => resolveDnsDirect('mysql', 1),
+                'mysql_short_AAAA' => resolveDnsDirect('mysql', 28),
+                'self_A' => resolveDnsDirect('dictationtoeic.railway.internal', 1),
+                'self_AAAA' => resolveDnsDirect('dictationtoeic.railway.internal', 28),
+            ];
 
             echo json_encode([
                 'status' => 'success',
                 'driver' => $driver,
                 'connection' => $info,
                 'private_domain' => getenv('RAILWAY_PRIVATE_DOMAIN'),
-                'dns_check' => [
-                    'A' => $dnsA,
-                    'AAAA' => $dnsAAAA,
-                    'resolv_conf' => $resolvConf,
-                    'raw_dns_socket' => $rawDnsResult
-                ],
+                'dns_probe' => $dnsResults,
                 'detected_db_keys' => $relevantKeys,
                 'users_in_db' => $userCount,
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
                 'server_time' => date('Y-m-d H:i:s'),
-                'deploy_version' => 'v2.8-dns-socket'
+                'deploy_version' => 'v2.9-dns-probe'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         } catch (Exception $e) {
             echo json_encode([
