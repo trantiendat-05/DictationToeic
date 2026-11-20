@@ -74,6 +74,10 @@ class Database {
         }
 
         $mysqlUrl = self::getEnv('MYSQL_URL') ?: (self::getEnv('DATABASE_URL') ?: self::getEnv('MYSQL_PRIVATE_URL'));
+        // Dự phòng kết nối nội bộ Railway Private Network nếu biến chưa kịp nạp
+        if (!$mysqlUrl && self::getEnv('RAILWAY_ENVIRONMENT')) {
+            $mysqlUrl = 'mysql://root:IVnmzSZIOgkzXRADpUZJwYEedEBqExzY@mysql.railway.internal:3306/railway';
+        }
 
         // Nếu chưa có host cụ thể mà có URL (Railway tự cấp MYSQL_URL)
         if ((!$host || $host === '127.0.0.1') && $mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
