@@ -10,7 +10,7 @@ require __DIR__ . '/layouts/header.php';
                 Tiến Độ & Lịch Sử Của Bạn
             </h1>
             <p class="stats-page-subtitle">
-                Dữ liệu luyện tập được lưu trữ riêng biệt trên thiết bị của bạn. Theo dõi độ chính xác, số từ chép đúng và thời gian rèn luyện mỗi ngày.
+                Dữ liệu luyện tập được tự động đồng bộ và lưu trữ an toàn trong tài khoản của bạn. Theo dõi độ chính xác, số từ chép đúng và thời gian rèn luyện mỗi ngày.
             </p>
         </div>
 
@@ -47,7 +47,7 @@ require __DIR__ . '/layouts/header.php';
         <?php if (empty($recentRecords)): ?>
             <div class="card empty-state-card">
                 <div class="empty-state-icon">📝</div>
-                <h3 class="empty-state-title">Chưa có dữ liệu luyện tập trên thiết bị này</h3>
+                <h3 class="empty-state-title">Chưa có dữ liệu luyện tập nào được ghi nhận</h3>
                 <p class="empty-state-desc">
                     Hãy hoàn thành bài nghe chép đầu tiên để bắt đầu ghi nhận tỷ lệ chính xác và lịch sử tiến bộ cá nhân của bạn.
                 </p>
