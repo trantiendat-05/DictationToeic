@@ -58,6 +58,7 @@ class Database {
             self::$instance = $pdo;
             self::$driver = 'mysql';
             self::ensureMySQLSchema(self::$instance);
+            self::autoSeedIfEmpty(self::$instance);
             return;
         } catch (PDOException $e) {
             // Nếu không kết nối được MySQL (hoặc database chưa tồn tại), thử tạo database hoặc fallback SQLite
@@ -75,6 +76,7 @@ class Database {
                 self::$instance = $pdo;
                 self::$driver = 'mysql';
                 self::ensureMySQLSchema(self::$instance);
+                self::autoSeedIfEmpty(self::$instance);
                 return;
             } catch (PDOException $ex) {
                 // Fallback sang SQLite nếu không có MySQL server chạy
@@ -85,7 +87,6 @@ class Database {
 
     private static function connectSQLite(): void {
         $dbPath = __DIR__ . '/../data/dictation.sqlite';
-        $isNew = !file_exists($dbPath);
         
         try {
             $pdo = new PDO("sqlite:" . $dbPath);
@@ -94,9 +95,8 @@ class Database {
             self::$instance = $pdo;
             self::$driver = 'sqlite';
             
-            if ($isNew) {
-                self::ensureSQLiteSchema($pdo);
-            }
+            // Đảm bảo các bảng luôn tồn tại (bao gồm cả users)
+            self::ensureSQLiteSchema($pdo);
         } catch (PDOException $e) {
             die("Database Connection Error: " . $e->getMessage());
         }
@@ -235,5 +235,59 @@ SQL;
         );
 SQL;
         $db->exec($schema);
+    }
+
+    public static function autoSeedIfEmpty(PDO $mysqlDb): void {
+        try {
+            $stmt = $mysqlDb->query("SELECT COUNT(*) FROM lessons");
+            if ($stmt && (int)$stmt->fetchColumn() === 0) {
+                $sqlitePath = __DIR__ . '/../data/dictation.sqlite';
+                if (file_exists($sqlitePath)) {
+                    $sqlite = new PDO("sqlite:" . $sqlitePath);
+                    $sqlite->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                    
+                    // Copy categories
+                    $catStmt = $sqlite->query("SELECT * FROM categories");
+                    $cats = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+                    if (!empty($cats)) {
+                        $insertCat = $mysqlDb->prepare("INSERT INTO categories (id, name, slug, description) VALUES (:id, :name, :slug, :description) ON DUPLICATE KEY UPDATE name=VALUES(name)");
+                        foreach ($cats as $cat) {
+                            $insertCat->execute([
+                                ':id' => $cat['id'],
+                                ':name' => $cat['name'],
+                                ':slug' => $cat['slug'],
+                                ':description' => $cat['description'] ?? null
+                            ]);
+                        }
+                    }
+                    
+                    // Copy lessons
+                    $lesStmt = $sqlite->query("SELECT * FROM lessons");
+                    $lessons = $lesStmt->fetchAll(PDO::FETCH_ASSOC);
+                    if (!empty($lessons)) {
+                        $insertLesson = $mysqlDb->prepare("INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES (:id, :category_id, :title, :slug, :level, :description, :content, :sentences, :audio_source, :audio_url, :total_words, :views_count, :created_at) ON DUPLICATE KEY UPDATE title=VALUES(title)");
+                        foreach ($lessons as $l) {
+                            $insertLesson->execute([
+                                ':id' => $l['id'],
+                                ':category_id' => $l['category_id'] ?? null,
+                                ':title' => $l['title'],
+                                ':slug' => $l['slug'],
+                                ':level' => $l['level'] ?? 'B1',
+                                ':description' => $l['description'] ?? '',
+                                ':content' => $l['content'] ?? '',
+                                ':sentences' => $l['sentences'] ?? '[]',
+                                ':audio_source' => $l['audio_source'] ?? 'audio_file',
+                                ':audio_url' => $l['audio_url'] ?? null,
+                                ':total_words' => $l['total_words'] ?? 0,
+                                ':views_count' => $l['views_count'] ?? 0,
+                                ':created_at' => $l['created_at'] ?? date('Y-m-d H:i:s')
+                            ]);
+                        }
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Auto-seed error: " . $e->getMessage());
+        }
     }
 }
