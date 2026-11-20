@@ -104,6 +104,23 @@ class Database {
         $user = $user ?: 'root';
         $pass = $pass !== null ? (string)$pass : '';
 
+        // Tự động giải quyết IPv6 cho mạng nội bộ Railway .railway.internal
+        if (strpos($host, '.railway.internal') !== false) {
+            $candidates = array_unique([$host, strtolower($host), 'mysql.railway.internal', 'MySQL.railway.internal']);
+            foreach ($candidates as $cand) {
+                $aaaa = @dns_get_record($cand, DNS_AAAA);
+                if (!empty($aaaa[0]['ipv6'])) {
+                    $host = '[' . $aaaa[0]['ipv6'] . ']';
+                    break;
+                }
+                $a = @dns_get_record($cand, DNS_A);
+                if (!empty($a[0]['ip'])) {
+                    $host = $a[0]['ip'];
+                    break;
+                }
+            }
+        }
+
         // Thử kết nối MySQL trước
         try {
             $dsn = "mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4";

@@ -124,16 +124,26 @@ switch ($route) {
                 return preg_match('/(MYSQL|DATABASE|DB_|PORT|RAILWAY)/i', $k);
             }));
 
+            $dnsA = @dns_get_record('mysql.railway.internal', DNS_A);
+            $dnsAAAA = @dns_get_record('mysql.railway.internal', DNS_AAAA);
+            $resolvConf = @file_get_contents('/etc/resolv.conf');
+
             echo json_encode([
                 'status' => 'success',
                 'driver' => $driver,
                 'connection' => $info,
+                'private_domain' => getenv('RAILWAY_PRIVATE_DOMAIN'),
+                'dns_check' => [
+                    'A' => $dnsA,
+                    'AAAA' => $dnsAAAA,
+                    'resolv_conf' => $resolvConf
+                ],
                 'detected_db_keys' => $relevantKeys,
                 'users_in_db' => $userCount,
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
                 'server_time' => date('Y-m-d H:i:s'),
-                'deploy_version' => 'v2.3-mysql-connected'
+                'deploy_version' => 'v2.4-ipv6-direct'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         } catch (Exception $e) {
             echo json_encode([
