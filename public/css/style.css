@@ -1544,23 +1544,148 @@ input[type="text"]:focus, select:focus, textarea:focus {
     gap: 8px;
 }
 
-.user-pill-btn {
+/* User Menu Wrapper & Dropdown */
+.user-menu-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 7-COLOR RAINBOW GLOWING BORDER PROFILE BADGE */
+.user-pill-btn.rainbow-glow-badge {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 12px 6px 6px;
-    background: #F9FAFB;
-    border: 1px solid #111;
+    padding: 7px 12px 7px 7px;
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 0;
     color: #111;
-    text-decoration: none;
     font-size: 0.86rem;
-    font-weight: 600;
-    transition: all 0.15s ease;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 1;
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-.user-pill-btn:hover {
+.user-pill-btn.rainbow-glow-badge::before {
+    content: '';
+    position: absolute;
+    top: -2.5px;
+    left: -2.5px;
+    right: -2.5px;
+    bottom: -2.5px;
+    background: linear-gradient(
+        90deg,
+        #ff0000, /* Đỏ */
+        #ff7700, /* Cam */
+        #ffea00, /* Vàng */
+        #00e600, /* Lục */
+        #00f0ff, /* Lam */
+        #003cff, /* Chàm */
+        #a600ff, /* Tím */
+        #ff0077,
+        #ff0000
+    );
+    background-size: 300% 300%;
+    z-index: -2;
+    animation: rainbowGlowAnimation 3.5s linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255, 100, 100, 0.45));
+}
+
+.user-pill-btn.rainbow-glow-badge::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    z-index: -1;
+}
+
+@keyframes rainbowGlowAnimation {
+    0% {
+        background-position: 0% 50%;
+        filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.5));
+    }
+    20% {
+        filter: drop-shadow(0 0 6px rgba(255, 140, 0, 0.5));
+    }
+    40% {
+        filter: drop-shadow(0 0 6px rgba(0, 230, 0, 0.5));
+    }
+    60% {
+        filter: drop-shadow(0 0 6px rgba(0, 200, 255, 0.5));
+    }
+    80% {
+        filter: drop-shadow(0 0 6px rgba(160, 0, 255, 0.5));
+    }
+    100% {
+        background-position: 100% 50%;
+        filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.5));
+    }
+}
+
+.icon-dropdown-arrow {
+    margin-left: 2px;
+    transition: transform 0.2s ease;
+}
+
+/* User Dropdown Menu */
+.user-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 190px;
+    background: #ffffff;
+    border: 2px solid #111111;
+    box-shadow: 4px 4px 0 #111111;
+    display: none;
+    flex-direction: column;
+    z-index: 1000;
+}
+
+.user-dropdown-menu.show {
+    display: flex;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #111;
+    text-decoration: none;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.dropdown-item:hover {
     background: #F3F4F6;
-    border-color: #000;
+}
+
+.dropdown-item-danger {
+    color: #DC2626;
+}
+
+.dropdown-item-danger:hover {
+    background: #FEF2F2;
+    color: #DC2626;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: #E5E7EB;
+    margin: 0;
 }
 
 .user-avatar-badge {
@@ -1582,17 +1707,80 @@ input[type="text"]:focus, select:focus, textarea:focus {
     white-space: nowrap;
 }
 
-.btn-nav-logout {
-    padding: 6px 10px;
-    font-size: 0.8rem;
-    border-color: #D1D5DB;
-    color: #4B5563;
+/* Modal Dialog Styles (Clean, Sharp Edges, Minimalist) */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1050;
+    backdrop-filter: blur(2px);
 }
 
-.btn-nav-logout:hover {
-    border-color: #DC2626;
-    color: #DC2626;
-    background: #FEF2F2;
+.modal-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 2px solid #111111;
+    box-shadow: 6px 6px 0 #111111;
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.modal-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #111111;
+    margin: 0;
+}
+
+.btn-modal-close {
+    background: none;
+    border: 1px solid #E5E7EB;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+
+.btn-modal-close:hover {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #E5E7EB;
 }
 
 /* Mobile Hamburger Toggle Button */

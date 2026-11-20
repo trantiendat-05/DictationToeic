@@ -50,4 +50,11 @@ class User {
     public static function verifyPassword(string $password, string $hash): bool {
         return password_verify($password, $hash);
     }
+
+    public static function updatePassword(int $id, string $newPassword): bool {
+        $db = Database::getConnection();
+        $hashed = password_hash($newPassword, PASSWORD_BCRYPT);
+        $stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
+        return $stmt->execute([$hashed, $id]);
+    }
 }

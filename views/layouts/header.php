@@ -45,14 +45,23 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <!-- Desktop Auth Section -->
                 <div class="nav-auth desktop-nav">
                     <?php if ($currentUser): ?>
-                        <div class="user-menu-wrapper">
-                            <a href="index.php?route=profile" class="user-pill-btn <?= ($currentRoute === 'profile') ? 'active' : '' ?>" title="Hồ sơ cá nhân">
+                        <div class="user-menu-wrapper" id="userMenuWrapper">
+                            <button type="button" class="user-pill-btn rainbow-glow-badge" id="btnUserDropdown" aria-expanded="false" title="Menu tài khoản">
                                 <span class="user-avatar-badge"><?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
                                 <span class="user-name-text">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></span>
-                            </a>
-                            <a href="index.php?route=logout" class="btn btn-outline btn-sm btn-nav-logout" title="Đăng xuất">
-                                Đăng Xuất
-                            </a>
+                                <svg class="icon-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </button>
+                            <div class="user-dropdown-menu" id="userDropdownMenu">
+                                <button type="button" class="dropdown-item" id="btnOpenChangePassword">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                    <span>Đổi Mật Khẩu</span>
+                                </button>
+                                <div class="dropdown-divider"></div>
+                                <a href="index.php?route=logout" class="dropdown-item dropdown-item-danger">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                    <span>Đăng Xuất</span>
+                                </a>
+                            </div>
                         </div>
                     <?php else: ?>
                         <div class="auth-buttons-group">
@@ -112,10 +121,10 @@ $currentRoute = $_GET['route'] ?? 'home';
                 </li>
                 <?php if ($currentUser): ?>
                     <li>
-                        <a href="index.php?route=profile" class="mobile-nav-item <?= ($currentRoute === 'profile') ? 'active' : '' ?>">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            <span>Hồ Sơ Của Tôi</span>
-                        </a>
+                        <button type="button" class="mobile-nav-item" id="btnMobileChangePassword" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <span>Đổi Mật Khẩu</span>
+                        </button>
                     </li>
                     <li class="mobile-nav-divider"></li>
                     <li>
@@ -141,33 +150,197 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <?php endif; ?>
             </ul>
         </div>
+        <?php if ($currentUser): ?>
+            <!-- Modal Đổi Mật Khẩu -->
+            <div class="modal-backdrop" id="modalChangePwBackdrop" style="display:none;"></div>
+            <div class="modal-dialog" id="modalChangePwDialog" style="display:none;" role="dialog" aria-labelledby="modalPwTitle" aria-modal="true">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modalPwTitle">Đổi Mật Khẩu</h3>
+                    <button type="button" class="btn-modal-close" id="btnCloseChangePwModal" aria-label="Đóng">✕</button>
+                </div>
+                <form id="formChangePassword" class="modal-body">
+                    <div id="changePwAlert" style="display:none;margin-bottom:14px;"></div>
+                    
+                    <div class="form-group">
+                        <label for="modal_current_password" class="form-label">Mật Khẩu Hiện Tại</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="modal_current_password" name="current_password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('modal_current_password', this)" aria-label="Hiện/Ẩn mật khẩu">
+                                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_new_password" class="form-label">Mật Khẩu Mới</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="modal_new_password" name="new_password" class="form-control" placeholder="Ít nhất 6 ký tự" required autocomplete="new-password">
+                            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('modal_new_password', this)" aria-label="Hiện/Ẩn mật khẩu">
+                                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal_confirm_password" class="form-label">Xác Nhận Mật Khẩu Mới</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="modal_confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+                            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('modal_confirm_password', this)" aria-label="Hiện/Ẩn mật khẩu">
+                                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnCancelChangePwModal">Hủy</button>
+                        <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitChangePw">LƯU MẬT KHẨU MỚI</button>
+                    </div>
+                </form>
+            </div>
+        <?php endif; ?>
     </header>
 
     <script>
-    // Xử lý bật tắt Mobile Menu Drawer
     document.addEventListener('DOMContentLoaded', () => {
+        // Xử lý bật tắt Mobile Menu Drawer
         const toggleBtn = document.getElementById('btnMobileMenuToggle');
         const drawer = document.getElementById('mobileNavDrawer');
         const backdrop = document.getElementById('mobileNavBackdrop');
         const closeBtn = document.getElementById('btnDrawerClose');
 
-        if (!toggleBtn || !drawer || !backdrop) return;
-
         const openMenu = () => {
-            drawer.classList.add('open');
-            backdrop.classList.add('open');
-            document.body.style.overflow = 'hidden';
+            if (drawer && backdrop) {
+                drawer.classList.add('open');
+                backdrop.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
         };
 
         const closeMenu = () => {
-            drawer.classList.remove('open');
-            backdrop.classList.remove('open');
-            document.body.style.overflow = '';
+            if (drawer && backdrop) {
+                drawer.classList.remove('open');
+                backdrop.classList.remove('open');
+                document.body.style.overflow = '';
+            }
         };
 
-        toggleBtn.addEventListener('click', openMenu);
+        if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
         if (closeBtn) closeBtn.addEventListener('click', closeMenu);
-        backdrop.addEventListener('click', closeMenu);
+        if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+        // Xử lý bật tắt Dropdown Menu của User
+        const userBtn = document.getElementById('btnUserDropdown');
+        const userMenu = document.getElementById('userDropdownMenu');
+        if (userBtn && userMenu) {
+            userBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenu.classList.toggle('show');
+            });
+            document.addEventListener('click', (e) => {
+                if (!userMenu.contains(e.target) && !userBtn.contains(e.target)) {
+                    userMenu.classList.remove('show');
+                }
+            });
+        }
+
+        // Xử lý Modal Đổi Mật Khẩu
+        const modalBackdrop = document.getElementById('modalChangePwBackdrop');
+        const modalDialog = document.getElementById('modalChangePwDialog');
+        const btnOpenModal = document.getElementById('btnOpenChangePassword');
+        const btnOpenModalMobile = document.getElementById('btnMobileChangePassword');
+        const btnCloseModal = document.getElementById('btnCloseChangePwModal');
+        const btnCancelModal = document.getElementById('btnCancelChangePwModal');
+        const formChangePw = document.getElementById('formChangePassword');
+        const changePwAlert = document.getElementById('changePwAlert');
+
+        const openChangePwModal = () => {
+            if (userMenu) userMenu.classList.remove('show');
+            closeMenu();
+            if (modalBackdrop && modalDialog) {
+                modalBackdrop.style.display = 'block';
+                modalDialog.style.display = 'flex';
+                if (changePwAlert) changePwAlert.style.display = 'none';
+                if (formChangePw) formChangePw.reset();
+            }
+        };
+
+        const closeChangePwModal = () => {
+            if (modalBackdrop && modalDialog) {
+                modalBackdrop.style.display = 'none';
+                modalDialog.style.display = 'none';
+            }
+        };
+
+        if (btnOpenModal) btnOpenModal.addEventListener('click', openChangePwModal);
+        if (btnOpenModalMobile) btnOpenModalMobile.addEventListener('click', openChangePwModal);
+        if (btnCloseModal) btnCloseModal.addEventListener('click', closeChangePwModal);
+        if (btnCancelModal) btnCancelModal.addEventListener('click', closeChangePwModal);
+        if (modalBackdrop) modalBackdrop.addEventListener('click', closeChangePwModal);
+
+        if (formChangePw) {
+            formChangePw.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const cur = document.getElementById('modal_current_password').value;
+                const nxt = document.getElementById('modal_new_password').value;
+                const cfm = document.getElementById('modal_confirm_password').value;
+
+                if (!cur || !nxt || !cfm) {
+                    showChangePwAlert('Vui lòng điền đầy đủ các thông tin.', 'danger');
+                    return;
+                }
+                if (nxt.length < 6) {
+                    showChangePwAlert('Mật khẩu mới phải từ 6 ký tự trở lên.', 'danger');
+                    return;
+                }
+                if (nxt !== cfm) {
+                    showChangePwAlert('Xác nhận mật khẩu mới không khớp.', 'danger');
+                    return;
+                }
+
+                const submitBtn = document.getElementById('btnSubmitChangePw');
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch('index.php?route=api/change-password', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ current_password: cur, new_password: nxt, confirm_password: cfm })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showChangePwAlert(data.message || 'Đổi mật khẩu thành công!', 'success');
+                        setTimeout(() => {
+                            closeChangePwModal();
+                        }, 1200);
+                    } else {
+                        showChangePwAlert(data.message || 'Không thể đổi mật khẩu.', 'danger');
+                    }
+                } catch (err) {
+                    showChangePwAlert('Có lỗi xảy ra, vui lòng thử lại.', 'danger');
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
+
+        function showChangePwAlert(msg, type) {
+            if (!changePwAlert) return;
+            changePwAlert.className = `alert alert-${type}`;
+            changePwAlert.innerHTML = `<span>${msg}</span>`;
+            changePwAlert.style.display = 'flex';
+        }
     });
+
+    window.togglePasswordVisibility = function(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+        } else {
+            input.type = 'password';
+            btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+        }
+    };
     </script>
     <main class="main-content">

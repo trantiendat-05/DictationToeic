@@ -68,6 +68,11 @@ switch ($route) {
         (new AuthController())->profile();
         break;
 
+    case 'api/change-password':
+    case 'change-password':
+        (new AuthController())->changePassword();
+        break;
+
     case 'api/save-record':
         (new PracticeController())->saveRecord();
         break;

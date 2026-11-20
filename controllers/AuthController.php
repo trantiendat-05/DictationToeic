@@ -165,6 +165,48 @@ class AuthController {
         exit;
     }
 
+    public function changePassword(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Vui lòng đăng nhập để thực hiện thao tác này.']);
+            exit;
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+        $currentPassword = trim($input['current_password'] ?? '');
+        $newPassword = trim($input['new_password'] ?? '');
+        $confirmPassword = trim($input['confirm_password'] ?? '');
+
+        if (empty($currentPassword) || empty($newPassword) || empty($confirmPassword)) {
+            echo json_encode(['success' => false, 'message' => 'Vui lòng điền đầy đủ các trường thông tin.']);
+            exit;
+        }
+
+        if (strlen($newPassword) < 6) {
+            echo json_encode(['success' => false, 'message' => 'Mật khẩu mới phải có ít nhất 6 ký tự.']);
+            exit;
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            echo json_encode(['success' => false, 'message' => 'Xác nhận mật khẩu mới không khớp.']);
+            exit;
+        }
+
+        $currentUser = AuthService::user();
+        $user = User::findById((int)$currentUser['id']);
+        
+        if (!$user || !User::verifyPassword($currentPassword, $user['password'])) {
+            echo json_encode(['success' => false, 'message' => 'Mật khẩu hiện tại không chính xác.']);
+            exit;
+        }
+
+        User::updatePassword((int)$user['id'], $newPassword);
+        echo json_encode(['success' => true, 'message' => 'Đổi mật khẩu thành công!']);
+        exit;
+    }
+
     public function profile(): void {
         AuthService::requireAuth('index.php?route=profile');
         $user = AuthService::user();
