@@ -176,27 +176,50 @@ switch ($route) {
                 return ['rcode' => $rcode, 'ips' => $ips];
             }
 
-            $dnsResults = [
-                'mysql_A' => resolveDnsDirect('mysql.railway.internal', 1),
-                'mysql_AAAA' => resolveDnsDirect('mysql.railway.internal', 28),
-                'mysql_short_A' => resolveDnsDirect('mysql', 1),
-                'mysql_short_AAAA' => resolveDnsDirect('mysql', 28),
-                'self_A' => resolveDnsDirect('dictationtoeic.railway.internal', 1),
-                'self_AAAA' => resolveDnsDirect('dictationtoeic.railway.internal', 28),
+            $candidates = [
+                'mysql.railway.internal',
+                'MySQL.railway.internal',
+                'mysql-volume.railway.internal',
+                'mysql-production.railway.internal',
+                'mysql-db.railway.internal',
+                'database.railway.internal',
+                'db.railway.internal',
+                'mysql-service.railway.internal',
+                'mysql-1.railway.internal',
+                'mysql.production.railway.internal'
             ];
+
+            $foundHost = null;
+            $dnsResults = [];
+            foreach ($candidates as $cand) {
+                $res = resolveDnsDirect($cand, 1);
+                if (!empty($res['ips'])) {
+                    $dnsResults[$cand] = $res;
+                    $foundHost = $cand;
+                    break;
+                }
+                $res6 = resolveDnsDirect($cand, 28);
+                if (!empty($res6['ips'])) {
+                    $dnsResults[$cand] = $res6;
+                    $foundHost = $cand;
+                    break;
+                }
+                $dnsResults[$cand] = $res ? $res['rcode'] : 'timeout';
+            }
 
             echo json_encode([
                 'status' => 'success',
                 'driver' => $driver,
                 'connection' => $info,
                 'private_domain' => getenv('RAILWAY_PRIVATE_DOMAIN'),
+                'found_host' => $foundHost,
                 'dns_probe' => $dnsResults,
                 'detected_db_keys' => $relevantKeys,
                 'users_in_db' => $userCount,
                 'tables' => $tables,
                 'last_error' => Database::getLastError(),
                 'server_time' => date('Y-m-d H:i:s'),
-                'deploy_version' => 'v2.9-dns-probe'
+                'deploy_version' => 'v3.0-multi-host-probe'
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         } catch (Exception $e) {
             echo json_encode([
