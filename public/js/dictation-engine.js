@@ -113,14 +113,19 @@ class DictationEngine {
     }
 
     /**
-     * Khôi phục tiến độ đã lưu từ Server hoặc LocalStorage
+     * Khôi phục tiến độ đã lưu từ Cơ sở dữ liệu MySQL
      */
     initProgressAndStart() {
         let savedState = null;
         let savedResults = null;
         let targetIndex = 0;
 
-        // 1. Thử lấy từ dữ liệu Server truyền xuống
+        // Xóa sạch các key rác cũ trong LocalStorage để tiến độ MySQL là nguồn duy nhất
+        try {
+            localStorage.removeItem(`dictaflow_progress_${this.lessonId}`);
+        } catch (e) {}
+
+        // Lấy tiến độ chính thức từ MySQL Server
         if (this.initialSavedProgress && !this.initialSavedProgress.is_finished) {
             try {
                 if (this.initialSavedProgress.saved_state) {
@@ -134,25 +139,11 @@ class DictationEngine {
                         : this.initialSavedProgress.results_json;
                 }
             } catch (e) {
-                console.warn('Lỗi đọc tiến độ từ server:', e);
+                console.warn('Lỗi đọc tiến độ từ MySQL:', e);
             }
         }
 
-        // 2. Kiểm tra LocalStorage (nếu mới hơn hoặc server chưa có)
-        try {
-            const localRaw = localStorage.getItem(`dictaflow_progress_${this.lessonId}`);
-            if (localRaw) {
-                const localData = JSON.parse(localRaw);
-                if (localData && localData.savedSentenceState && Object.keys(localData.savedSentenceState).length > 0) {
-                    savedState = localData.savedSentenceState;
-                    savedResults = localData.results || [];
-                }
-            }
-        } catch (e) {
-            console.warn('Lỗi đọc tiến độ từ LocalStorage:', e);
-        }
-
-        // 3. Nếu có trạng thái đã làm
+        // Nếu có trạng thái đã làm từ MySQL
         if (savedState && Object.keys(savedState).length > 0) {
             this.savedSentenceState = savedState;
             this.results = savedResults || [];
@@ -886,24 +877,10 @@ class DictationEngine {
     }
 
     /**
-     * Tự động lưu tiến độ vào cả LocalStorage và Server PHP
+     * Tự động lưu tiến độ vào Cơ sở dữ liệu MySQL trên Server
      */
     persistProgress() {
-        // 1. Lưu LocalStorage (đảm bảo không bao giờ mất dù mất mạng)
-        try {
-            const localData = {
-                lessonId: this.lessonId,
-                currentIndex: this.currentIndex,
-                savedSentenceState: this.savedSentenceState,
-                results: this.results,
-                updatedAt: Date.now()
-            };
-            localStorage.setItem(`dictaflow_progress_${this.lessonId}`, JSON.stringify(localData));
-        } catch (e) {
-            console.warn('LocalStorage save error:', e);
-        }
-
-        // 2. Đồng bộ ngầm lên Server PHP
+        // Đồng bộ trực tiếp lên Server MySQL
         fetch('index.php?route=api/save-progress', {
             method: 'POST',
             headers: {
@@ -918,8 +895,10 @@ class DictationEngine {
                 saved_state: this.savedSentenceState,
                 results_json: this.results
             })
+        }).then(res => res.json()).then(data => {
+            // Đã lưu thành công vào MySQL
         }).catch(err => {
-            console.warn('Progress sync to server delayed:', err);
+            console.warn('Lỗi lưu tiến độ lên MySQL:', err);
         });
     }
 

@@ -204,6 +204,7 @@ require __DIR__ . '/layouts/header.php';
         const savedProgress = <?= json_encode($savedProgress ?? null, JSON_UNESCAPED_UNICODE) ?>;
         new DictationEngine({
             lessonId: <?= (int)$lesson['id'] ?>,
+            userId: <?= json_encode((string)$userId) ?>,
             sentences: sentences,
             savedProgress: savedProgress
         });

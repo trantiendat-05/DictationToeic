@@ -1,18 +1,28 @@
 <?php
 /**
  * User Identity & Session Service
- * Provides unique, persistent device/user isolation via cookie and localStorage
+ * Provides unique, persistent device/user isolation via Auth session or cookie
  */
+
+require_once __DIR__ . '/AuthService.php';
 
 class UserService {
     private const COOKIE_NAME = 'dictaflow_uid';
     private const COOKIE_LIFETIME = 31536000; // 365 days
 
     /**
-     * Get or create a unique User ID for the current browser/device
+     * Get unique User ID:
+     * - If user is logged in, returns their account ID: "usr_acc_{id}" or "{id}"
+     * - Otherwise returns device UUID from cookie / header
      */
     public static function getUserId(): string {
-        // 1. Check HTTP header from fetch/AJAX
+        // 1. Nếu người dùng đã đăng nhập, ưu tiên dùng ID tài khoản
+        $authId = AuthService::id();
+        if ($authId !== null) {
+            return (string)$authId;
+        }
+
+        // 2. Check HTTP header from fetch/AJAX
         if (!empty($_SERVER['HTTP_X_USER_ID'])) {
             $headerUid = trim($_SERVER['HTTP_X_USER_ID']);
             if (self::isValidUid($headerUid)) {
@@ -20,7 +30,7 @@ class UserService {
             }
         }
 
-        // 2. Check Cookie
+        // 3. Check Cookie
         if (!empty($_COOKIE[self::COOKIE_NAME])) {
             $cookieUid = trim($_COOKIE[self::COOKIE_NAME]);
             if (self::isValidUid($cookieUid)) {
@@ -28,7 +38,7 @@ class UserService {
             }
         }
 
-        // 3. Check JSON payload if POST
+        // 4. Check JSON payload if POST
         $raw = file_get_contents('php://input');
         if (!empty($raw)) {
             $data = json_decode($raw, true);
@@ -37,14 +47,14 @@ class UserService {
             }
         }
 
-        // 4. Generate new UUID
+        // 5. Generate new UUID cho khách
         $newUid = 'usr_' . bin2hex(random_bytes(12));
 
         if (!headers_sent()) {
             setcookie(self::COOKIE_NAME, $newUid, [
                 'expires' => time() + self::COOKIE_LIFETIME,
                 'path' => '/',
-                'httponly' => false, // Cho phép JavaScript đọc để đồng bộ với localStorage
+                'httponly' => false,
                 'samesite' => 'Lax'
             ]);
         }
@@ -54,6 +64,6 @@ class UserService {
     }
 
     private static function isValidUid(string $uid): bool {
-        return (bool)preg_match('/^[a-zA-Z0-9_\-]{8,64}$/', $uid);
+        return (bool)preg_match('/^[a-zA-Z0-9_\-]{1,64}$/', $uid);
     }
 }

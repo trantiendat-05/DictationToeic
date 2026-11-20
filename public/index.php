@@ -8,12 +8,18 @@
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
-// Autoload config & controllers
+// Autoload config, models, services & controllers
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../services/AuthService.php';
+require_once __DIR__ . '/../services/UserService.php';
 require_once __DIR__ . '/../controllers/LessonController.php';
 require_once __DIR__ . '/../controllers/PracticeController.php';
 require_once __DIR__ . '/../controllers/StatsController.php';
 require_once __DIR__ . '/../controllers/AudioStreamer.php';
+require_once __DIR__ . '/../controllers/AuthController.php';
+
+// Khởi tạo session an toàn
+AuthService::init();
 
 $route = $_GET['route'] ?? 'home';
 
@@ -36,6 +42,30 @@ switch ($route) {
 
     case 'stats':
         (new StatsController())->index();
+        break;
+
+    case 'login':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            (new AuthController())->processLogin();
+        } else {
+            (new AuthController())->showLogin();
+        }
+        break;
+
+    case 'register':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            (new AuthController())->processRegister();
+        } else {
+            (new AuthController())->showRegister();
+        }
+        break;
+
+    case 'logout':
+        (new AuthController())->logout();
+        break;
+
+    case 'profile':
+        (new AuthController())->profile();
         break;
 
     case 'api/save-record':
@@ -61,4 +91,3 @@ switch ($route) {
         echo "<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style='font-family:sans-serif;padding:50px;text-align:center;'><h1>404 - Page Not Found</h1><p><a href='index.php'>Return to DictaFlow</a></p></body></html>";
         break;
 }
-

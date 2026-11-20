@@ -1,9 +1,10 @@
 FROM php:8.2-apache
 
-# Cài đặt các extension cần thiết (PDO SQLite)
+# Cài đặt các extension cần thiết (PDO SQLite + PDO MySQL)
 RUN apt-get update && apt-get install -y \
     libsqlite3-dev \
-    && docker-php-ext-install pdo pdo_sqlite \
+    default-mysql-client \
+    && docker-php-ext-install pdo pdo_sqlite pdo_mysql \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Kích hoạt module rewrite
