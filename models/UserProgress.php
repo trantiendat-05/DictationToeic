@@ -18,33 +18,18 @@ class UserProgress {
         int $isFinished = 0
     ): bool {
         $db = Database::getConnection();
-        $driver = Database::getDriver();
 
-        if ($driver === 'mysql') {
-            $sql = "INSERT INTO user_progress 
-                    (user_id, lesson_id, current_index, total_sentences, completed_count, saved_state, results_json, is_finished, updated_at) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
-                    ON DUPLICATE KEY UPDATE
-                        current_index = VALUES(current_index),
-                        total_sentences = VALUES(total_sentences),
-                        completed_count = VALUES(completed_count),
-                        saved_state = VALUES(saved_state),
-                        results_json = VALUES(results_json),
-                        is_finished = VALUES(is_finished),
-                        updated_at = NOW()";
-        } else {
-            $sql = "INSERT INTO user_progress 
-                    (user_id, lesson_id, current_index, total_sentences, completed_count, saved_state, results_json, is_finished, updated_at) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                    ON CONFLICT(user_id, lesson_id) DO UPDATE SET
-                        current_index = excluded.current_index,
-                        total_sentences = excluded.total_sentences,
-                        completed_count = excluded.completed_count,
-                        saved_state = excluded.saved_state,
-                        results_json = excluded.results_json,
-                        is_finished = excluded.is_finished,
-                        updated_at = CURRENT_TIMESTAMP";
-        }
+        $sql = "INSERT INTO user_progress 
+                (user_id, lesson_id, current_index, total_sentences, completed_count, saved_state, results_json, is_finished, updated_at) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                ON DUPLICATE KEY UPDATE
+                    current_index = VALUES(current_index),
+                    total_sentences = VALUES(total_sentences),
+                    completed_count = VALUES(completed_count),
+                    saved_state = VALUES(saved_state),
+                    results_json = VALUES(results_json),
+                    is_finished = VALUES(is_finished),
+                    updated_at = NOW()";
 
         $stmt = $db->prepare($sql);
         return $stmt->execute([

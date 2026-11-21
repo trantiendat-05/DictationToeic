@@ -1,8 +1,8 @@
 <?php
 /**
- * Database Connection & Initialization
+ * Database Connection & Schema Management
  * DictaFlow - Minimalist English Dictation Platform
- * Supports MySQL (Default / Railway / XAMPP) with SQLite Fallback
+ * Dedicated MySQL Engine (Railway / XAMPP / Production)
  */
 
 class Database {
@@ -20,15 +20,14 @@ class Database {
     }
 
     public static function getDriver(): string {
-        if (self::$instance === null) {
-            self::connect();
-        }
         return self::$driver;
     }
 
     public static function getConnectionInfo(): array {
         if (self::$instance === null) {
-            self::connect();
+            try {
+                self::connect();
+            } catch (Throwable $e) {}
         }
         return self::$connectionInfo;
     }
@@ -37,7 +36,7 @@ class Database {
         return self::$lastError;
     }
 
-    private static function getEnv(string $key, ?string $default = null): ?string {
+    public static function getEnv(string $key, ?string $default = null): ?string {
         if (self::$envCache === null) {
             self::$envCache = [];
             $envFile = __DIR__ . '/env.json';
@@ -63,7 +62,7 @@ class Database {
     }
 
     private static function connect(): void {
-        // 1. Thu thập thông tin kết nối MySQL từ Railway / Môi trường / XAMPP
+        // 1. Thu thập thông tin kết nối từ Railway / Môi trường / XAMPP
         $host = self::getEnv('MYSQLHOST') ?: self::getEnv('DB_HOST');
         $port = self::getEnv('MYSQLPORT') ?: self::getEnv('DB_PORT');
         $dbName = self::getEnv('MYSQLDATABASE') ?: self::getEnv('DB_NAME');
@@ -73,14 +72,13 @@ class Database {
             $pass = self::getEnv('DB_PASS');
         }
 
-        $mysqlUrl = self::getEnv('MYSQL_URL') ?: (self::getEnv('DATABASE_URL') ?: self::getEnv('MYSQL_PRIVATE_URL'));
-        // Dự phòng kết nối nội bộ Railway Private Network nếu biến chưa kịp nạp
-        if (!$mysqlUrl && self::getEnv('RAILWAY_ENVIRONMENT')) {
-            $mysqlUrl = 'mysql://root:IVnmzSZIOgkzXRADpUZJwYEedEBqExzY@mysql.railway.internal:3306/railway';
-        }
+        // Kiểm tra connection URL (Railway cấp MYSQL_URL, MYSQL_PUBLIC_URL, DATABASE_URL)
+        $mysqlUrl = self::getEnv('MYSQL_URL') 
+            ?: (self::getEnv('MYSQL_PUBLIC_URL') 
+            ?: (self::getEnv('DATABASE_URL') 
+            ?: self::getEnv('MYSQL_PRIVATE_URL')));
 
-        // Nếu chưa có host cụ thể mà có URL (Railway tự cấp MYSQL_URL)
-        if ((!$host || $host === '127.0.0.1') && $mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
+        if ($mysqlUrl && strpos($mysqlUrl, 'mysql://') === 0) {
             $parsed = parse_url($mysqlUrl);
             if ($parsed && !empty($parsed['host'])) {
                 $host = $parsed['host'];
@@ -97,16 +95,16 @@ class Database {
             }
         }
 
-        // Giá trị mặc định nếu chạy local và chưa đặt biến
+        // Mặc định kết nối local (XAMPP) nếu không có thông tin môi trường
         $host = $host ?: '127.0.0.1';
         $port = (string)($port ?: '3306');
         $dbName = $dbName ?: 'dictaflow';
         $user = $user ?: 'root';
         $pass = $pass !== null ? (string)$pass : '';
 
-        // Tự động giải quyết IPv6 cho mạng nội bộ Railway .railway.internal
+        // Hỗ trợ tự động phân giải DNS nội bộ Railway IPv6 / IPv4 nếu là .railway.internal
         if (strpos($host, '.railway.internal') !== false) {
-            $candidates = array_unique([$host, strtolower($host), 'mysql.railway.internal', 'MySQL.railway.internal']);
+            $candidates = array_unique([$host, strtolower($host), 'mysql.railway.internal']);
             foreach ($candidates as $cand) {
                 $aaaa = @dns_get_record($cand, DNS_AAAA);
                 if (!empty($aaaa[0]['ipv6'])) {
@@ -121,23 +119,25 @@ class Database {
             }
         }
 
-        // Thử kết nối MySQL trước
+        self::$connectionInfo = [
+            'driver' => 'mysql',
+            'host' => $host,
+            'port' => $port,
+            'database' => $dbName,
+            'user' => $user
+        ];
+
+        // 2. Thực hiện kết nối PDO MySQL
         try {
             $dsn = "mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4";
             $pdo = new PDO($dsn, $user, $pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 4
+                PDO::ATTR_TIMEOUT => 5
             ]);
             self::$instance = $pdo;
             self::$driver = 'mysql';
-            self::$connectionInfo = [
-                'driver' => 'mysql',
-                'host' => $host,
-                'port' => $port,
-                'database' => $dbName,
-                'user' => $user
-            ];
+
             self::ensureMySQLSchema(self::$instance);
             self::autoSeedIfEmpty(self::$instance);
             return;
@@ -145,11 +145,11 @@ class Database {
             self::$lastError = "MySQL direct connection failed ($host:$port/$dbName): " . $e->getMessage();
             error_log(self::$lastError);
 
-            // Thử kết nối mà chưa có db để tạo db nếu cần
+            // Thử kết nối không có dbname để tạo database nếu database chưa tồn tại
             try {
                 $rootPdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_TIMEOUT => 3
+                    PDO::ATTR_TIMEOUT => 4
                 ]);
                 $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
                 
@@ -159,13 +159,7 @@ class Database {
                 ]);
                 self::$instance = $pdo;
                 self::$driver = 'mysql';
-                self::$connectionInfo = [
-                    'driver' => 'mysql',
-                    'host' => $host,
-                    'port' => $port,
-                    'database' => $dbName,
-                    'user' => $user
-                ];
+
                 self::ensureMySQLSchema(self::$instance);
                 self::autoSeedIfEmpty(self::$instance);
                 return;
@@ -173,31 +167,9 @@ class Database {
                 self::$lastError .= " | Root creation failed: " . $ex->getMessage();
                 error_log(self::$lastError);
 
-                // Fallback sang SQLite nếu không có MySQL server chạy
-                self::connectSQLite();
+                // KHÔNG FALLBACK SANG SQLITE. Báo lỗi minh bạch để người dùng biết và cấu hình MySQL
+                self::renderConnectionError($host, $port, $dbName, $user, self::$lastError);
             }
-        }
-    }
-
-    private static function connectSQLite(): void {
-        $dbPath = __DIR__ . '/../data/dictation.sqlite';
-        
-        try {
-            $pdo = new PDO("sqlite:" . $dbPath);
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            self::$instance = $pdo;
-            self::$driver = 'sqlite';
-            self::$connectionInfo = [
-                'driver' => 'sqlite',
-                'path' => $dbPath,
-                'reason' => self::$lastError
-            ];
-            
-            // Đảm bảo các bảng luôn tồn tại (bao gồm cả users)
-            self::ensureSQLiteSchema($pdo);
-        } catch (PDOException $e) {
-            die("Database Connection Error: " . $e->getMessage());
         }
     }
 
@@ -269,154 +241,147 @@ class Database {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL;
         $db->exec($schema);
-
-        // Auto-migration for existing MySQL users table: ensure username column exists
-        try {
-            $cols = $db->query("SHOW COLUMNS FROM users LIKE 'username'")->fetchAll();
-            if (empty($cols)) {
-                $db->exec("ALTER TABLE users ADD COLUMN username VARCHAR(64) NULL AFTER id");
-                $db->exec("UPDATE users SET username = CONCAT('user_', id) WHERE username IS NULL OR username = ''");
-                $db->exec("ALTER TABLE users MODIFY COLUMN username VARCHAR(64) NOT NULL");
-                $db->exec("ALTER TABLE users ADD UNIQUE KEY unique_username (username)");
-                $db->exec("ALTER TABLE users MODIFY COLUMN name VARCHAR(100) NULL");
-                $db->exec("ALTER TABLE users MODIFY COLUMN email VARCHAR(191) NULL");
-            }
-        } catch (Exception $e) {
-            // Already migrated or handled
-        }
-    }
-
-    public static function ensureSQLiteSchema(PDO $db): void {
-        $schema = <<<SQL
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username VARCHAR(64) NOT NULL UNIQUE,
-            name VARCHAR(100),
-            email VARCHAR(191),
-            password VARCHAR(255) NOT NULL,
-            role VARCHAR(20) DEFAULT 'user',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-
-        CREATE TABLE IF NOT EXISTS categories (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name VARCHAR(100) NOT NULL,
-            slug VARCHAR(100) NOT NULL UNIQUE,
-            description TEXT
-        );
-
-        CREATE TABLE IF NOT EXISTS lessons (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            category_id INTEGER,
-            title VARCHAR(255) NOT NULL,
-            slug VARCHAR(255) NOT NULL,
-            level VARCHAR(20) NOT NULL DEFAULT 'B1',
-            description TEXT,
-            content TEXT NOT NULL,
-            sentences TEXT NOT NULL,
-            audio_source VARCHAR(20) DEFAULT 'audio_file',
-            audio_url VARCHAR(500) NULL,
-            total_words INTEGER DEFAULT 0,
-            views_count INTEGER DEFAULT 0,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-
-        CREATE TABLE IF NOT EXISTS practice_records (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id VARCHAR(64) NULL,
-            lesson_id INTEGER,
-            mode VARCHAR(30) DEFAULT 'sentence_by_sentence',
-            accuracy_rate REAL NOT NULL,
-            correct_words INTEGER NOT NULL,
-            incorrect_words INTEGER NOT NULL,
-            missing_words INTEGER NOT NULL,
-            time_spent_seconds INTEGER NOT NULL,
-            completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            user_transcript TEXT
-        );
-
-        CREATE TABLE IF NOT EXISTS user_progress (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id VARCHAR(64) NOT NULL,
-            lesson_id INTEGER NOT NULL,
-            current_index INTEGER DEFAULT 0,
-            total_sentences INTEGER DEFAULT 0,
-            completed_count INTEGER DEFAULT 0,
-            saved_state TEXT,
-            results_json TEXT,
-            is_finished INTEGER DEFAULT 0,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(user_id, lesson_id)
-        );
-SQL;
-        $db->exec($schema);
-
-        // Auto-migration for existing SQLite users table
-        try {
-            $cols = $db->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_ASSOC);
-            $colNames = array_column($cols, 'name');
-            if (!in_array('username', $colNames)) {
-                $db->exec("ALTER TABLE users ADD COLUMN username VARCHAR(64)");
-                $db->exec("UPDATE users SET username = 'user_' || id WHERE username IS NULL OR username = ''");
-                $db->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)");
-            }
-        } catch (Exception $e) {
-            // Already migrated or handled
-        }
     }
 
     public static function autoSeedIfEmpty(PDO $mysqlDb): void {
         try {
             $stmt = $mysqlDb->query("SELECT COUNT(*) FROM lessons");
             if ($stmt && (int)$stmt->fetchColumn() === 0) {
-                $sqlitePath = __DIR__ . '/../data/dictation.sqlite';
-                if (file_exists($sqlitePath)) {
-                    $sqlite = new PDO("sqlite:" . $sqlitePath);
-                    $sqlite->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-                    
-                    // Copy categories
-                    $catStmt = $sqlite->query("SELECT * FROM categories");
-                    $cats = $catStmt->fetchAll(PDO::FETCH_ASSOC);
-                    if (!empty($cats)) {
-                        $insertCat = $mysqlDb->prepare("INSERT INTO categories (id, name, slug, description) VALUES (:id, :name, :slug, :description) ON DUPLICATE KEY UPDATE name=VALUES(name)");
-                        foreach ($cats as $cat) {
-                            $insertCat->execute([
-                                ':id' => $cat['id'],
-                                ':name' => $cat['name'],
-                                ':slug' => $cat['slug'],
-                                ':description' => $cat['description'] ?? null
-                            ]);
-                        }
-                    }
-                    
-                    // Copy lessons
-                    $lesStmt = $sqlite->query("SELECT * FROM lessons");
-                    $lessons = $lesStmt->fetchAll(PDO::FETCH_ASSOC);
-                    if (!empty($lessons)) {
-                        $insertLesson = $mysqlDb->prepare("INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES (:id, :category_id, :title, :slug, :level, :description, :content, :sentences, :audio_source, :audio_url, :total_words, :views_count, :created_at) ON DUPLICATE KEY UPDATE title=VALUES(title)");
-                        foreach ($lessons as $l) {
-                            $insertLesson->execute([
-                                ':id' => $l['id'],
-                                ':category_id' => $l['category_id'] ?? null,
-                                ':title' => $l['title'],
-                                ':slug' => $l['slug'],
-                                ':level' => $l['level'] ?? 'B1',
-                                ':description' => $l['description'] ?? '',
-                                ':content' => $l['content'] ?? '',
-                                ':sentences' => $l['sentences'] ?? '[]',
-                                ':audio_source' => $l['audio_source'] ?? 'audio_file',
-                                ':audio_url' => $l['audio_url'] ?? null,
-                                ':total_words' => $l['total_words'] ?? 0,
-                                ':views_count' => $l['views_count'] ?? 0,
-                                ':created_at' => $l['created_at'] ?? date('Y-m-d H:i:s')
-                            ]);
-                        }
+                $sqlPath = __DIR__ . '/../data/mysql_schema.sql';
+                if (file_exists($sqlPath)) {
+                    $sqlContent = file_get_contents($sqlPath);
+                    if ($sqlContent) {
+                        $mysqlDb->exec($sqlContent);
                     }
                 }
             }
         } catch (Exception $e) {
             error_log("Auto-seed error: " . $e->getMessage());
         }
+    }
+
+    private static function renderConnectionError(string $host, string $port, string $dbName, string $user, string $errorDetails): void {
+        http_response_code(500);
+
+        if (!empty($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'status' => 'error',
+                'driver' => 'mysql',
+                'message' => 'Không thể kết nối cơ sở dữ liệu MySQL',
+                'host' => $host,
+                'port' => $port,
+                'database' => $dbName,
+                'user' => $user,
+                'details' => $errorDetails
+            ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+            exit;
+        }
+
+        ?>
+        <!DOCTYPE html>
+        <html lang="vi">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Lỗi Kết Nối MySQL | DictaFlow</title>
+            <style>
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                    background-color: #FFFFFF;
+                    color: #111111;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 100vh;
+                    padding: 24px;
+                }
+                .card {
+                    max-width: 680px;
+                    width: 100%;
+                    border: 1px solid #E5E5E5;
+                    border-radius: 0px;
+                    padding: 40px;
+                    background: #FFFFFF;
+                }
+                .badge {
+                    display: inline-block;
+                    background: #000000;
+                    color: #FFFFFF;
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                    padding: 4px 10px;
+                    margin-bottom: 20px;
+                }
+                h1 {
+                    font-size: 24px;
+                    font-weight: 700;
+                    letter-spacing: -0.02em;
+                    margin-bottom: 12px;
+                }
+                p {
+                    font-size: 14px;
+                    line-height: 1.6;
+                    color: #555555;
+                    margin-bottom: 20px;
+                }
+                .info-box {
+                    background: #F9F9F9;
+                    border: 1px solid #EEEEEE;
+                    padding: 16px;
+                    font-family: monospace;
+                    font-size: 12px;
+                    color: #333333;
+                    margin-bottom: 24px;
+                    word-break: break-all;
+                }
+                .steps {
+                    border-top: 1px solid #EEEEEE;
+                    padding-top: 20px;
+                }
+                .steps h2 {
+                    font-size: 14px;
+                    font-weight: 700;
+                    margin-bottom: 12px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                }
+                .steps ol {
+                    padding-left: 20px;
+                    font-size: 13px;
+                    color: #444444;
+                    line-height: 1.8;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="card">
+                <span class="badge">MySQL Required</span>
+                <h1>Chưa thể kết nối MySQL</h1>
+                <p>Hệ thống DictaFlow đã được cấu hình hoạt động độc quyền trên cơ sở dữ liệu <strong>MySQL</strong> (đã ngừng sử dụng SQLite theo yêu cầu). Máy chủ hiện chưa nhận được phản hồi từ cơ sở dữ liệu MySQL.</p>
+                
+                <div class="info-box">
+                    <strong>Host:</strong> <?= htmlspecialchars($host) ?>:<?= htmlspecialchars($port) ?><br>
+                    <strong>Database:</strong> <?= htmlspecialchars($dbName) ?><br>
+                    <strong>User:</strong> <?= htmlspecialchars($user) ?><br>
+                    <strong>Chi tiết lỗi:</strong> <?= htmlspecialchars($errorDetails) ?>
+                </div>
+
+                <div class="steps">
+                    <h2>Cách khắc phục:</h2>
+                    <ol>
+                        <li><strong>Trên Railway:</strong> Vào service <strong>DictationToeic</strong> &rarr; tab <strong>Variables</strong> &rarr; Thêm biến <code>MYSQL_URL</code> tham chiếu đến MySQL (hoặc dùng URL Public của MySQL).</li>
+                        <li><strong>Dưới máy Local (XAMPP):</strong> Mở XAMPP Control Panel và bấm <strong>Start</strong> tại MySQL (cổng 3306).</li>
+                        <li>Sau khi cấu hình xong, hãy tải lại trang này.</li>
+                    </ol>
+                </div>
+            </div>
+        </body>
+        </html>
+        <?php
+        exit;
     }
 }
