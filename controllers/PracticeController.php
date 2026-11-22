@@ -20,7 +20,7 @@ class PracticeController {
         // YÊU CẦU ĐĂNG NHẬP ĐỂ LÀM BÀI VÀ LƯU TIẾN ĐỘ
         if (!AuthService::check()) {
             AuthService::init();
-            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu bài luyện nghe TOEIC và lưu lại tiến độ học tập của bạn.';
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu bài luyện nghe và lưu lại tiến độ học tập của bạn.';
             header('Location: index.php?route=login&redirect=' . urlencode("index.php?route=practice&id={$id}"));
             exit;
         }

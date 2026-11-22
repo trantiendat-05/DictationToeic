@@ -278,13 +278,13 @@ SQL;
                     }
                 }
             } else {
-                // Tự động nạp hoặc cập nhật bộ 10 đề 2023 nếu chưa có Category 2 hoặc bài học còn dùng Part 1.mp3 cũ
+                // Tự động nạp hoặc cập nhật bộ 10 đề 2023 nếu chưa có Category 2 hoặc bài học còn dùng Part 1.mp3 cũ hoặc tên cũ
                 $needsUpdate = false;
-                $chkOld = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (sentences LIKE '%Part 1.mp3%' OR title LIKE 'ETS%')");
+                $chkOld = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (sentences LIKE '%Part 1.mp3%' OR title LIKE 'ETS%' OR slug LIKE 'toeic-%' OR description LIKE '%đề thi%')");
                 if ($chkOld && (int)$chkOld->fetchColumn() > 0) {
                     $needsUpdate = true;
                 } else {
-                    $chkCat = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2");
+                    $chkCat = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2 AND slug = 'series-2023'");
                     if ($chkCat && (int)$chkCat->fetchColumn() === 0) {
                         $needsUpdate = true;
                     }

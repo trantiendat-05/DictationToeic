@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Luyện Nghe Chép Chính Tả TOEIC';
+$pageTitle = 'Luyện Nghe Chép Chính Tả Tiếng Anh';
 require __DIR__ . '/layouts/header.php';
 ?>
 
@@ -25,7 +25,7 @@ require __DIR__ . '/layouts/header.php';
                 2023
             </a>
 
-            <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn đề thi">
+            <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn bài Test">
                 <option value="index.php" <?= empty($_GET['q']) ? 'selected' : '' ?>>-- Lọc theo Test (1 - 10) --</option>
                 <?php for($i = 1; $i <= 10; $i++): 
                     $tVal = "Test $i";
@@ -58,7 +58,7 @@ require __DIR__ . '/layouts/header.php';
                 <div class="lesson-card">
                     <div>
                         <div class="lesson-card-header">
-                            <span class="badge"><?= htmlspecialchars($l['category_name'] ?? 'TOEIC') ?></span>
+                            <span class="badge"><?= htmlspecialchars($l['category_name'] ?? 'PRACTICE') ?></span>
                             <span class="badge badge-subtle"><?= $l['total_words'] ?> TỪ</span>
                         </div>
                         <h2 class="lesson-title"><?= htmlspecialchars($l['title']) ?></h2>
@@ -67,8 +67,8 @@ require __DIR__ . '/layouts/header.php';
 
                     <div>
                         <div class="lesson-meta">
-                            <span>AUDIO ĐỀ THI THẬT</span>
-                            <span>GIỌNG BẢN XỨ</span>
+                            <span>GIỌNG BẢN XỨ CHUẨN</span>
+                            <span>AUDIO PHÒNG THU</span>
                         </div>
                         <div style="margin-top:16px;">
                             <a href="index.php?route=practice&id=<?= $l['id'] ?>" class="btn btn-primary btn-start-lesson">

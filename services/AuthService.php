@@ -128,7 +128,7 @@ class AuthService {
     public static function requireAuth(?string $redirectUrl = null): void {
         if (!self::check()) {
             self::init();
-            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu làm bài luyện nghe TOEIC và lưu lại tiến độ học tập của bạn.';
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu bài luyện nghe và lưu lại tiến độ học tập của bạn.';
             $target = 'index.php?route=login';
             if (!empty($redirectUrl)) {
                 $target .= '&redirect=' . urlencode($redirectUrl);
