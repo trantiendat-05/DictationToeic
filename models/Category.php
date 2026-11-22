@@ -25,6 +25,13 @@ class Category {
         $stmt = $db->prepare("SELECT * FROM categories WHERE slug = ? OR name = ?");
         $stmt->execute([$slug, $slug]);
         $res = $stmt->fetch();
+        if (!$res) {
+            $numOnly = preg_replace('/[^\d]/', '', $slug);
+            if (!empty($numOnly)) {
+                $stmt->execute([$numOnly, $numOnly]);
+                $res = $stmt->fetch();
+            }
+        }
         return $res ?: null;
     }
 }

@@ -12,31 +12,47 @@ class LessonController {
     public function index(): void {
         $level = $_GET['level'] ?? null;
         $categoryParam = $_GET['category'] ?? ($_GET['category_slug'] ?? null);
-        $categoryId = null;
+        $categories = Category::getAll();
 
+        // Bỏ danh mục "Tất cả": Luôn gắn với một danh mục năm cụ thể
+        $activeCategory = null;
         if (!empty($categoryParam)) {
             if (is_numeric($categoryParam)) {
-                $categoryId = (int)$categoryParam;
+                $activeCategory = Category::findById((int)$categoryParam);
             } else {
-                $cat = Category::findBySlug($categoryParam);
-                if ($cat) {
-                    $categoryId = (int)$cat['id'];
-                }
+                $activeCategory = Category::findBySlug((string)$categoryParam);
             }
         }
 
-        $search = $_GET['q'] ?? null;
+        // Nếu không có hoặc không tìm thấy, mặc định chọn danh mục năm mới nhất (2026)
+        if (!$activeCategory && !empty($categories)) {
+            $activeCategory = $categories[0];
+        }
 
-        $lessons = Lesson::getAll($level, $categoryId, $search);
-        $categories = Category::getAll();
+        $categoryId = $activeCategory ? (int)$activeCategory['id'] : 1;
+
+        // Bộ lọc Part của năm đó (Part 1 hoặc Part 2)
+        $partFilter = $_GET['part'] ?? null;
+        if ($partFilter !== '1' && $partFilter !== '2') {
+            $partFilter = null;
+        }
+
+        // Bộ lọc Test cụ thể (VD: Test 1, Test 2...) hoặc từ khóa tìm kiếm
+        $testFilter = $_GET['test'] ?? null;
+        $search = $_GET['q'] ?? null;
+        if (!empty($testFilter) && empty($search)) {
+            $search = $testFilter;
+        }
+
+        $lessons = Lesson::getAll($level, $categoryId, $search, $partFilter);
         
         $userId = UserService::getUserId();
         $stats = PracticeRecord::getStats($userId);
 
-        // SEO meta tags cho trang chủ
-        $pageTitle = 'Luyện Nghe Chép Chính Tả Tiếng Anh - DictaFlow';
-        $pageDescription = 'Website luyện nghe chép chính tả tiếng Anh tối giản, chuẩn giọng bản xứ Part 1 & Part 2. Chia ô từng từ thông minh, hỗ trợ sửa lỗi tự động.';
-        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
+        $catName = $activeCategory['name'] ?? '2026';
+        $pageTitle = "Bộ Đề $catName - Luyện Nghe Chép Chính Tả";
+        $pageDescription = "Trọn bộ đề luyện nghe chép chính tả tiếng Anh $catName Listening Part 1 & Part 2 giọng chuẩn bản xứ.";
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/danh-muc/' . ($activeCategory['slug'] ?? 'series-2026');
 
         require __DIR__ . '/../views/home.php';
     }

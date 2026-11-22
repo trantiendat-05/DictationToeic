@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../config/database.php';
 
 class Lesson {
-    public static function getAll(?string $level = null, ?int $categoryId = null, ?string $search = null): array {
+    public static function getAll(?string $level = null, ?int $categoryId = null, ?string $search = null, ?string $part = null): array {
         $db = Database::getConnection();
         $sql = "SELECT l.*, c.name as category_name, c.slug as category_slug 
                 FROM lessons l 
@@ -24,6 +24,14 @@ class Lesson {
             $params[] = $categoryId;
         }
 
+        if (!empty($part)) {
+            if ($part === '1' || strtolower($part) === 'part 1') {
+                $sql .= " AND (l.title LIKE '%Part 1%' OR l.slug LIKE '%part-1%')";
+            } elseif ($part === '2' || strtolower($part) === 'part 2') {
+                $sql .= " AND (l.title LIKE '%Part 2%' OR l.slug LIKE '%part-2%')";
+            }
+        }
+
         if (!empty($search)) {
             $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ? OR c.name LIKE ?)";
             $searchTerm = "%$search%";
@@ -33,7 +41,7 @@ class Lesson {
             $params[] = $searchTerm;
         }
 
-        $sql .= " ORDER BY l.id DESC";
+        $sql .= " ORDER BY l.id ASC";
 
         $stmt = $db->prepare($sql);
         $stmt->execute($params);

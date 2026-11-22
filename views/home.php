@@ -12,34 +12,59 @@ require __DIR__ . '/layouts/header.php';
         </p>
     </section>
 
-    <!-- FILTER & SEARCH -->
+    <!-- CATEGORY TABS (BỎ DANH MỤC "TẤT CẢ") -->
+    <div class="category-tabs-wrapper">
+        <?php foreach ($categories as $cat): 
+            $isCatActive = ($activeCategory && (int)$activeCategory['id'] === (int)$cat['id']);
+        ?>
+            <a href="/danh-muc/<?= htmlspecialchars($cat['slug']) ?>" 
+               class="category-tab-link <?= $isCatActive ? 'active' : '' ?>">
+                <span>BỘ ĐỀ <?= htmlspecialchars($cat['name']) ?></span>
+                <span class="cat-tab-badge"><?= $cat['name'] === '2026' ? 'MỚI NHẤT' : 'PHỔ BIẾN' ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- FILTER & SEARCH THEO NĂM -->
     <div class="filter-bar">
         <div class="level-filters">
-            <a href="/" class="level-filter-btn <?= empty($_GET['q']) ? 'active' : '' ?>">
-                TẤT CẢ
+            <a href="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?>" 
+               class="level-filter-btn <?= empty($partFilter) && empty($testFilter) ? 'active' : '' ?>">
+                TẤT CẢ PART
             </a>
-            <a href="/?q=2026" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2026') ? 'active' : '' ?>">
-                2026
+            <a href="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?>?part=1" 
+               class="level-filter-btn <?= ($partFilter === '1') ? 'active' : '' ?>">
+                PART 1: MÔ TẢ TRANH
             </a>
-            <a href="/?q=2023" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2023') ? 'active' : '' ?>">
-                2023
+            <a href="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?>?part=2" 
+               class="level-filter-btn <?= ($partFilter === '2') ? 'active' : '' ?>">
+                PART 2: HỎI & ĐÁP
             </a>
 
+            <?php 
+                $maxTest = ($categoryId == 2 ? 10 : 8);
+            ?>
             <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn bài Test">
-                <option value="/" <?= empty($_GET['q']) ? 'selected' : '' ?>>-- Lọc theo Test (1 - 10) --</option>
-                <?php for($i = 1; $i <= 10; $i++): 
-                    $tVal = "Test $i";
-                    $isSelected = (isset($_GET['q']) && $_GET['q'] === $tVal);
+                <option value="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?><?= !empty($partFilter) ? '?part='.$partFilter : '' ?>">
+                    -- Chọn Test (1 - <?= $maxTest ?>) --
+                </option>
+                <?php for($i = 1; $i <= $maxTest; $i++): 
+                    $tStr = "Test " . ($categoryId == 2 ? sprintf('%02d', $i) : $i);
+                    $optUrl = "/danh-muc/" . htmlspecialchars($activeCategory['slug']) . "?test=" . urlencode($tStr) . (!empty($partFilter) ? '&part='.$partFilter : '');
+                    $isSelected = (isset($_GET['test']) && $_GET['test'] === $tStr);
                 ?>
-                    <option value="/?q=<?= urlencode($tVal) ?>" <?= $isSelected ? 'selected' : '' ?>>
+                    <option value="<?= $optUrl ?>" <?= $isSelected ? 'selected' : '' ?>>
                         Test <?= $i ?>
                     </option>
                 <?php endfor; ?>
             </select>
         </div>
 
-        <form action="/" method="GET" class="search-box">
-            <input type="search" name="q" placeholder="Tìm theo Part 1, Part 2, Test..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" class="search-input">
+        <form action="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?>" method="GET" class="search-box">
+            <?php if (!empty($partFilter)): ?>
+                <input type="hidden" name="part" value="<?= htmlspecialchars($partFilter) ?>">
+            <?php endif; ?>
+            <input type="search" name="q" placeholder="Tìm trong đề <?= htmlspecialchars($activeCategory['name']) ?>..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" class="search-input">
             <button type="submit" class="btn btn-primary btn-sm btn-search">Tìm kiếm</button>
         </form>
     </div>
@@ -49,16 +74,19 @@ require __DIR__ . '/layouts/header.php';
         <div class="card empty-state-card">
             <div class="empty-state-icon">🔍</div>
             <h3 class="empty-state-title">Không tìm thấy bài học nào phù hợp</h3>
-            <p class="empty-state-desc">Thử thay đổi từ khóa tìm kiếm để khám phá các bài luyện Test 1 - 10.</p>
-            <a href="/" class="btn btn-primary">Xem Tất Cả Bài Học</a>
+            <p class="empty-state-desc">Thử thay đổi bộ lọc Part hoặc từ khóa tìm kiếm trong danh mục <?= htmlspecialchars($activeCategory['name']) ?>.</p>
+            <a href="/danh-muc/<?= htmlspecialchars($activeCategory['slug']) ?>" class="btn btn-primary">Xem Toàn Bộ Đề <?= htmlspecialchars($activeCategory['name']) ?></a>
         </div>
     <?php else: ?>
         <div class="lesson-grid">
-            <?php foreach ($lessons as $l): ?>
+            <?php foreach ($lessons as $l): 
+                $isPart1 = (stripos($l['title'], 'Part 1') !== false || stripos($l['slug'], 'part-1') !== false);
+            ?>
                 <div class="lesson-card">
                     <div>
                         <div class="lesson-card-header">
-                            <span class="badge"><?= htmlspecialchars($l['category_name'] ?? 'PRACTICE') ?></span>
+                            <span class="badge"><?= htmlspecialchars($l['category_name'] ?? '2026') ?></span>
+                            <span class="badge badge-subtle"><?= $isPart1 ? 'PART 1' : 'PART 2' ?></span>
                             <span class="badge badge-subtle"><?= $l['total_words'] ?> TỪ</span>
                         </div>
                         <h2 class="lesson-title"><?= htmlspecialchars($l['title']) ?></h2>
