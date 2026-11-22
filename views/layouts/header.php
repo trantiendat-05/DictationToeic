@@ -7,15 +7,26 @@ $currentRoute = $_GET['route'] ?? 'home';
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>DictaFlow - Luyện Nghe Chép Chính Tả Tiếng Anh</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Nền tảng luyện nghe và chép chính tả tiếng Anh tối giản, chuẩn giọng bản xứ Part 1 & Part 2. Chia ô từng từ thông minh, hỗ trợ sửa lỗi tức thì.' ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl ?? ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">
+    
+    <!-- Open Graph / SEO Meta -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>DictaFlow - Luyện Nghe Chép Chính Tả">
+    <meta property="og:description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Luyện nghe chép chính tả tiếng Anh giọng bản xứ chuẩn phòng thu.' ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl ?? ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=<?= file_exists(__DIR__ . '/../../public/css/style.css') ? filemtime(__DIR__ . '/../../public/css/style.css') : time() ?>">
+    <link rel="stylesheet" href="/css/style.css?v=<?= file_exists(__DIR__ . '/../../public/css/style.css') ? filemtime(__DIR__ . '/../../public/css/style.css') : time() ?>">
     <!-- Critical Defensive Navigation Styles -->
     <style>
         .btn-mobile-menu-toggle { display: none !important; }
@@ -33,13 +44,13 @@ $currentRoute = $_GET['route'] ?? 'home';
         <div class="container">
             <div class="nav-wrapper">
                 <div class="logo-area">
-                    <a href="index.php" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
+                    <a href="/" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
                 </div>
 
                 <!-- Desktop Navigation Links -->
                 <ul class="nav-links desktop-nav">
-                    <li><a href="index.php" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Chép</a></li>
-                    <li><a href="index.php?route=stats" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
+                    <li><a href="/" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Chép</a></li>
+                    <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
                 </ul>
 
                 <!-- Desktop Auth Section -->
@@ -57,7 +68,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                                     <span>Đổi Mật Khẩu</span>
                                 </button>
                                 <div class="dropdown-divider"></div>
-                                <a href="index.php?route=logout" class="dropdown-item dropdown-item-danger">
+                                <a href="/dang-xuat" class="dropdown-item dropdown-item-danger">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                                     <span>Đăng Xuất</span>
                                 </a>
@@ -65,8 +76,8 @@ $currentRoute = $_GET['route'] ?? 'home';
                         </div>
                     <?php else: ?>
                         <div class="auth-buttons-group">
-                            <a href="index.php?route=login" class="btn btn-outline btn-sm <?= ($currentRoute === 'login') ? 'active' : '' ?>">Đăng Nhập</a>
-                            <a href="index.php?route=register" class="btn btn-primary btn-sm <?= ($currentRoute === 'register') ? 'active' : '' ?>">Đăng Ký</a>
+                            <a href="/dang-nhap" class="btn btn-outline btn-sm <?= ($currentRoute === 'login') ? 'active' : '' ?>">Đăng Nhập</a>
+                            <a href="/dang-ky" class="btn btn-primary btn-sm <?= ($currentRoute === 'register') ? 'active' : '' ?>">Đăng Ký</a>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -108,13 +119,13 @@ $currentRoute = $_GET['route'] ?? 'home';
 
             <ul class="mobile-nav-list">
                 <li>
-                    <a href="index.php" class="mobile-nav-item <?= ($currentRoute === 'home') ? 'active' : '' ?>">
+                    <a href="/" class="mobile-nav-item <?= ($currentRoute === 'home') ? 'active' : '' ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Luyện Chép</span>
                     </a>
                 </li>
                 <li>
-                    <a href="index.php?route=stats" class="mobile-nav-item <?= ($currentRoute === 'stats') ? 'active' : '' ?>">
+                    <a href="/thong-ke" class="mobile-nav-item <?= ($currentRoute === 'stats') ? 'active' : '' ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
                         <span>Tiến Độ & Thống Kê</span>
                     </a>
@@ -128,7 +139,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                     </li>
                     <li class="mobile-nav-divider"></li>
                     <li>
-                        <a href="index.php?route=logout" class="mobile-nav-item mobile-logout-item">
+                        <a href="/dang-xuat" class="mobile-nav-item mobile-logout-item">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                             <span>Đăng Xuất</span>
                         </a>
@@ -136,13 +147,13 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <?php else: ?>
                     <li class="mobile-nav-divider"></li>
                     <li>
-                        <a href="index.php?route=login" class="mobile-nav-item <?= ($currentRoute === 'login') ? 'active' : '' ?>">
+                        <a href="/dang-nhap" class="mobile-nav-item <?= ($currentRoute === 'login') ? 'active' : '' ?>">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
                             <span>Đăng Nhập</span>
                         </a>
                     </li>
                     <li>
-                        <a href="index.php?route=register" class="mobile-nav-item mobile-nav-item-highlight <?= ($currentRoute === 'register') ? 'active' : '' ?>">
+                        <a href="/dang-ky" class="mobile-nav-item mobile-nav-item-highlight <?= ($currentRoute === 'register') ? 'active' : '' ?>">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
                             <span>Đăng Ký Tài Khoản</span>
                         </a>
@@ -301,7 +312,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                 if (submitBtn) submitBtn.disabled = true;
 
                 try {
-                    const res = await fetch('index.php?route=api/change-password', {
+                    const res = await fetch('/api/change-password', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ current_password: cur, new_password: nxt, confirm_password: cfm })

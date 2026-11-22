@@ -19,5 +19,13 @@ class Category {
         $res = $stmt->fetch();
         return $res ?: null;
     }
+
+    public static function findBySlug(string $slug): ?array {
+        $db = Database::getConnection();
+        $stmt = $db->prepare("SELECT * FROM categories WHERE slug = ? OR name = ?");
+        $stmt->execute([$slug, $slug]);
+        $res = $stmt->fetch();
+        return $res ?: null;
+    }
 }
 

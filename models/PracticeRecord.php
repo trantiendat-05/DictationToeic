@@ -35,7 +35,7 @@ class PracticeRecord {
             return [];
         }
 
-        $stmt = $db->prepare("SELECT r.*, l.title as lesson_title, l.level as lesson_level 
+        $stmt = $db->prepare("SELECT r.*, l.title as lesson_title, l.slug as lesson_slug, l.level as lesson_level 
                               FROM practice_records r 
                               JOIN lessons l ON r.lesson_id = l.id 
                               WHERE r.user_id = ? 

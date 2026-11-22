@@ -32,7 +32,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
         <?php endif; ?>
 
-        <form action="index.php?route=login" method="POST" class="auth-form" novalidate>
+        <form action="/dang-nhap" method="POST" class="auth-form" novalidate>
             <?php if (!empty($redirect)): ?>
                 <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
             <?php endif; ?>
@@ -66,7 +66,7 @@ require __DIR__ . '/../layouts/header.php';
         </form>
 
         <div class="auth-footer">
-            <p>Chưa có tài khoản? <a href="index.php?route=register<?= !empty($redirect) ? '&redirect=' . urlencode($redirect) : '' ?>" class="auth-link">Đăng ký tài khoản mới</a></p>
+            <p>Chưa có tài khoản? <a href="/dang-ky<?= !empty($redirect) ? '?redirect=' . urlencode($redirect) : '' ?>" class="auth-link">Đăng ký tài khoản mới</a></p>
         </div>
     </div>
 </div>

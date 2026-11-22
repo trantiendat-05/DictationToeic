@@ -7,8 +7,10 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install pdo pdo_sqlite pdo_mysql \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Kích hoạt module rewrite
-RUN a2enmod rewrite
+# Kích hoạt module rewrite & cấu hình AllowOverride All cho public/
+RUN a2enmod rewrite && \
+    echo '<Directory /var/www/html/public>\n    Options -Indexes +FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>' > /etc/apache2/conf-available/override.conf && \
+    a2enconf override
 
 # Cấu hình DocumentRoot trỏ vào thư mục public/
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public

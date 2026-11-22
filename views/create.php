@@ -6,7 +6,7 @@ require __DIR__ . '/layouts/header.php';
 <div class="container">
     <div style="max-width:760px;margin:40px auto 80px;">
         <div style="margin-bottom:24px;border-bottom:2px solid var(--border-dark);padding-bottom:16px;">
-            <a href="index.php" style="font-size:0.8rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.5px;">
+            <a href="/" style="font-size:0.8rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.5px;">
                 ← Quay lại danh sách bài học
             </a>
             <h1 style="font-size:1.8rem;font-weight:900;text-transform:uppercase;margin-top:6px;">
@@ -23,7 +23,7 @@ require __DIR__ . '/layouts/header.php';
             </div>
         <?php endif; ?>
 
-        <form action="index.php?route=store" method="POST" class="card card-solid" style="padding:24px;">
+        <form action="/store" method="POST" class="card card-solid" style="padding:24px;">
             <div style="margin-bottom:20px;">
                 <label style="display:block;font-size:0.85rem;font-weight:700;text-transform:uppercase;margin-bottom:6px;">
                     Tiêu đề bài học *
@@ -81,7 +81,7 @@ require __DIR__ . '/layouts/header.php';
                 <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
                     Tạo Bài Luyện Nghe Ngay ➔
                 </button>
-                <a href="index.php" class="btn btn-lg">
+                <a href="/" class="btn btn-lg">
                     Hủy bỏ
                 </a>
             </div>

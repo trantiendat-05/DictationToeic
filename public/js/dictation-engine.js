@@ -191,7 +191,7 @@ class DictationEngine {
         } catch (e) {}
 
         // Báo server xóa tiến độ
-        fetch(`index.php?route=api/clear-progress&lesson_id=${this.lessonId}`, {
+        fetch(`/api/clear-progress?lesson_id=${this.lessonId}`, {
             method: 'POST',
             headers: { 'X-User-Id': this.getUserId() }
         }).catch(() => {});
@@ -881,7 +881,7 @@ class DictationEngine {
      */
     persistProgress() {
         // Đồng bộ trực tiếp lên Server MySQL
-        fetch('index.php?route=api/save-progress', {
+        fetch('/api/save-progress', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -897,7 +897,7 @@ class DictationEngine {
             })
         }).then(res => {
             if (res.status === 401) {
-                window.location.href = `index.php?route=login&redirect=${encodeURIComponent(window.location.href)}`;
+                window.location.href = `/dang-nhap?redirect=${encodeURIComponent(window.location.href)}`;
             }
             return res.json();
         }).then(data => {
@@ -961,7 +961,7 @@ class DictationEngine {
 
     async saveRecordToServer(data) {
         try {
-            const res = await fetch('index.php?route=api/save-record', {
+            const res = await fetch('/api/save-record', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -971,7 +971,7 @@ class DictationEngine {
             });
             if (res.status === 401) {
                 alert('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để lưu điểm thi.');
-                window.location.href = `index.php?route=login&redirect=${encodeURIComponent(window.location.href)}`;
+                window.location.href = `/dang-nhap?redirect=${encodeURIComponent(window.location.href)}`;
                 return;
             }
             await res.json();

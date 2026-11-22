@@ -16,7 +16,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
         </div>
         <div class="profile-header-actions">
-            <a href="index.php?route=logout" class="btn btn-outline btn-logout">
+            <a href="/dang-xuat" class="btn btn-outline btn-logout">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 Đăng Xuất
             </a>
@@ -51,7 +51,7 @@ require __DIR__ . '/../layouts/header.php';
     <div class="profile-section">
         <div class="section-title-row">
             <h2 class="section-title">Lịch Sử Làm Bài Gần Đây (Lưu Trong MySQL)</h2>
-            <a href="index.php" class="btn btn-outline btn-sm">Luyện Đề Mới</a>
+            <a href="/" class="btn btn-outline btn-sm">Luyện Đề Mới</a>
         </div>
 
         <?php if (empty($recentRecords)): ?>
@@ -59,7 +59,7 @@ require __DIR__ . '/../layouts/header.php';
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                 <h3>Chưa có bài làm nào được hoàn thành</h3>
                 <p>Hãy bắt đầu chọn một đề thi và luyện tập ngay. Toàn bộ điểm số sẽ được tự động lưu vào tài khoản của bạn.</p>
-                <a href="index.php" class="btn btn-primary" style="margin-top:16px;">Bắt Đầu Luyện Nghe Ngay</a>
+                <a href="/" class="btn btn-primary" style="margin-top:16px;">Bắt Đầu Luyện Nghe Ngay</a>
             </div>
         <?php else: ?>
             <div class="table-responsive-container">
@@ -93,7 +93,7 @@ require __DIR__ . '/../layouts/header.php';
                                 <td><?= round($rec['time_spent_seconds'] / 60, 1) ?> phút</td>
                                 <td><?= date('d/m/Y H:i', strtotime($rec['completed_at'])) ?></td>
                                 <td>
-                                    <a href="index.php?route=practice&id=<?= $rec['lesson_id'] ?>" class="btn btn-outline btn-xs">Luyện Lại</a>
+                                    <a href="/luyen-chep/<?= htmlspecialchars($rec['lesson_slug'] ?? $rec['lesson_id']) ?>" class="btn btn-outline btn-xs">Luyện Lại</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -18,5 +18,5 @@ if errorlevel 1 (
 
 echo [OK] May chu san sang.
 start http://localhost:8000
-"E:\Xampp\php\php.exe" -S localhost:8000 -t public
+"E:\Xampp\php\php.exe" -S localhost:8000 -t public public/index.php
 pause

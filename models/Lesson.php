@@ -55,13 +55,41 @@ class Lesson {
     }
 
     public static function findBySlug(string $slug): ?array {
+        $slug = trim($slug);
+        if (is_numeric($slug)) {
+            return self::findById((int)$slug);
+        }
+
         $db = Database::getConnection();
+
+        // 1. Khớp chính xác slug trong database
         $stmt = $db->prepare("SELECT l.*, c.name as category_name 
                               FROM lessons l 
                               LEFT JOIN categories c ON l.category_id = c.id 
                               WHERE l.slug = ?");
         $stmt->execute([$slug]);
         $row = $stmt->fetch();
+
+        // 2. Nếu không thấy, thử bỏ tiền tố ets- (hoặc ngược lại)
+        if (!$row) {
+            $altSlug = preg_replace('/^ets[-_]/i', '', $slug);
+            if ($altSlug !== $slug) {
+                $stmt->execute([$altSlug]);
+                $row = $stmt->fetch();
+            }
+        }
+
+        // 3. Khớp mờ theo đuôi (ví dụ: ets-2023-test-10-part-2 -> 2023-test-10-part-2)
+        if (!$row) {
+            $normalized = preg_replace('/^ets[-_]/i', '', $slug);
+            $stmt2 = $db->prepare("SELECT l.*, c.name as category_name 
+                                   FROM lessons l 
+                                   LEFT JOIN categories c ON l.category_id = c.id 
+                                   WHERE l.slug LIKE ?");
+            $stmt2->execute(['%' . $normalized]);
+            $row = $stmt2->fetch();
+        }
+
         if ($row) {
             $row['sentences_data'] = json_decode($row['sentences'], true) ?? [];
         }

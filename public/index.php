@@ -1,8 +1,18 @@
 <?php
 /**
- * Application Entry Point & Router
+ * Application Entry Point & Clean URL Router
  * DictaFlow - Clean, Minimalist English Dictation Platform
+ * Supports both Clean SEO URLs (/luyen-chep/slug) & Classic Query Parameters
  */
+
+// Bỏ qua và phục vụ file tĩnh trực tiếp nếu đang chạy PHP Built-in Web Server
+if (php_sapi_name() === 'cli-server') {
+    $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $realPath = __DIR__ . $uriPath;
+    if ($uriPath !== '/' && file_exists($realPath) && !is_dir($realPath)) {
+        return false;
+    }
+}
 
 // Error handling in development
 error_reporting(E_ALL);
@@ -21,8 +31,74 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 // Khởi tạo session an toàn
 AuthService::init();
 
-$route = $_GET['route'] ?? 'home';
+// ========================================================
+// CLEAN URL ROUTER
+// ========================================================
+$requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+$parsedUrl = parse_url($requestUri);
+$rawPath = trim($parsedUrl['path'] ?? '', '/');
 
+// Loại bỏ prefix thư mục con hoặc index.php nếu có
+$scriptName = trim($_SERVER['SCRIPT_NAME'] ?? '', '/');
+$scriptDir = dirname($scriptName);
+if ($scriptDir !== '.' && $scriptDir !== '') {
+    if (str_starts_with($rawPath, $scriptDir)) {
+        $rawPath = trim(substr($rawPath, strlen($scriptDir)), '/');
+    }
+}
+if ($rawPath === 'index.php') {
+    $rawPath = '';
+} elseif (str_starts_with($rawPath, 'index.php/')) {
+    $rawPath = substr($rawPath, 10);
+}
+
+// Ưu tiên param route truyền thống nếu có (backwards compatibility)
+$route = $_GET['route'] ?? '';
+
+if (empty($route)) {
+    if ($rawPath === '' || $rawPath === 'home') {
+        $route = 'home';
+    } elseif (preg_match('#^(luyen-chep|practice)/([^/]+)$#i', $rawPath, $m)) {
+        $route = 'practice';
+        $slug = urldecode($m[2]);
+        if (is_numeric($slug)) {
+            $_GET['id'] = (int)$slug;
+        } else {
+            $_GET['slug'] = $slug;
+        }
+    } elseif (preg_match('#^(danh-muc|category)/([^/]+)$#i', $rawPath, $m)) {
+        $route = 'home';
+        $_GET['category_slug'] = urldecode($m[2]);
+    } elseif ($rawPath === 'thong-ke' || $rawPath === 'stats') {
+        $route = 'stats';
+    } elseif ($rawPath === 'tao-bai-hoc' || $rawPath === 'create') {
+        $route = 'create';
+    } elseif ($rawPath === 'store') {
+        $route = 'store';
+    } elseif ($rawPath === 'dang-nhap' || $rawPath === 'login') {
+        $route = 'login';
+    } elseif ($rawPath === 'dang-ky' || $rawPath === 'register') {
+        $route = 'register';
+    } elseif ($rawPath === 'dang-xuat' || $rawPath === 'logout') {
+        $route = 'logout';
+    } elseif ($rawPath === 'tai-khoan' || $rawPath === 'profile') {
+        $route = 'profile';
+    } elseif ($rawPath === 'tim-kiem' || $rawPath === 'search') {
+        $route = 'home';
+    } elseif (preg_match('#^audio/([^/]+)/([^/]+)$#i', $rawPath, $m)) {
+        $route = 'stream-audio';
+        $_GET['test'] = urldecode($m[1]);
+        $_GET['file'] = urldecode($m[2]);
+    } elseif (str_starts_with($rawPath, 'api/')) {
+        $route = $rawPath;
+    } else {
+        $route = $rawPath;
+    }
+}
+
+// ========================================================
+// CONTROLLER DISPATCHER
+// ========================================================
 switch ($route) {
     case 'home':
         (new LessonController())->index();
@@ -142,6 +218,6 @@ switch ($route) {
 
     default:
         http_response_code(404);
-        echo "<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style='font-family:sans-serif;padding:50px;text-align:center;'><h1>404 - Page Not Found</h1><p><a href='index.php'>Return to DictaFlow</a></p></body></html>";
+        echo "<!DOCTYPE html><html lang='vi'><head><meta charset='UTF-8'><title>404 - Không tìm thấy trang | DictaFlow</title><style>body{font-family:Inter,sans-serif;background:#fff;color:#111;text-align:center;padding:80px 20px;}h1{font-size:2.5rem;font-weight:900;margin-bottom:12px;}p{color:#666;font-size:1.05rem;margin-bottom:28px;}a{display:inline-block;background:#000;color:#fff;padding:12px 24px;text-decoration:none;font-weight:600;font-size:0.9rem;}a:hover{background:#333;}</style></head><body><h1>404 - Không Tìm Thấy Trang</h1><p>Đường dẫn bạn yêu cầu không tồn tại hoặc đã được thay đổi.</p><a href='/'>Quay Về Trang Chủ DictaFlow</a></body></html>";
         break;
 }

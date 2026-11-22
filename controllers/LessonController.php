@@ -11,7 +11,20 @@ require_once __DIR__ . '/../services/UserService.php';
 class LessonController {
     public function index(): void {
         $level = $_GET['level'] ?? null;
-        $categoryId = !empty($_GET['category']) ? (int)$_GET['category'] : null;
+        $categoryParam = $_GET['category'] ?? ($_GET['category_slug'] ?? null);
+        $categoryId = null;
+
+        if (!empty($categoryParam)) {
+            if (is_numeric($categoryParam)) {
+                $categoryId = (int)$categoryParam;
+            } else {
+                $cat = Category::findBySlug($categoryParam);
+                if ($cat) {
+                    $categoryId = (int)$cat['id'];
+                }
+            }
+        }
+
         $search = $_GET['q'] ?? null;
 
         $lessons = Lesson::getAll($level, $categoryId, $search);
@@ -19,6 +32,11 @@ class LessonController {
         
         $userId = UserService::getUserId();
         $stats = PracticeRecord::getStats($userId);
+
+        // SEO meta tags cho trang chủ
+        $pageTitle = 'Luyện Nghe Chép Chính Tả Tiếng Anh - DictaFlow';
+        $pageDescription = 'Website luyện nghe chép chính tả tiếng Anh tối giản, chuẩn giọng bản xứ Part 1 & Part 2. Chia ô từng từ thông minh, hỗ trợ sửa lỗi tự động.';
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
 
         require __DIR__ . '/../views/home.php';
     }

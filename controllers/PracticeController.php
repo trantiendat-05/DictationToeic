@@ -11,9 +11,9 @@ require_once __DIR__ . '/../services/AuthService.php';
 
 class PracticeController {
     public function practice(): void {
-        $id = (int)($_GET['id'] ?? 0);
-        if ($id <= 0) {
-            header('Location: index.php');
+        $idOrSlug = trim($_GET['slug'] ?? ($_GET['id'] ?? ''));
+        if (empty($idOrSlug)) {
+            header('Location: /');
             exit;
         }
 
@@ -21,20 +21,32 @@ class PracticeController {
         if (!AuthService::check()) {
             AuthService::init();
             $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để bắt đầu bài luyện nghe và lưu lại tiến độ học tập của bạn.';
-            header('Location: index.php?route=login&redirect=' . urlencode("index.php?route=practice&id={$id}"));
+            $targetUrl = '/luyen-chep/' . urlencode($idOrSlug);
+            header('Location: /dang-nhap?redirect=' . urlencode($targetUrl));
             exit;
         }
 
-        $lesson = Lesson::findById($id);
+        if (is_numeric($idOrSlug)) {
+            $lesson = Lesson::findById((int)$idOrSlug);
+        } else {
+            $lesson = Lesson::findBySlug($idOrSlug);
+        }
+
         if (!$lesson) {
-            header('Location: index.php');
+            header('Location: /');
             exit;
         }
 
+        $id = (int)$lesson['id'];
         Lesson::incrementViews($id);
 
         $userId = UserService::getUserId();
         $savedProgress = UserProgress::getProgress($userId, $id);
+
+        // SEO meta tags cho bài luyện tập
+        $pageTitle = 'Luyện nghe chép: ' . $lesson['title'];
+        $pageDescription = 'Luyện nghe chép chính tả tiếng Anh: ' . $lesson['title'] . '. Giọng đọc bản xứ chuẩn phòng thu, chia ô từng từ thông minh, hỗ trợ sửa lỗi tức thì.';
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/luyen-chep/' . ($lesson['slug'] ?? $id);
 
         require __DIR__ . '/../views/practice.php';
     }

@@ -15,7 +15,7 @@ require __DIR__ . '/layouts/header.php';
         <!-- PRACTICE HEADER -->
         <div class="practice-header">
             <div>
-                <a href="index.php" class="back-link">
+                <a href="/" class="back-link">
                     ← Quay lại danh sách bài học
                 </a>
                 <h1 class="practice-lesson-title"><?= htmlspecialchars($lesson['title']) ?></h1>
@@ -188,10 +188,10 @@ require __DIR__ . '/layouts/header.php';
                         <button onclick="window.location.reload();" class="btn btn-primary">
                             ↺ Luyện Lại Bài Này
                         </button>
-                        <a href="index.php" class="btn">
+                        <a href="/" class="btn">
                             Chọn Bài Học Khác ➔
                         </a>
-                        <a href="index.php?route=stats" class="btn">
+                        <a href="/thong-ke" class="btn">
                             Xem Lịch Sử Tiến Độ
                         </a>
                     </div>
@@ -201,7 +201,7 @@ require __DIR__ . '/layouts/header.php';
     </div>
 </div>
 
-<script src="js/dictation-engine.js"></script>
+<script src="/js/dictation-engine.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const sentences = <?= json_encode($lesson['sentences_data'], JSON_UNESCAPED_UNICODE) ?>;

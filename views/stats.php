@@ -51,7 +51,7 @@ require __DIR__ . '/layouts/header.php';
                 <p class="empty-state-desc">
                     Hãy hoàn thành bài nghe chép đầu tiên để bắt đầu ghi nhận tỷ lệ chính xác và lịch sử tiến bộ cá nhân của bạn.
                 </p>
-                <a href="index.php" class="btn btn-primary">Bắt Đầu Luyện Bài Đầu Tiên ➔</a>
+                <a href="/" class="btn btn-primary">Bắt Đầu Luyện Bài Đầu Tiên ➔</a>
             </div>
         <?php else: ?>
             <div class="stats-table-wrapper">
@@ -86,7 +86,7 @@ require __DIR__ . '/layouts/header.php';
                                     <?= date('d/m/Y H:i', strtotime($rec['completed_at'])) ?>
                                 </td>
                                 <td class="table-col-action">
-                                    <a href="index.php?route=practice&id=<?= $rec['lesson_id'] ?>" class="btn btn-sm btn-primary">
+                                    <a href="/luyen-chep/<?= htmlspecialchars($rec['lesson_slug'] ?? $rec['lesson_id']) ?>" class="btn btn-sm btn-primary">
                                         Luyện Lại ➔
                                     </a>
                                 </td>
