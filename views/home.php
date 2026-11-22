@@ -19,10 +19,10 @@ require __DIR__ . '/layouts/header.php';
                 TẤT CẢ
             </a>
             <a href="index.php?q=2026" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2026') ? 'active' : '' ?>">
-                ETS 2026
+                2026
             </a>
             <a href="index.php?q=2023" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2023') ? 'active' : '' ?>">
-                ETS 2023
+                2023
             </a>
 
             <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn đề thi">
