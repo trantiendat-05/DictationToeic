@@ -63,13 +63,27 @@ class Database {
 
     private static function connect(): void {
         // 1. Thu thập thông tin kết nối từ Railway / Môi trường / XAMPP
-        $host = self::getEnv('MYSQLHOST') ?: self::getEnv('DB_HOST');
-        $port = self::getEnv('MYSQLPORT') ?: self::getEnv('DB_PORT');
-        $dbName = self::getEnv('MYSQLDATABASE') ?: self::getEnv('DB_NAME');
-        $user = self::getEnv('MYSQLUSER') ?: self::getEnv('DB_USER');
+        $host = self::getEnv('MYSQLHOST') 
+            ?: (self::getEnv('MYSQL_HOST') 
+            ?: self::getEnv('DB_HOST'));
+
+        $port = self::getEnv('MYSQLPORT') 
+            ?: (self::getEnv('MYSQL_PORT') 
+            ?: self::getEnv('DB_PORT'));
+
+        $dbName = self::getEnv('MYSQLDATABASE') 
+            ?: (self::getEnv('MYSQL_DATABASE') 
+            ?: self::getEnv('DB_NAME'));
+
+        $user = self::getEnv('MYSQLUSER') 
+            ?: (self::getEnv('MYSQL_USER') 
+            ?: self::getEnv('DB_USER'));
+
         $pass = self::getEnv('MYSQLPASSWORD');
-        if ($pass === null) {
-            $pass = self::getEnv('DB_PASS');
+        if ($pass === null || $pass === '') {
+            $pass = self::getEnv('MYSQL_PASSWORD') 
+                ?: (self::getEnv('MYSQL_ROOT_PASSWORD') 
+                ?: self::getEnv('DB_PASS'));
         }
 
         // Kiểm tra connection URL (Railway cấp MYSQL_URL, MYSQL_PUBLIC_URL, DATABASE_URL)
@@ -102,23 +116,6 @@ class Database {
         $user = $user ?: 'root';
         $pass = $pass !== null ? (string)$pass : '';
 
-        // Hỗ trợ tự động phân giải DNS nội bộ Railway IPv6 / IPv4 nếu là .railway.internal
-        if (strpos($host, '.railway.internal') !== false) {
-            $candidates = array_unique([$host, strtolower($host), 'mysql.railway.internal']);
-            foreach ($candidates as $cand) {
-                $aaaa = @dns_get_record($cand, DNS_AAAA);
-                if (!empty($aaaa[0]['ipv6'])) {
-                    $host = '[' . $aaaa[0]['ipv6'] . ']';
-                    break;
-                }
-                $a = @dns_get_record($cand, DNS_A);
-                if (!empty($a[0]['ip'])) {
-                    $host = $a[0]['ip'];
-                    break;
-                }
-            }
-        }
-
         self::$connectionInfo = [
             'driver' => 'mysql',
             'host' => $host,
@@ -127,49 +124,75 @@ class Database {
             'user' => $user
         ];
 
-        // 2. Thực hiện kết nối PDO MySQL
-        try {
-            $dsn = "mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4";
-            $pdo = new PDO($dsn, $user, $pass, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 5
-            ]);
-            self::$instance = $pdo;
-            self::$driver = 'mysql';
+        // 2. Thực hiện kết nối PDO MySQL (thử hostname ban đầu, nếu lỗi phân giải nội bộ Railway thì thử DNS A/AAAA)
+        $hostCandidates = [$host];
+        if (strpos($host, '.railway.internal') !== false) {
+            $hostCandidates[] = 'mysql.railway.internal';
+            // Thử phân giải IPv4 / IPv6 thuần không kèm dấu ngoặc vuông
+            $a = @dns_get_record($host, DNS_A);
+            if (!empty($a[0]['ip'])) {
+                $hostCandidates[] = $a[0]['ip'];
+            }
+            $aaaa = @dns_get_record($host, DNS_AAAA);
+            if (!empty($aaaa[0]['ipv6'])) {
+                $hostCandidates[] = $aaaa[0]['ipv6'];
+            }
+        }
+        $hostCandidates = array_unique(array_filter($hostCandidates));
 
-            self::ensureMySQLSchema(self::$instance);
-            self::autoSeedIfEmpty(self::$instance);
-            return;
-        } catch (PDOException $e) {
-            self::$lastError = "MySQL direct connection failed ($host:$port/$dbName): " . $e->getMessage();
-            error_log(self::$lastError);
+        $connected = false;
+        $lastException = null;
 
-            // Thử kết nối không có dbname để tạo database nếu database chưa tồn tại
+        foreach ($hostCandidates as $currentHost) {
             try {
-                $rootPdo = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass, [
+                $dsn = "mysql:host=$currentHost;port=$port;dbname=$dbName;charset=utf8mb4";
+                $pdo = new PDO($dsn, $user, $pass, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_TIMEOUT => 4
-                ]);
-                $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-                
-                $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbName;charset=utf8mb4", $user, $pass, [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_TIMEOUT => 5
                 ]);
                 self::$instance = $pdo;
                 self::$driver = 'mysql';
+                self::$connectionInfo['host'] = $currentHost;
 
                 self::ensureMySQLSchema(self::$instance);
                 self::autoSeedIfEmpty(self::$instance);
+                $connected = true;
                 return;
-            } catch (PDOException $ex) {
-                self::$lastError .= " | Root creation failed: " . $ex->getMessage();
+            } catch (PDOException $e) {
+                $lastException = $e;
+                self::$lastError = "MySQL connection attempt failed ($currentHost:$port/$dbName): " . $e->getMessage();
                 error_log(self::$lastError);
 
-                // KHÔNG FALLBACK SANG SQLITE. Báo lỗi minh bạch để người dùng biết và cấu hình MySQL
-                self::renderConnectionError($host, $port, $dbName, $user, self::$lastError);
+                // Thử kết nối không có dbname để tạo database nếu lỗi là database chưa tồn tại
+                try {
+                    $rootPdo = new PDO("mysql:host=$currentHost;port=$port;charset=utf8mb4", $user, $pass, [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_TIMEOUT => 4
+                    ]);
+                    $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                    
+                    $pdo = new PDO("mysql:host=$currentHost;port=$port;dbname=$dbName;charset=utf8mb4", $user, $pass, [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+                    ]);
+                    self::$instance = $pdo;
+                    self::$driver = 'mysql';
+                    self::$connectionInfo['host'] = $currentHost;
+
+                    self::ensureMySQLSchema(self::$instance);
+                    self::autoSeedIfEmpty(self::$instance);
+                    $connected = true;
+                    return;
+                } catch (PDOException $ex) {
+                    self::$lastError .= " | Root creation failed: " . $ex->getMessage();
+                    error_log(self::$lastError);
+                }
             }
+        }
+
+        if (!$connected) {
+            self::renderConnectionError($host, $port, $dbName, $user, self::$lastError ?: ($lastException ? $lastException->getMessage() : 'Unknown error'));
         }
     }
 
@@ -252,6 +275,18 @@ SQL;
                     $sqlContent = file_get_contents($sqlPath);
                     if ($sqlContent) {
                         $mysqlDb->exec($sqlContent);
+                    }
+                }
+            } else {
+                // Tự động nạp bộ 10 đề ETS 2023 nếu chưa có Category 2
+                $chk = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2");
+                if ($chk && (int)$chk->fetchColumn() === 0) {
+                    $ets23 = __DIR__ . '/../data/ets_2023.sql';
+                    if (file_exists($ets23)) {
+                        $sqlContent = file_get_contents($ets23);
+                        if ($sqlContent) {
+                            $mysqlDb->exec($sqlContent);
+                        }
                     }
                 }
             }

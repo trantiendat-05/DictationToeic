@@ -18,13 +18,16 @@ require __DIR__ . '/layouts/header.php';
             <a href="index.php" class="level-filter-btn <?= empty($_GET['q']) ? 'active' : '' ?>">
                 TẤT CẢ
             </a>
-            <a href="index.php?q=Test" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === 'Test') ? 'active' : '' ?>">
-                TOEIC
+            <a href="index.php?q=2026" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2026') ? 'active' : '' ?>">
+                ETS 2026
+            </a>
+            <a href="index.php?q=2023" class="level-filter-btn <?= (isset($_GET['q']) && $_GET['q'] === '2023') ? 'active' : '' ?>">
+                ETS 2023
             </a>
 
             <select onchange="window.location.href=this.value;" class="level-filter-select" title="Chọn đề thi">
-                <option value="index.php" <?= empty($_GET['q']) ? 'selected' : '' ?>>-- Lọc theo Test (1 - 8) --</option>
-                <?php for($i = 1; $i <= 8; $i++): 
+                <option value="index.php" <?= empty($_GET['q']) ? 'selected' : '' ?>>-- Lọc theo Test (1 - 10) --</option>
+                <?php for($i = 1; $i <= 10; $i++): 
                     $tVal = "Test $i";
                     $isSelected = (isset($_GET['q']) && $_GET['q'] === $tVal);
                 ?>
@@ -36,7 +39,7 @@ require __DIR__ . '/layouts/header.php';
         </div>
 
         <form action="index.php" method="GET" class="search-box">
-            <input type="search" name="q" placeholder="Tìm theo Part 1, Part 2..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" class="search-input">
+            <input type="search" name="q" placeholder="Tìm theo Part 1, Part 2, Test..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" class="search-input">
             <button type="submit" class="btn btn-primary btn-sm btn-search">Tìm kiếm</button>
         </form>
     </div>
@@ -46,7 +49,7 @@ require __DIR__ . '/layouts/header.php';
         <div class="card empty-state-card">
             <div class="empty-state-icon">🔍</div>
             <h3 class="empty-state-title">Không tìm thấy bài học nào phù hợp</h3>
-            <p class="empty-state-desc">Thử thay đổi từ khóa tìm kiếm để khám phá các bài luyện Test 1 - 8.</p>
+            <p class="empty-state-desc">Thử thay đổi từ khóa tìm kiếm để khám phá các bài luyện Test 1 - 10.</p>
             <a href="index.php" class="btn btn-primary">Xem Tất Cả Bài Học</a>
         </div>
     <?php else: ?>
@@ -55,7 +58,7 @@ require __DIR__ . '/layouts/header.php';
                 <div class="lesson-card">
                     <div>
                         <div class="lesson-card-header">
-                            <span class="badge">2026</span>
+                            <span class="badge"><?= htmlspecialchars($l['category_name'] ?? 'TOEIC') ?></span>
                             <span class="badge badge-subtle"><?= $l['total_words'] ?> TỪ</span>
                         </div>
                         <h2 class="lesson-title"><?= htmlspecialchars($l['title']) ?></h2>

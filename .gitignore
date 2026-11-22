@@ -26,3 +26,11 @@ Thumbs.db
 # Logs
 *.log
 
+# 2023 raw tests folder
+2023/
+temp*
+data/cache_2023/
+data/ets_2023_lessons.json
+
+
+

@@ -25,8 +25,9 @@ class Lesson {
         }
 
         if (!empty($search)) {
-            $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ?)";
+            $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ? OR c.name LIKE ?)";
             $searchTerm = "%$search%";
+            $params[] = $searchTerm;
             $params[] = $searchTerm;
             $params[] = $searchTerm;
             $params[] = $searchTerm;
