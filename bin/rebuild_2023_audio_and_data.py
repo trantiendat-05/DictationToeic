@@ -58,8 +58,11 @@ def translate_to_vietnamese(text):
     except Exception:
         return ""
 
-def clean_text_spacing(text):
-    text = re.sub(r'^(?:[A-D]\.?\s*)+', '', text, flags=re.I)
+def clean_sentence_text(text):
+    text = re.sub(r'^(?:(?:[A-D][.,;:]|[B-D]\b|\([A-D]\))\s*)+', '', text, flags=re.I)
+    text = re.sub(r'^(?:Number\s+)?\d+[.,;:]?\s*', '', text, flags=re.I)
+    text = re.sub(r'Look at the picture marked [Nn]umber\s+\w+\s+in your test book\.?', '', text, flags=re.I)
+    text = re.sub(r'Go on to the next page\.?', '', text, flags=re.I)
     text = re.sub(r'\s+', ' ', text)
     text = re.sub(r'\s+([.,!?:;])', r'\1', text)
     text = re.sub(r'\(\s+', '(', text)
@@ -67,11 +70,6 @@ def clean_text_spacing(text):
     text = re.sub(r'\s+-\s+', '-', text)
     text = re.sub(r'(\d+)\s+%', r'\1%', text)
     return text.strip()
-
-def strip_intro(text):
-    text = re.sub(r'Look at the picture marked [Nn]umber\s+\w+\s+in your test book\.?', '', text, flags=re.I)
-    text = re.sub(r'Go on to the next page\.?', '', text, flags=re.I)
-    return clean_text_spacing(text)
 
 def cut_clip(src, dst, start, end):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -164,24 +162,28 @@ def process_part1(test_num, p1_words, p1_audio_path, audio_test_dir, test_label)
         idx_c = letter_indices['C']
         idx_d = letter_indices['D']
 
+        # Skip the letter token itself (idx + 1) for both audio and text
+        w_a = slice_w[idx_a+1:idx_b] if idx_a + 1 < idx_b else slice_w[idx_a:idx_b]
+        w_b = slice_w[idx_b+1:idx_c] if idx_b + 1 < idx_c else slice_w[idx_b:idx_c]
+        w_c = slice_w[idx_c+1:idx_d] if idx_c + 1 < idx_d else slice_w[idx_c:idx_d]
+        w_d = slice_w[idx_d+1:] if idx_d + 1 < len(slice_w) else slice_w[idx_d:]
+
         opts = [
-            ('A', slice_w[idx_a:idx_b], slice_w[idx_a]['start'], slice_w[idx_b]['start'] - 0.15),
-            ('B', slice_w[idx_b:idx_c], slice_w[idx_b]['start'], slice_w[idx_c]['start'] - 0.15),
-            ('C', slice_w[idx_c:idx_d], slice_w[idx_c]['start'], slice_w[idx_d]['start'] - 0.15),
-            ('D', slice_w[idx_d:], slice_w[idx_d]['start'], slice_w[-1]['end'] + 0.1)
+            ('A', w_a, w_a[0]['start'] - 0.05, slice_w[idx_b]['start'] - 0.15),
+            ('B', w_b, w_b[0]['start'] - 0.05, slice_w[idx_c]['start'] - 0.15),
+            ('C', w_c, w_c[0]['start'] - 0.05, slice_w[idx_d]['start'] - 0.15),
+            ('D', w_d, w_d[0]['start'] - 0.05, slice_w[-1]['end'] + 0.1)
         ]
 
         for opt_letter, w_slice, st, en in opts:
             raw_txt = ' '.join(w['word'] for w in w_slice)
-            clean_txt = strip_intro(raw_txt)
-            clean_txt = re.sub(r'Go on to the next page\.?', '', clean_txt, flags=re.I).strip()
+            clean_txt = clean_sentence_text(raw_txt)
             if not clean_txt:
                 continue
 
             clip_name = f"23-T{test_num:02d}-{q_num:02d}_{opt_letter}.mp3"
             clip_path = os.path.join(audio_test_dir, clip_name)
-            if not os.path.exists(clip_path):
-                cut_clip(p1_audio_path, clip_path, max(0, st - 0.05), en)
+            cut_clip(p1_audio_path, clip_path, max(0, st), en)
 
             vi = translate_to_vietnamese(clean_txt)
             sentences.append({
@@ -197,6 +199,7 @@ def process_part1(test_num, p1_words, p1_audio_path, audio_test_dir, test_label)
 
 def find_q_markers_part2(words):
     markers = []
+    curr_q = 7
     for i, w in enumerate(words):
         clean = re.sub(r'[^a-zA-Z0-9]', '', w['word']).lower()
         if clean == 'number' and i + 1 < len(words):
@@ -204,20 +207,41 @@ def find_q_markers_part2(words):
             w2 = re.sub(r'[^a-zA-Z0-9]', '', words[i+2]['word']).lower() if i + 2 < len(words) else ''
             two_w = f'{w1} {w2}'.strip()
             num = parse_num(two_w) or parse_num(w1)
-            if num and 7 <= num <= 31 and not any(m[0] == num for m in markers):
+            if num and 7 <= num <= 31 and num >= curr_q:
                 markers.append((num, i, words[i]['start']))
-        else:
+                curr_q = num + 1
+        elif curr_q <= 31:
             w1 = re.sub(r'[^a-zA-Z0-9]', '', w['word']).lower()
             w2 = re.sub(r'[^a-zA-Z0-9]', '', words[i+1]['word']).lower() if i + 1 < len(words) else ''
             two_w = f'{w1} {w2}'.strip()
             num = parse_num(two_w) or parse_num(w1)
-            if num and 7 <= num <= 31 and not any(m[0] == num for m in markers):
+            if num == curr_q:
                 prev_w = words[i-1] if i > 0 else None
                 pause = (w['start'] - prev_w['end']) if prev_w else 10
-                if pause > 1.2 or (prev_w and re.search(r'[.!?]', prev_w['word'])):
+                if pause > 1.8:
                     markers.append((num, i, w['start']))
-    markers.sort(key=lambda x: x[0])
-    return markers
+                    curr_q = num + 1
+
+    # Fill any missing gaps
+    final_markers = []
+    for k in range(len(markers)):
+        final_markers.append(markers[k])
+        if k + 1 < len(markers):
+            diff = markers[k+1][0] - markers[k][0]
+            if diff == 2:
+                missing_num = markers[k][0] + 1
+                sl = words[markers[k][1] + 5 : markers[k+1][1] - 3]
+                max_p, max_idx = 0, None
+                for j in range(1, len(sl)):
+                    p = sl[j]['start'] - sl[j-1]['end']
+                    if p > max_p:
+                        max_p = p
+                        max_idx = markers[k][1] + 5 + j
+                if max_p > 3.0:
+                    final_markers.append((missing_num, max_idx, words[max_idx]['start']))
+
+    final_markers.sort(key=lambda x: x[0])
+    return final_markers
 
 def split_part2_slice(slice_w):
     q_start_sub = 0
@@ -229,24 +253,7 @@ def split_part2_slice(slice_w):
     cand_b = [i for i in range(len(slice_w)-1, q_start_sub+1, -1) if re.sub(r'[^a-zA-Z]', '', slice_w[i]['word']).upper() in ['B', 'BE', 'BEE']]
     cand_a = [i for i in range(q_start_sub, len(slice_w)-1) if re.sub(r'[^a-zA-Z]', '', slice_w[i]['word']).upper() in ['A', 'HEY', 'EH', 'AY', 'HAY', 'EI']]
 
-    if cand_b and not cand_c:
-        b_min = min(cand_b)
-        for i in range(b_min + 3, len(slice_w) - 1):
-            pause = slice_w[i]['start'] - slice_w[i-1]['end']
-            if pause >= 0.65:
-                cand_c.append(i)
-
-    if cand_b and not cand_a:
-        b_first = min(cand_b)
-        for i in range(q_start_sub + 2, b_first):
-            pause = slice_w[i]['start'] - slice_w[i-1]['end']
-            if re.search(r'[?.]', slice_w[i-1]['word']) and pause >= 0.45:
-                cand_a.append(i)
-                break
-            elif pause >= 0.7:
-                cand_a.append(i)
-                break
-
+    # Case 1: Standard A, B, C found
     for c in cand_c:
         for b in [x for x in cand_b if x < c]:
             for a in [x for x in cand_a if q_start_sub <= x < b]:
@@ -256,14 +263,77 @@ def split_part2_slice(slice_w):
                 c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
                 if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
                     return {
-                        'q_w': q_w, 'a_w': a_w, 'b_w': b_w, 'c_w': c_w,
-                        'q_st': q_w[0]['start'], 'q_en': slice_w[a]['start'] - 0.12,
-                        'a_st': slice_w[a]['start'], 'a_en': slice_w[b]['start'] - 0.12,
-                        'b_st': slice_w[b]['start'], 'b_en': slice_w[c]['start'] - 0.12,
-                        'c_st': slice_w[c]['start'], 'c_en': c_w[-1]['end'] + 0.15
+                        'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
+                        'opts': [
+                            ('A', a_w, a_w[0]['start'] - 0.05, slice_w[b]['start'] - 0.12),
+                            ('B', b_w, b_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
+                            ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                        ]
                     }
 
-    # Fallback by top 3 speech pauses
+    # Case 2: Missing A label but B and C exist (e.g. Test 5 Q24, Q25)
+    if cand_b and cand_c:
+        b = cand_b[0]
+        c_cands = [x for x in cand_c if x > b]
+        if c_cands:
+            c = c_cands[0]
+            q_end = None
+            for idx in range(b - 1, q_start_sub + 1, -1):
+                if '?' in slice_w[idx]['word']:
+                    q_end = idx + 1
+                    break
+            if not q_end:
+                pauses = [(idx, slice_w[idx]['start'] - slice_w[idx-1]['end']) for idx in range(q_start_sub + 2, b)]
+                if pauses:
+                    pauses.sort(key=lambda x: -x[1])
+                    q_end = pauses[0][0]
+            if q_end and q_start_sub < q_end < b:
+                q_w = slice_w[q_start_sub:q_end]
+                a_w = slice_w[q_end:b]
+                b_w = slice_w[b+1:c] if re.sub(r'[^a-zA-Z]', '', slice_w[b]['word']).upper() in ['B', 'BE', 'BEE'] else slice_w[b:c]
+                c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
+                if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
+                    return {
+                        'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': a_w[0]['start'] - 0.12,
+                        'opts': [
+                            ('A', a_w, a_w[0]['start'] - 0.05, slice_w[b]['start'] - 0.12),
+                            ('B', b_w, b_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
+                            ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                        ]
+                    }
+
+    # Case 3: Missing B label but A and C exist (e.g. Test 2 Q30)
+    if cand_a and cand_c:
+        a = cand_a[0]
+        c_cands = [x for x in cand_c if x > a]
+        if c_cands:
+            c = c_cands[0]
+            q_w = slice_w[q_start_sub:a]
+            a_w = slice_w[a+1:c] if re.sub(r'[^a-zA-Z]', '', slice_w[a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[a:c]
+            c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
+            if len(q_w) >= 2 and len(a_w) >= 1 and len(c_w) >= 1:
+                return {
+                    'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
+                    'opts': [
+                        ('A', a_w, a_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
+                        ('B', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                    ]
+                }
+
+    # Case 4: Only A found (e.g. Test 4 Q29, Test 10 Q31)
+    if cand_a:
+        a = cand_a[0]
+        q_w = slice_w[q_start_sub:a]
+        a_w = slice_w[a+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[a:]
+        if len(q_w) >= 2 and len(a_w) >= 1:
+            return {
+                'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
+                'opts': [
+                    ('A', a_w, a_w[0]['start'] - 0.05, a_w[-1]['end'] + 0.15)
+                ]
+            }
+
+    # Fallback by speech pauses
     pauses = []
     for i in range(q_start_sub + 2, len(slice_w) - 1):
         p_len = slice_w[i]['start'] - slice_w[i-1]['end']
@@ -273,16 +343,17 @@ def split_part2_slice(slice_w):
     if len(top_3) == 3:
         p_a, p_b, p_c = top_3
         q_w = slice_w[q_start_sub:p_a]
-        a_w = slice_w[p_a:p_b]
-        b_w = slice_w[p_b:p_c]
-        c_w = slice_w[p_c:]
+        a_w = slice_w[p_a+1:p_b] if re.sub(r'[^a-zA-Z]', '', slice_w[p_a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[p_a:p_b]
+        b_w = slice_w[p_b+1:p_c] if re.sub(r'[^a-zA-Z]', '', slice_w[p_b]['word']).upper() in ['B', 'BE', 'BEE'] else slice_w[p_b:p_c]
+        c_w = slice_w[p_c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[p_c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[p_c:]
         if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
             return {
-                'q_w': q_w, 'a_w': a_w, 'b_w': b_w, 'c_w': c_w,
-                'q_st': q_w[0]['start'], 'q_en': slice_w[p_a]['start'] - 0.12,
-                'a_st': slice_w[p_a]['start'], 'a_en': slice_w[p_b]['start'] - 0.12,
-                'b_st': slice_w[p_b]['start'], 'b_en': slice_w[p_c]['start'] - 0.12,
-                'c_st': slice_w[p_c]['start'], 'c_en': c_w[-1]['end'] + 0.15
+                'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[p_a]['start'] - 0.12,
+                'opts': [
+                    ('A', a_w, a_w[0]['start'] - 0.05, slice_w[p_b]['start'] - 0.12),
+                    ('B', b_w, b_w[0]['start'] - 0.05, slice_w[p_c]['start'] - 0.12),
+                    ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                ]
             }
     return None
 
@@ -301,13 +372,12 @@ def process_part2(test_num, p2_words, p2_audio_path, audio_test_dir, test_label)
             print(f"  [WARN] Part 2 Test {test_num:02d} Q{q_num} split failed")
             continue
 
-        # 1. Question (_Q.mp3)
+        # 1. Question (_Q.mp3) - starts at q_st (excluding 'Number X')
         raw_q = ' '.join(w['word'] for w in split['q_w'])
-        clean_q = clean_text_spacing(raw_q)
+        clean_q = clean_sentence_text(raw_q)
         clip_q_name = f"23-T{test_num:02d}-{q_num:02d}_Q.mp3"
         clip_q_path = os.path.join(audio_test_dir, clip_q_name)
-        if not os.path.exists(clip_q_path):
-            cut_clip(p2_audio_path, clip_q_path, max(0, split['q_st'] - 0.05), split['q_en'])
+        cut_clip(p2_audio_path, clip_q_path, max(0, split['q_st']), split['q_en'])
 
         sentences.append({
             'label': f"Câu hỏi {q_num}",
@@ -318,20 +388,13 @@ def process_part2(test_num, p2_words, p2_audio_path, audio_test_dir, test_label)
             'index': len(sentences) + 1
         })
 
-        # Options A, B, C
-        opts_data = [
-            ('A', split['a_w'], split['a_st'], split['a_en']),
-            ('B', split['b_w'], split['b_st'], split['b_en']),
-            ('C', split['c_w'], split['c_st'], split['c_en'])
-        ]
-
-        for opt_letter, w_sub, st, en in opts_data:
+        # Options in split['opts'] - start without 'A.', 'B.', 'C.'
+        for opt_letter, w_sub, st, en in split['opts']:
             raw_opt = ' '.join(w['word'] for w in w_sub)
-            clean_opt = clean_text_spacing(raw_opt)
+            clean_opt = clean_sentence_text(raw_opt)
             clip_opt_name = f"23-T{test_num:02d}-{q_num:02d}_{opt_letter}.mp3"
             clip_opt_path = os.path.join(audio_test_dir, clip_opt_name)
-            if not os.path.exists(clip_opt_path):
-                cut_clip(p2_audio_path, clip_opt_path, max(0, st - 0.05), en)
+            cut_clip(p2_audio_path, clip_opt_path, max(0, st), en)
 
             sentences.append({
                 'label': f"Đáp án {opt_letter} (Câu {q_num})",
@@ -357,8 +420,8 @@ def update_databases(all_2023_lessons):
     if os.path.exists(sqlite_path):
         conn = sqlite3.connect(sqlite_path)
         cur = conn.cursor()
-        cur.execute("UPDATE categories SET name = '2026', description = 'Bộ đề thi thật 2026 Listening Part 1 & Part 2 giọng chuẩn bản xứ' WHERE id = 1")
-        cur.execute("INSERT OR REPLACE INTO categories (id, name, slug, description) VALUES (2, '2023', 'toeic-2023', 'Bộ đề thi thật 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ')")
+        cur.execute("UPDATE categories SET name = '2026', slug = 'series-2026', description = 'Bộ luyện nghe Tiếng Anh Series 2026 Listening Part 1 & Part 2 giọng chuẩn bản xứ' WHERE id = 1")
+        cur.execute("INSERT OR REPLACE INTO categories (id, name, slug, description) VALUES (2, '2023', 'series-2023', 'Bộ luyện nghe Tiếng Anh Series 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ')")
         cur.execute("DELETE FROM lessons WHERE category_id = 2")
         for l in all_2023_lessons:
             cur.execute("""
@@ -376,8 +439,8 @@ def update_databases(all_2023_lessons):
     # 2. Write data/ets_2023.sql
     ets_sql_path = os.path.join(DATA_DIR, "ets_2023.sql")
     with open(ets_sql_path, "w", encoding="utf-8") as f:
-        f.write("-- DictaFlow - TOEIC 2023 Lessons Schema & Seed\n")
-        f.write("INSERT INTO categories (id, name, slug, description) VALUES (2, '2023', 'toeic-2023', 'Bộ đề thi thật 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ') ON DUPLICATE KEY UPDATE name=VALUES(name);\n\n")
+        f.write("-- DictaFlow - Series 2023 Lessons Schema & Seed\n")
+        f.write("INSERT INTO categories (id, name, slug, description) VALUES (2, '2023', 'series-2023', 'Bộ luyện nghe Tiếng Anh Series 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ') ON DUPLICATE KEY UPDATE name=VALUES(name), slug=VALUES(slug), description=VALUES(description);\n\n")
         for l in all_2023_lessons:
             sentences_json = json.dumps(l['sentences'], ensure_ascii=False)
             f.write(f"INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES ("
@@ -442,7 +505,7 @@ CREATE TABLE IF NOT EXISTS lessons (
         print(f"  [MySQL] Regenerated {schema_sql_path} with {len(lessons)} total lessons.")
 
 def main():
-    print("=== REBUILDING 2023 AUDIO & LESSONS (EXACT SENTENCE CLIPS) ===", flush=True)
+    print("=== REBUILDING 2023 AUDIO & LESSONS (EXACT SENTENCE CLIPS - NO A/B/C/D) ===", flush=True)
     t0 = time.time()
 
     all_lessons = []
@@ -471,7 +534,7 @@ def main():
         with open(p2_cache, "r", encoding="utf-8") as f:
             p2_words = json.load(f)
         p2_sentences = process_part2(test_num, p2_words, p2_src, audio_test_dir, test_label)
-        print(f"  Part 2 sentences: {len(p2_sentences)}/100")
+        print(f"  Part 2 sentences: {len(p2_sentences)}")
 
         # Create Lesson objects
         lesson_id_base += 1
@@ -483,7 +546,7 @@ def main():
             'title': f"2023 - {test_str} - Part 1: Mô Tả Tranh (Câu 01 - 06)",
             'slug': f"2023-test-{test_num:02d}-part-1",
             'level': "A2",
-            'description': f"Luyện chép 6 bức tranh đề thi 2023 {test_str}. Giọng phát âm chuẩn bản xứ có phụ đề và bản dịch song ngữ.",
+            'description': f"Luyện chép 6 bức tranh đề 2023 {test_str}. Giọng phát âm chuẩn bản xứ có phụ đề và bản dịch song ngữ.",
             'content': p1_content,
             'sentences': p1_sentences,
             'audio_source': 'audio_file',
@@ -510,7 +573,7 @@ def main():
         }
         all_lessons.append(p2_lesson)
 
-        # Xóa Part 1.mp3 và Part 2.mp3 sau khi đã cắt xong để giảm dung lượng git
+        # Xóa file Part 1.mp3 và Part 2.mp3 trung gian để không phình repo
         if len(p1_sentences) == 24 and os.path.exists(p1_src):
             try: os.remove(p1_src)
             except: pass

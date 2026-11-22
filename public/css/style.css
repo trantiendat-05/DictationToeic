@@ -34,7 +34,7 @@
 }
 
 html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
 }
 
@@ -63,7 +63,7 @@ a:hover {
 /* LAYOUT CONTAINER */
 .container {
     width: 100%;
-    max-width: 1050px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 0 20px;
 }
@@ -78,7 +78,8 @@ a:hover {
     border-bottom: 2px solid var(--border-dark);
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 .nav-wrapper {
@@ -334,18 +335,36 @@ a:hover {
     padding: 8px 14px;
 }
 
-/* LESSON GRID */
+/* LESSON GRID - 4 CARDS PER ROW */
 .lesson-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
     margin-bottom: 60px;
+}
+
+@media (max-width: 1120px) {
+    .lesson-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 820px) {
+    .lesson-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 540px) {
+    .lesson-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .lesson-card {
     border: 1px solid var(--border-color);
     background: #FFFFFF;
-    padding: 24px;
+    padding: 16px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -362,20 +381,21 @@ a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .lesson-title {
-    font-size: 1.15rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     line-height: 1.35;
 }
 
 .lesson-desc {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: var(--text-secondary);
-    margin-bottom: 20px;
+    margin-bottom: 12px;
+    line-height: 1.45;
     flex-grow: 1;
 }
 
@@ -383,15 +403,21 @@ a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
     font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-wrap: wrap;
+    gap: 4px;
     border-top: 1px solid var(--border-color);
-    padding-top: 12px;
+    padding-top: 10px;
 }
 
 .btn-start-lesson {
     width: 100%;
+    padding: 8px 12px;
+    font-size: 0.84rem;
 }
 
 /* ========================================================
