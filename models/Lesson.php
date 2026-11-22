@@ -33,12 +33,23 @@ class Lesson {
         }
 
         if (!empty($search)) {
-            $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ? OR c.name LIKE ?)";
-            $searchTerm = "%$search%";
-            $params[] = $searchTerm;
-            $params[] = $searchTerm;
-            $params[] = $searchTerm;
-            $params[] = $searchTerm;
+            // Hỗ trợ tìm kiếm theo Test (khớp cả Test 1 lẫn Test 01)
+            if (preg_match('/^Test\s*(\d+)$/i', trim($search), $tm)) {
+                $num = (int)$tm[1];
+                $numPad = sprintf('%02d', $num);
+                $sql .= " AND (l.title LIKE ? OR l.title LIKE ? OR l.slug LIKE ? OR l.slug LIKE ?)";
+                $params[] = "%Test $num -%";
+                $params[] = "%Test $numPad -%";
+                $params[] = "%test-$num-%";
+                $params[] = "%test-$numPad-%";
+            } else {
+                $sql .= " AND (l.title LIKE ? OR l.description LIKE ? OR l.content LIKE ? OR c.name LIKE ?)";
+                $searchTerm = "%$search%";
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+            }
         }
 
         $sql .= " ORDER BY l.id ASC";

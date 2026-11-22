@@ -11,48 +11,59 @@ require_once __DIR__ . '/../services/UserService.php';
 class LessonController {
     public function index(): void {
         $level = $_GET['level'] ?? null;
-        $categoryParam = $_GET['category'] ?? ($_GET['category_slug'] ?? null);
         $categories = Category::getAll();
 
-        // Bỏ danh mục "Tất cả": Luôn gắn với một danh mục năm cụ thể
-        $activeCategory = null;
-        if (!empty($categoryParam)) {
-            if (is_numeric($categoryParam)) {
-                $activeCategory = Category::findById((int)$categoryParam);
-            } else {
-                $activeCategory = Category::findBySlug((string)$categoryParam);
-            }
+        // 1. Xác định năm / danh mục (2026 hoặc 2023)
+        // Mặc định là 2026 (bỏ danh mục "Tất cả")
+        $selectedYear = '2026';
+
+        $qParam = trim($_GET['q'] ?? '');
+        $yearParam = trim($_GET['year'] ?? '');
+        $catParam = trim($_GET['category'] ?? ($_GET['category_slug'] ?? ''));
+
+        if ($yearParam === '2023' || $yearParam === 'series-2023') {
+            $selectedYear = '2023';
+        } elseif ($catParam === '2' || $catParam === '2023' || str_contains($catParam, '2023')) {
+            $selectedYear = '2023';
+        } elseif ($qParam === '2023' || $qParam === 'series-2023') {
+            $selectedYear = '2023';
+            $qParam = ''; // đã dùng chọn năm
+        } elseif ($qParam === '2026' || $qParam === 'series-2026') {
+            $selectedYear = '2026';
+            $qParam = ''; // đã dùng chọn năm
+        } elseif ($yearParam === '2026' || $catParam === '1' || str_contains($catParam, '2026')) {
+            $selectedYear = '2026';
         }
 
-        // Nếu không có hoặc không tìm thấy, mặc định chọn danh mục năm mới nhất (2026)
-        if (!$activeCategory && !empty($categories)) {
-            $activeCategory = $categories[0];
+        // Category ID: 1 là 2026, 2 là 2023
+        $categoryId = ($selectedYear === '2023') ? 2 : 1;
+
+        // 2. Lọc theo Test hoặc từ khóa tìm kiếm
+        $activeTest = trim($_GET['test'] ?? '');
+        $searchTerm = trim($_GET['search'] ?? '');
+        if (empty($searchTerm) && !empty($qParam)) {
+            $searchTerm = $qParam;
         }
 
-        $categoryId = $activeCategory ? (int)$activeCategory['id'] : 1;
-
-        // Bộ lọc Part của năm đó (Part 1 hoặc Part 2)
-        $partFilter = $_GET['part'] ?? null;
-        if ($partFilter !== '1' && $partFilter !== '2') {
-            $partFilter = null;
+        $searchQuery = null;
+        if (!empty($activeTest)) {
+            $searchQuery = $activeTest;
+        } elseif (!empty($searchTerm)) {
+            $searchQuery = $searchTerm;
         }
 
-        // Bộ lọc Test cụ thể (VD: Test 1, Test 2...) hoặc từ khóa tìm kiếm
-        $testFilter = $_GET['test'] ?? null;
-        $search = $_GET['q'] ?? null;
-        if (!empty($testFilter) && empty($search)) {
-            $search = $testFilter;
-        }
-
-        $lessons = Lesson::getAll($level, $categoryId, $search, $partFilter);
+        // Mỗi Part đều thuộc về danh mục của năm đó
+        $lessons = Lesson::getAll($level, $categoryId, $searchQuery);
         
         $userId = UserService::getUserId();
         $stats = PracticeRecord::getStats($userId);
 
-        $catName = $activeCategory['name'] ?? '2026';
-        $pageTitle = "Bộ Đề $catName - Luyện Nghe Chép Chính Tả";
-        $pageDescription = "Trọn bộ đề luyện nghe chép chính tả tiếng Anh $catName Listening Part 1 & Part 2 giọng chuẩn bản xứ.";
-        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/danh-muc/' . ($activeCategory['slug'] ?? 'series-2026');
+        $maxTest = ($selectedYear === '2023' ? 10 : 8);
+
+        // SEO meta
+        $pageTitle = "Luyện Nghe Chép Chính Tả Tiếng Anh - $selectedYear";
+        $pageDescription = "Luyện nghe chép chính tả bộ đề $selectedYear giọng bản xứ Part 1 & Part 2.";
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($selectedYear === '2023' ? '/?q=2023' : '/');
 
         require __DIR__ . '/../views/home.php';
     }
