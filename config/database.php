@@ -328,19 +328,34 @@ SQL;
                     }
                 }
             } else {
-                // Tự động nạp hoặc cập nhật bộ 10 đề 2023 nếu chưa có Category 2 hoặc bài học còn dùng Part 1.mp3 cũ hoặc tên cũ
+                // Tự động nạp hoặc cập nhật bộ 10 đề 2023 nếu chưa có Category 2 hoặc bài học còn dính tiền tố A/B/C/D hoặc "Go on to the next page"
                 $needsUpdate = false;
-                $chkOld = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (sentences LIKE '%Part 1.mp3%' OR title LIKE 'ETS%' OR slug LIKE 'toeic-%' OR description LIKE '%đề thi%')");
-                if ($chkOld && (int)$chkOld->fetchColumn() > 0) {
+                $chkCorrupted = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (
+                    sentences LIKE '%Go on to the next page%'
+                    OR sentences LIKE '%\"text\": \"A. %'
+                    OR sentences LIKE '%\"text\": \"B. %'
+                    OR sentences LIKE '%\"text\": \"C. %'
+                    OR sentences LIKE '%\"text\": \"D. %'
+                    OR sentences LIKE '%Part 1.mp3%'
+                    OR title LIKE 'ETS%'
+                    OR slug LIKE 'toeic-%'
+                )");
+                if ($chkCorrupted && (int)$chkCorrupted->fetchColumn() > 0) {
                     $needsUpdate = true;
                 } else {
                     $chkCat = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2 AND slug = 'series-2023'");
                     if ($chkCat && (int)$chkCat->fetchColumn() === 0) {
                         $needsUpdate = true;
+                    } else {
+                        $chkCount = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2");
+                        if ($chkCount && (int)$chkCount->fetchColumn() < 20) {
+                            $needsUpdate = true;
+                        }
                     }
                 }
 
                 if ($needsUpdate) {
+                    $mysqlDb->exec("DELETE FROM lessons WHERE category_id = 2;");
                     $ets23 = __DIR__ . '/../data/ets_2023.sql';
                     if (file_exists($ets23)) {
                         $sqlContent = file_get_contents($ets23);

@@ -137,8 +137,11 @@ class GameRecord {
                 $vi = trim($s['vi_translation'] ?? '');
                 $wc = (int)($s['word_count'] ?? count(explode(' ', $text)));
 
-                // Bỏ qua các câu quá ngắn hoặc không có audio / không hợp lệ
-                if (empty($text) || empty($audioUrl) || mb_strlen($text) < 4) {
+                // Bỏ qua các câu quá ngắn hoặc không có audio / không hợp lệ hoặc dính tiền tố A/B/C/D
+                if (empty($text) || empty($audioUrl) || mb_strlen($text) < 5) {
+                    continue;
+                }
+                if (preg_match('/^(?:[A-D]\s*[\.\:\,\-\)]|[B-D]\b)|go on to the next page/i', $text)) {
                     continue;
                 }
 

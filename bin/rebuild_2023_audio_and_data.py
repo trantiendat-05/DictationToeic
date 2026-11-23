@@ -59,10 +59,19 @@ def translate_to_vietnamese(text):
         return ""
 
 def clean_sentence_text(text):
-    text = re.sub(r'^(?:(?:[A-D][.,;:]|[B-D]\b|\([A-D]\))\s*)+', '', text, flags=re.I)
-    text = re.sub(r'^(?:Number\s+)?\d+[.,;:]?\s*', '', text, flags=re.I)
-    text = re.sub(r'Look at the picture marked [Nn]umber\s+\w+\s+in your test book\.?', '', text, flags=re.I)
-    text = re.sub(r'Go on to the next page\.?', '', text, flags=re.I)
+    while True:
+        cleaned = re.sub(r'^(?:(?:\(?[A-D]\)?[\.\:\,\-\)]|\([A-D]\))\s*)+', '', text, flags=re.I)
+        cleaned = re.sub(r'^(?:[B-D]\b\s*)+', '', cleaned)
+        cleaned = re.sub(r'^(?:A\s*[\.\:\,\-]\s*)+', '', cleaned, flags=re.I)
+        cleaned = re.sub(r'^(?:Number\s+)?\d+[.,;:]?\s*', '', cleaned, flags=re.I)
+        cleaned = re.sub(r'^Look at the picture marked [Nn]umber\s+\w+\s+in your test book\.?\s*', '', cleaned, flags=re.I)
+        if cleaned == text:
+            break
+        text = cleaned
+
+    text = re.sub(r'\b(?:Go\s+on\s+to\s+the\s+next\s+page\.?)\s*$', '', text, flags=re.I)
+    text = re.sub(r'\s+[A-D]\.\s+.*$', '', text)
+    text = re.sub(r'\s+[A-D][\.\:\,\-]?\s*$', '', text)
     text = re.sub(r'\s+', ' ', text)
     text = re.sub(r'\s+([.,!?:;])', r'\1', text)
     text = re.sub(r'\(\s+', '(', text)
@@ -124,6 +133,54 @@ def ensure_part_mp3(test_num, part_num):
     cut_clip(src_raw, target_mp3, st, st + dur)
     return target_mp3
 
+def clean_choice_slice(w_slice, next_start_time, is_option_d=False, marker_token=None):
+    if not w_slice:
+        return [], 0, 0
+    marker_end = marker_token['end'] if marker_token else w_slice[0]['end']
+
+    ci = 0
+    while ci < len(w_slice):
+        w_txt = w_slice[ci]['word'].strip()
+        cw = re.sub(r'[^a-zA-Z]', '', w_txt).upper()
+        if cw in ['A', 'B', 'C', 'D'] and (ci + 1 < len(w_slice)):
+            if '.' in w_txt or re.sub(r'[^a-zA-Z]', '', w_slice[ci+1]['word']).upper() in ['A', 'B', 'C', 'D']:
+                marker_end = max(marker_end, w_slice[ci]['end'])
+                ci += 1
+                continue
+        break
+
+    content = w_slice[ci:]
+
+    clean_content = []
+    for idx, w in enumerate(content):
+        w_txt = w['word'].strip()
+        cw = re.sub(r'[^a-zA-Z]', '', w_txt).upper()
+        if idx > 1 and cw in ['A', 'B', 'C', 'D'] and ('.' in w_txt or ':' in w_txt):
+            break
+        clean_content.append(w)
+    content = clean_content
+
+    if is_option_d and content:
+        cutoff = len(content)
+        for i in range(len(content)):
+            sub = ' '.join(re.sub(r'[^a-zA-Z]', '', w['word']).lower() for w in content[i:i+6])
+            if sub.startswith(('go on to', 'go on', 'next page')):
+                cutoff = i
+                break
+        content = content[:cutoff]
+
+    if not content:
+        return [], 0, 0
+
+    st = max(marker_end + 0.05, content[0]['start'] - 0.03)
+    if is_option_d:
+        en = content[-1]['end'] + 0.15
+    else:
+        en = min(content[-1]['end'] + 0.15, next_start_time - 0.08)
+
+    en = max(st + 0.5, en)
+    return content, round(st, 2), round(en, 2)
+
 def process_part1(test_num, p1_words, p1_audio_path, audio_test_dir, test_label):
     q_markers = []
     for i, w in enumerate(p1_words):
@@ -162,21 +219,19 @@ def process_part1(test_num, p1_words, p1_audio_path, audio_test_dir, test_label)
         idx_c = letter_indices['C']
         idx_d = letter_indices['D']
 
-        # Skip the letter token itself (idx + 1) for both audio and text
-        w_a = slice_w[idx_a+1:idx_b] if idx_a + 1 < idx_b else slice_w[idx_a:idx_b]
-        w_b = slice_w[idx_b+1:idx_c] if idx_b + 1 < idx_c else slice_w[idx_b:idx_c]
-        w_c = slice_w[idx_c+1:idx_d] if idx_c + 1 < idx_d else slice_w[idx_c:idx_d]
-        w_d = slice_w[idx_d+1:] if idx_d + 1 < len(slice_w) else slice_w[idx_d:]
-
-        opts = [
-            ('A', w_a, w_a[0]['start'] - 0.05, slice_w[idx_b]['start'] - 0.15),
-            ('B', w_b, w_b[0]['start'] - 0.05, slice_w[idx_c]['start'] - 0.15),
-            ('C', w_c, w_c[0]['start'] - 0.05, slice_w[idx_d]['start'] - 0.15),
-            ('D', w_d, w_d[0]['start'] - 0.05, slice_w[-1]['end'] + 0.1)
+        raw_opts = [
+            ('A', slice_w[idx_a+1:idx_b], slice_w[idx_b]['start'], False, slice_w[idx_a]),
+            ('B', slice_w[idx_b+1:idx_c], slice_w[idx_c]['start'], False, slice_w[idx_b]),
+            ('C', slice_w[idx_c+1:idx_d], slice_w[idx_d]['start'], False, slice_w[idx_c]),
+            ('D', slice_w[idx_d+1:], slice_w[-1]['end'] + 0.1, True, slice_w[idx_d])
         ]
 
-        for opt_letter, w_slice, st, en in opts:
-            raw_txt = ' '.join(w['word'] for w in w_slice)
+        for opt_letter, w_slice, next_time, is_d, marker_tok in raw_opts:
+            content, st, en = clean_choice_slice(w_slice, next_time, is_option_d=is_d, marker_token=marker_tok)
+            if not content:
+                continue
+
+            raw_txt = ' '.join(w['word'] for w in content)
             clean_txt = clean_sentence_text(raw_txt)
             if not clean_txt:
                 continue
@@ -222,7 +277,6 @@ def find_q_markers_part2(words):
                     markers.append((num, i, w['start']))
                     curr_q = num + 1
 
-    # Fill any missing gaps
     final_markers = []
     for k in range(len(markers)):
         final_markers.append(markers[k])
@@ -258,20 +312,28 @@ def split_part2_slice(slice_w):
         for b in [x for x in cand_b if x < c]:
             for a in [x for x in cand_a if q_start_sub <= x < b]:
                 q_w = slice_w[q_start_sub:a]
-                a_w = slice_w[a+1:b] if re.sub(r'[^a-zA-Z]', '', slice_w[a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[a:b]
-                b_w = slice_w[b+1:c] if re.sub(r'[^a-zA-Z]', '', slice_w[b]['word']).upper() in ['B', 'BE', 'BEE'] else slice_w[b:c]
-                c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
-                if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
+                a_w = slice_w[a+1:b]
+                b_w = slice_w[b+1:c]
+                c_w = slice_w[c+1:]
+
+                a_content, a_st, a_en = clean_choice_slice(a_w, slice_w[b]['start'], is_option_d=False, marker_token=slice_w[a])
+                b_content, b_st, b_en = clean_choice_slice(b_w, slice_w[c]['start'], is_option_d=False, marker_token=slice_w[b])
+                c_content, c_st, c_en = clean_choice_slice(c_w, slice_w[-1]['end'] + 0.2, is_option_d=True, marker_token=slice_w[c])
+
+                if len(q_w) >= 2 and a_content and b_content and c_content:
+                    num_end = slice_w[q_start_sub-1]['end'] if q_start_sub > 0 else q_w[0]['start']
+                    q_st = max(num_end + 0.05, q_w[0]['start'] - 0.03)
+                    q_en = max(q_st + 0.5, min(q_w[-1]['end'] + 0.15, slice_w[a]['start'] - 0.08))
                     return {
-                        'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
+                        'q_w': q_w, 'q_st': round(q_st, 2), 'q_en': round(q_en, 2),
                         'opts': [
-                            ('A', a_w, a_w[0]['start'] - 0.05, slice_w[b]['start'] - 0.12),
-                            ('B', b_w, b_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
-                            ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                            ('A', a_content, a_st, a_en),
+                            ('B', b_content, b_st, b_en),
+                            ('C', c_content, c_st, c_en)
                         ]
                     }
 
-    # Case 2: Missing A label but B and C exist (e.g. Test 5 Q24, Q25)
+    # Case 2: Missing A label but B and C exist
     if cand_b and cand_c:
         b = cand_b[0]
         c_cands = [x for x in cand_c if x > b]
@@ -290,71 +352,50 @@ def split_part2_slice(slice_w):
             if q_end and q_start_sub < q_end < b:
                 q_w = slice_w[q_start_sub:q_end]
                 a_w = slice_w[q_end:b]
-                b_w = slice_w[b+1:c] if re.sub(r'[^a-zA-Z]', '', slice_w[b]['word']).upper() in ['B', 'BE', 'BEE'] else slice_w[b:c]
-                c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
-                if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
+                b_w = slice_w[b+1:c]
+                c_w = slice_w[c+1:]
+
+                a_content, a_st, a_en = clean_choice_slice(a_w, slice_w[b]['start'], is_option_d=False, marker_token=None)
+                b_content, b_st, b_en = clean_choice_slice(b_w, slice_w[c]['start'], is_option_d=False, marker_token=slice_w[b])
+                c_content, c_st, c_en = clean_choice_slice(c_w, slice_w[-1]['end'] + 0.2, is_option_d=True, marker_token=slice_w[c])
+
+                if len(q_w) >= 2 and a_content and b_content and c_content:
+                    num_end = slice_w[q_start_sub-1]['end'] if q_start_sub > 0 else q_w[0]['start']
+                    q_st = max(num_end + 0.05, q_w[0]['start'] - 0.03)
+                    q_en = max(q_st + 0.5, min(q_w[-1]['end'] + 0.15, a_w[0]['start'] - 0.08))
                     return {
-                        'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': a_w[0]['start'] - 0.12,
+                        'q_w': q_w, 'q_st': round(q_st, 2), 'q_en': round(q_en, 2),
                         'opts': [
-                            ('A', a_w, a_w[0]['start'] - 0.05, slice_w[b]['start'] - 0.12),
-                            ('B', b_w, b_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
-                            ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                            ('A', a_content, a_st, a_en),
+                            ('B', b_content, b_st, b_en),
+                            ('C', c_content, c_st, c_en)
                         ]
                     }
 
-    # Case 3: Missing B label but A and C exist (e.g. Test 2 Q30)
+    # Case 3: Missing B label but A and C exist
     if cand_a and cand_c:
         a = cand_a[0]
         c_cands = [x for x in cand_c if x > a]
         if c_cands:
             c = c_cands[0]
             q_w = slice_w[q_start_sub:a]
-            a_w = slice_w[a+1:c] if re.sub(r'[^a-zA-Z]', '', slice_w[a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[a:c]
-            c_w = slice_w[c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[c:]
-            if len(q_w) >= 2 and len(a_w) >= 1 and len(c_w) >= 1:
+            a_w = slice_w[a+1:c]
+            c_w = slice_w[c+1:]
+
+            a_content, a_st, a_en = clean_choice_slice(a_w, slice_w[c]['start'], is_option_d=False, marker_token=slice_w[a])
+            c_content, c_st, c_en = clean_choice_slice(c_w, slice_w[-1]['end'] + 0.2, is_option_d=True, marker_token=slice_w[c])
+
+            if len(q_w) >= 2 and a_content and c_content:
+                num_end = slice_w[q_start_sub-1]['end'] if q_start_sub > 0 else q_w[0]['start']
+                q_st = max(num_end + 0.05, q_w[0]['start'] - 0.03)
+                q_en = max(q_st + 0.5, min(q_w[-1]['end'] + 0.15, slice_w[a]['start'] - 0.08))
                 return {
-                    'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
+                    'q_w': q_w, 'q_st': round(q_st, 2), 'q_en': round(q_en, 2),
                     'opts': [
-                        ('A', a_w, a_w[0]['start'] - 0.05, slice_w[c]['start'] - 0.12),
-                        ('B', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
+                        ('A', a_content, a_st, a_en),
+                        ('B', c_content, c_st, c_en)
                     ]
                 }
-
-    # Case 4: Only A found (e.g. Test 4 Q29, Test 10 Q31)
-    if cand_a:
-        a = cand_a[0]
-        q_w = slice_w[q_start_sub:a]
-        a_w = slice_w[a+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[a:]
-        if len(q_w) >= 2 and len(a_w) >= 1:
-            return {
-                'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[a]['start'] - 0.12,
-                'opts': [
-                    ('A', a_w, a_w[0]['start'] - 0.05, a_w[-1]['end'] + 0.15)
-                ]
-            }
-
-    # Fallback by speech pauses
-    pauses = []
-    for i in range(q_start_sub + 2, len(slice_w) - 1):
-        p_len = slice_w[i]['start'] - slice_w[i-1]['end']
-        pauses.append((i, p_len))
-    pauses.sort(key=lambda x: -x[1])
-    top_3 = sorted([p[0] for p in pauses[:3]])
-    if len(top_3) == 3:
-        p_a, p_b, p_c = top_3
-        q_w = slice_w[q_start_sub:p_a]
-        a_w = slice_w[p_a+1:p_b] if re.sub(r'[^a-zA-Z]', '', slice_w[p_a]['word']).upper() in ['A', 'HEY', 'EH', 'AY'] else slice_w[p_a:p_b]
-        b_w = slice_w[p_b+1:p_c] if re.sub(r'[^a-zA-Z]', '', slice_w[p_b]['word']).upper() in ['B', 'BE', 'BEE'] else slice_w[p_b:p_c]
-        c_w = slice_w[p_c+1:] if re.sub(r'[^a-zA-Z]', '', slice_w[p_c]['word']).upper() in ['C', 'SEE', 'SEA'] else slice_w[p_c:]
-        if len(q_w) >= 2 and len(a_w) >= 1 and len(b_w) >= 1 and len(c_w) >= 1:
-            return {
-                'q_w': q_w, 'q_st': q_w[0]['start'] - 0.05, 'q_en': slice_w[p_a]['start'] - 0.12,
-                'opts': [
-                    ('A', a_w, a_w[0]['start'] - 0.05, slice_w[p_b]['start'] - 0.12),
-                    ('B', b_w, b_w[0]['start'] - 0.05, slice_w[p_c]['start'] - 0.12),
-                    ('C', c_w, c_w[0]['start'] - 0.05, c_w[-1]['end'] + 0.15)
-                ]
-            }
     return None
 
 def process_part2(test_num, p2_words, p2_audio_path, audio_test_dir, test_label):
@@ -372,38 +413,38 @@ def process_part2(test_num, p2_words, p2_audio_path, audio_test_dir, test_label)
             print(f"  [WARN] Part 2 Test {test_num:02d} Q{q_num} split failed")
             continue
 
-        # 1. Question (_Q.mp3) - starts at q_st (excluding 'Number X')
         raw_q = ' '.join(w['word'] for w in split['q_w'])
         clean_q = clean_sentence_text(raw_q)
-        clip_q_name = f"23-T{test_num:02d}-{q_num:02d}_Q.mp3"
-        clip_q_path = os.path.join(audio_test_dir, clip_q_name)
-        cut_clip(p2_audio_path, clip_q_path, max(0, split['q_st']), split['q_en'])
+        if clean_q:
+            clip_q_name = f"23-T{test_num:02d}-{q_num:02d}_Q.mp3"
+            clip_q_path = os.path.join(audio_test_dir, clip_q_name)
+            cut_clip(p2_audio_path, clip_q_path, max(0, split['q_st']), split['q_en'])
 
-        sentences.append({
-            'label': f"Câu hỏi {q_num}",
-            'text': clean_q,
-            'audio_url': f"index.php?route=stream-audio&test={test_label}&file={clip_q_name}",
-            'word_count': len(clean_q.split()),
-            'vi_translation': translate_to_vietnamese(clean_q),
-            'index': len(sentences) + 1
-        })
+            sentences.append({
+                'label': f"Câu hỏi {q_num}",
+                'text': clean_q,
+                'audio_url': f"index.php?route=stream-audio&test={test_label}&file={clip_q_name}",
+                'word_count': len(clean_q.split()),
+                'vi_translation': translate_to_vietnamese(clean_q),
+                'index': len(sentences) + 1
+            })
 
-        # Options in split['opts'] - start without 'A.', 'B.', 'C.'
         for opt_letter, w_sub, st, en in split['opts']:
             raw_opt = ' '.join(w['word'] for w in w_sub)
             clean_opt = clean_sentence_text(raw_opt)
-            clip_opt_name = f"23-T{test_num:02d}-{q_num:02d}_{opt_letter}.mp3"
-            clip_opt_path = os.path.join(audio_test_dir, clip_opt_name)
-            cut_clip(p2_audio_path, clip_opt_path, max(0, st), en)
+            if clean_opt:
+                clip_opt_name = f"23-T{test_num:02d}-{q_num:02d}_{opt_letter}.mp3"
+                clip_opt_path = os.path.join(audio_test_dir, clip_opt_name)
+                cut_clip(p2_audio_path, clip_opt_path, max(0, st), en)
 
-            sentences.append({
-                'label': f"Đáp án {opt_letter} (Câu {q_num})",
-                'text': clean_opt,
-                'audio_url': f"index.php?route=stream-audio&test={test_label}&file={clip_opt_name}",
-                'word_count': len(clean_opt.split()),
-                'vi_translation': translate_to_vietnamese(clean_opt),
-                'index': len(sentences) + 1
-            })
+                sentences.append({
+                    'label': f"Đáp án {opt_letter} (Câu {q_num})",
+                    'text': clean_opt,
+                    'audio_url': f"index.php?route=stream-audio&test={test_label}&file={clip_opt_name}",
+                    'word_count': len(clean_opt.split()),
+                    'vi_translation': translate_to_vietnamese(clean_opt),
+                    'index': len(sentences) + 1
+                })
 
     return sentences
 

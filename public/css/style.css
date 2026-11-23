@@ -2479,71 +2479,77 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .games-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-bottom: 40px;
+    gap: 16px;
+    max-width: 760px;
+    margin: 0 auto 36px;
 }
 
 .game-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 32px;
+    padding: 18px 20px;
     border: 1px solid var(--border-dark);
-    box-shadow: 4px 4px 0 var(--border-dark);
+    box-shadow: 3px 3px 0 var(--border-dark);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .game-card:hover {
     transform: translateY(-2px);
-    box-shadow: 6px 6px 0 var(--border-dark);
+    box-shadow: 5px 5px 0 var(--border-dark);
 }
 
 .game-card-badge-row {
     display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.game-card-badge-row .badge {
+    font-size: 0.65rem;
+    padding: 2px 6px;
 }
 
 .game-icon-box {
-    font-size: 2.8rem;
-    margin-bottom: 14px;
+    font-size: 1.8rem;
+    margin-bottom: 6px;
     line-height: 1;
 }
 
 .game-title {
-    font-size: 1.6rem;
-    font-weight: 900;
+    font-size: 1.2rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: -0.5px;
-    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+    margin-bottom: 2px;
 }
 
 .game-subtitle {
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--text-secondary);
-    margin-bottom: 14px;
+    margin-bottom: 8px;
 }
 
 .game-desc {
-    font-size: 0.92rem;
+    font-size: 0.84rem;
     color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 20px;
+    line-height: 1.45;
+    margin-bottom: 12px;
 }
 
 .game-features-list {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .game-feature-item {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     color: var(--text-primary);
 }
 
@@ -2555,11 +2561,11 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .game-stats-mini {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    padding: 14px;
+    gap: 6px;
+    padding: 8px 10px;
     background: var(--bg-subtle);
     border: 1px solid var(--border-color);
-    margin-bottom: 24px;
+    margin-bottom: 14px;
 }
 
 .mini-stat {
@@ -2568,24 +2574,25 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 .mini-label {
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     color: var(--text-secondary);
     margin-bottom: 2px;
 }
 
 .mini-val {
-    font-size: 0.95rem;
+    font-size: 0.82rem;
     font-weight: 800;
     color: var(--text-primary);
 }
 
 .btn-game-start {
     width: 100%;
-    padding: 14px;
-    font-size: 0.95rem;
-    letter-spacing: 0.5px;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    letter-spacing: 0.3px;
+    font-weight: 700;
 }
 
 /* GAME HISTORY TABLE ON HUB */

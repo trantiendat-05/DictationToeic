@@ -13,105 +13,89 @@ require __DIR__ . '/../layouts/header.php';
         </p>
     </section>
 
-    <!-- GAMES CARDS GRID -->
+    <!-- GAMES CARDS GRID (COMPACT) -->
     <div class="games-grid">
         <!-- GAME 1: SOUND QUIZ -->
         <div class="card game-card">
-            <div class="game-card-badge-row">
-                <span class="badge">GAME 01</span>
-                <span class="badge badge-subtle">LISTENING QUIZ</span>
-            </div>
-            
-            <div class="game-icon-box">🎧</div>
-            
-            <h2 class="game-title">Sound Quiz</h2>
-            <div class="game-subtitle">Trò Chơi Đoán Âm Thanh</div>
-            
-            <p class="game-desc">
-                Lắng nghe các đoạn audio giọng đọc bản xứ chuẩn phòng thu và chọn câu trả lời chính xác nhất trong 4 phương án trắc nghiệm. Thử thách độ nhạy bén của đôi tai và phản xạ nghe hiểu tức thì.
-            </p>
-
-            <div class="game-features-list">
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> 3 cấp độ: Dễ (Easy), Vừa (Medium), Khó (Hard)
+            <div>
+                <div class="game-card-badge-row">
+                    <span class="badge">GAME 01</span>
+                    <span class="badge badge-subtle">LISTENING QUIZ</span>
                 </div>
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> Audio chuẩn không chứa tạp âm hay tiền tố A/B/C/D
-                </div>
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> Có bộ đếm thời gian, chấm điểm và xem lại đáp án
-                </div>
+                
+                <div class="game-icon-box">🎧</div>
+                
+                <h2 class="game-title">Sound Quiz</h2>
+                <div class="game-subtitle">Trò Chơi Đoán Âm Thanh</div>
+                
+                <p class="game-desc">
+                    Nghe audio bản xứ không chứa tiền tố A/B/C/D và chọn đáp án chính xác trong 4 phương án trắc nghiệm.
+                </p>
             </div>
 
-            <div class="game-stats-mini">
-                <div class="mini-stat">
-                    <span class="mini-label">ĐÃ CHƠI:</span>
-                    <span class="mini-val"><?= $soundStats['total_games'] ?> lượt</span>
+            <div>
+                <div class="game-stats-mini">
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐÃ CHƠI</span>
+                        <span class="mini-val"><?= $soundStats['total_games'] ?> lượt</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐIỂM CAO</span>
+                        <span class="mini-val font-mono"><?= number_format($soundStats['best_score']) ?></span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐỘ CHÍNH XÁC</span>
+                        <span class="mini-val"><?= $soundStats['avg_accuracy'] ?>%</span>
+                    </div>
                 </div>
-                <div class="mini-stat">
-                    <span class="mini-label">ĐIỂM CAO NHẤT:</span>
-                    <span class="mini-val font-mono"><?= number_format($soundStats['best_score']) ?></span>
-                </div>
-                <div class="mini-stat">
-                    <span class="mini-label">ĐỘ CHÍNH XÁC:</span>
-                    <span class="mini-val"><?= $soundStats['avg_accuracy'] ?>%</span>
-                </div>
-            </div>
 
-            <div class="game-card-action">
-                <a href="/giai-tri/sound-quiz" class="btn btn-primary btn-game-start">
-                    Chơi Sound Quiz Ngay ➔
-                </a>
+                <div class="game-card-action">
+                    <a href="/giai-tri/sound-quiz" class="btn btn-primary btn-game-start">
+                        Chơi Sound Quiz ➔
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- GAME 2: SENTENCE PUZZLE -->
         <div class="card game-card">
-            <div class="game-card-badge-row">
-                <span class="badge">GAME 02</span>
-                <span class="badge badge-subtle">GRAMMAR & SYNTAX</span>
-            </div>
-            
-            <div class="game-icon-box">🧩</div>
-            
-            <h2 class="game-title">Sentence Puzzle</h2>
-            <div class="game-subtitle">Trò Chơi Sắp Xếp Câu</div>
-            
-            <p class="game-desc">
-                Thử thách tư duy ngữ pháp với các từ tiếng Anh bị xáo trộn vị trí. Kéo thả hoặc nhấn chọn từ để ghép lại thành câu hoàn chỉnh đúng trật tự cú pháp và nghe lại phát âm câu hoàn chỉnh.
-            </p>
-
-            <div class="game-features-list">
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> 3 cấp độ thử thách từ câu ngắn đến câu phức
+            <div>
+                <div class="game-card-badge-row">
+                    <span class="badge">GAME 02</span>
+                    <span class="badge badge-subtle">GRAMMAR & SYNTAX</span>
                 </div>
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> Hỗ trợ cả thao tác kéo thả và nhấn chạm trên điện thoại
-                </div>
-                <div class="game-feature-item">
-                    <span class="feat-dot">✔</span> Tự động phát âm thanh và bản dịch sau khi giải đúng
-                </div>
+                
+                <div class="game-icon-box">🧩</div>
+                
+                <h2 class="game-title">Sentence Puzzle</h2>
+                <div class="game-subtitle">Trò Chơi Sắp Xếp Câu</div>
+                
+                <p class="game-desc">
+                    Kéo thả hoặc nhấn chọn các từ bị xáo trộn để ghép thành câu đúng ngữ pháp và luyện nghe câu mẫu.
+                </p>
             </div>
 
-            <div class="game-stats-mini">
-                <div class="mini-stat">
-                    <span class="mini-label">ĐÃ CHƠI:</span>
-                    <span class="mini-val"><?= $puzzleStats['total_games'] ?> lượt</span>
+            <div>
+                <div class="game-stats-mini">
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐÃ CHƠI</span>
+                        <span class="mini-val"><?= $puzzleStats['total_games'] ?> lượt</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐIỂM CAO</span>
+                        <span class="mini-val font-mono"><?= number_format($puzzleStats['best_score']) ?></span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">ĐỘ CHÍNH XÁC</span>
+                        <span class="mini-val"><?= $puzzleStats['avg_accuracy'] ?>%</span>
+                    </div>
                 </div>
-                <div class="mini-stat">
-                    <span class="mini-label">ĐIỂM CAO NHẤT:</span>
-                    <span class="mini-val font-mono"><?= number_format($puzzleStats['best_score']) ?></span>
-                </div>
-                <div class="mini-stat">
-                    <span class="mini-label">ĐỘ CHÍNH XÁC:</span>
-                    <span class="mini-val"><?= $puzzleStats['avg_accuracy'] ?>%</span>
-                </div>
-            </div>
 
-            <div class="game-card-action">
-                <a href="/giai-tri/sentence-puzzle" class="btn btn-primary btn-game-start">
-                    Chơi Sentence Puzzle Ngay ➔
-                </a>
+                <div class="game-card-action">
+                    <a href="/giai-tri/sentence-puzzle" class="btn btn-primary btn-game-start">
+                        Chơi Sentence Puzzle ➔
+                    </a>
+                </div>
             </div>
         </div>
     </div>
