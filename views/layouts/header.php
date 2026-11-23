@@ -27,6 +27,7 @@ $currentRoute = $_GET['route'] ?? 'home';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css?v=<?= file_exists(__DIR__ . '/../../public/css/style.css') ? filemtime(__DIR__ . '/../../public/css/style.css') : time() ?>">
+    <script src="/js/sound-fx.js?v=<?= file_exists(__DIR__ . '/../../public/js/sound-fx.js') ? filemtime(__DIR__ . '/../../public/js/sound-fx.js') : time() ?>"></script>
     <!-- Critical Defensive Navigation Styles -->
     <style>
         .btn-mobile-menu-toggle { display: none !important; }
@@ -49,7 +50,7 @@ $currentRoute = $_GET['route'] ?? 'home';
 
                 <!-- Desktop Navigation Links -->
                 <ul class="nav-links desktop-nav">
-                    <li><a href="/" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Chép</a></li>
+                    <li><a href="/" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Tập</a></li>
                     <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
                     <li><a href="/giai-tri" class="nav-link <?= in_array($currentRoute, ['entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">Giải Trí</a></li>
                 </ul>
@@ -122,7 +123,7 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <li>
                     <a href="/" class="mobile-nav-item <?= ($currentRoute === 'home') ? 'active' : '' ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                        <span>Luyện Chép</span>
+                        <span>Luyện Tập</span>
                     </a>
                 </li>
                 <li>

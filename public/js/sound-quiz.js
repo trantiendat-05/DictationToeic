@@ -297,6 +297,9 @@
             score += earnedPoints;
             scoreDisplay.textContent = score;
 
+            // Âm thanh nhận biết trả lời chính xác
+            if (typeof SoundFX !== 'undefined') SoundFX.playCorrect();
+
             feedbackStatus.className = 'feedback-status status-correct';
             feedbackStatus.innerHTML = `✓ CHÍNH XÁC! <span class="earned-points font-mono">+${earnedPoints} ĐIỂM</span>`;
         } else {
@@ -357,6 +360,11 @@
 
         const total = questions.length;
         const accuracyRate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+        // Âm thanh hoàn thành trò chơi
+        if (typeof SoundFX !== 'undefined' && accuracyRate >= 50) {
+            SoundFX.playComplete();
+        }
 
         // Render Summary
         document.getElementById('summaryFinalScore').textContent = score.toLocaleString();

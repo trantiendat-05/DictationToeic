@@ -329,27 +329,34 @@ SQL;
                 }
             } else {
                 // Tự động nạp hoặc cập nhật bộ 10 đề 2023 nếu chưa có Category 2 hoặc bài học còn dính tiền tố A/B/C/D hoặc "Go on to the next page"
+                $mysqlDb->exec("CREATE TABLE IF NOT EXISTS sys_migrations (name VARCHAR(100) PRIMARY KEY, applied_at DATETIME)");
                 $needsUpdate = false;
-                $chkCorrupted = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (
-                    sentences LIKE '%Go on to the next page%'
-                    OR sentences LIKE '%\"text\": \"A. %'
-                    OR sentences LIKE '%\"text\": \"B. %'
-                    OR sentences LIKE '%\"text\": \"C. %'
-                    OR sentences LIKE '%\"text\": \"D. %'
-                    OR sentences LIKE '%Part 1.mp3%'
-                    OR title LIKE 'ETS%'
-                    OR slug LIKE 'toeic-%'
-                )");
-                if ($chkCorrupted && (int)$chkCorrupted->fetchColumn() > 0) {
+
+                $chkMig = $mysqlDb->query("SELECT COUNT(*) FROM sys_migrations WHERE name = 'v_2023_clean_audio_and_text_v3'");
+                if ($chkMig && (int)$chkMig->fetchColumn() === 0) {
                     $needsUpdate = true;
                 } else {
-                    $chkCat = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2 AND slug = 'series-2023'");
-                    if ($chkCat && (int)$chkCat->fetchColumn() === 0) {
+                    $chkCorrupted = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2 AND (
+                        sentences LIKE '%Go on to the next page%'
+                        OR sentences LIKE '%\"text\": \"A. %'
+                        OR sentences LIKE '%\"text\": \"B. %'
+                        OR sentences LIKE '%\"text\": \"C. %'
+                        OR sentences LIKE '%\"text\": \"D. %'
+                        OR sentences LIKE '%Part 1.mp3%'
+                        OR title LIKE 'ETS%'
+                        OR slug LIKE 'toeic-%'
+                    )");
+                    if ($chkCorrupted && (int)$chkCorrupted->fetchColumn() > 0) {
                         $needsUpdate = true;
                     } else {
-                        $chkCount = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2");
-                        if ($chkCount && (int)$chkCount->fetchColumn() < 20) {
+                        $chkCat = $mysqlDb->query("SELECT COUNT(*) FROM categories WHERE id = 2 AND slug = 'series-2023'");
+                        if ($chkCat && (int)$chkCat->fetchColumn() === 0) {
                             $needsUpdate = true;
+                        } else {
+                            $chkCount = $mysqlDb->query("SELECT COUNT(*) FROM lessons WHERE category_id = 2");
+                            if ($chkCount && (int)$chkCount->fetchColumn() < 20) {
+                                $needsUpdate = true;
+                            }
                         }
                     }
                 }
@@ -363,6 +370,7 @@ SQL;
                             $mysqlDb->exec($sqlContent);
                         }
                     }
+                    $mysqlDb->exec("INSERT INTO sys_migrations (name, applied_at) VALUES ('v_2023_clean_audio_and_text_v3', NOW()) ON DUPLICATE KEY UPDATE applied_at = NOW()");
                 }
             }
         } catch (Exception $e) {

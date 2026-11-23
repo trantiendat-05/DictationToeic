@@ -333,6 +333,9 @@
             clearInterval(timerInterval);
             correctCount++;
 
+            // Âm thanh nhận biết hoàn thành câu chính xác
+            if (typeof SoundFX !== 'undefined') SoundFX.playComplete();
+
             // Calculate Score: 100 base + speed bonus - hints penalty
             let earnedPoints = Math.max(20, 100 + (timeLeft * 2) - (hintsUsedInCurrent * 20));
             score += earnedPoints;
@@ -416,6 +419,7 @@
             foundBankWord.placed = true;
             currentArranged.splice(targetIdx, 0, { id: foundBankWord.id, text: foundBankWord.text });
             dropZone.classList.remove('drop-zone-error');
+            if (typeof SoundFX !== 'undefined') SoundFX.playCorrect();
             renderSlotsAndBank();
         }
     }
@@ -460,6 +464,11 @@
 
         const total = puzzles.length;
         const accuracyRate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+        // Âm thanh hoàn thành trò chơi
+        if (typeof SoundFX !== 'undefined' && accuracyRate >= 50) {
+            SoundFX.playComplete();
+        }
 
         document.getElementById('summaryFinalScore').textContent = score.toLocaleString();
         document.getElementById('summaryCorrect').textContent = correctCount;

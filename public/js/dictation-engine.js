@@ -11,7 +11,13 @@
 class DictationEngine {
     constructor(config) {
         this.lessonId = config.lessonId;
-        this.sentences = config.sentences || [];
+        this.sentences = (config.sentences || []).map(s => {
+            if (s && s.text) {
+                // Triệt để loại bỏ tiền tố A., B., C., D. hoặc B, C, D (giữ nguyên mạo từ 'A ')
+                s.text = s.text.replace(/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i, '').trim();
+            }
+            return s;
+        });
         this.currentIndex = 0;
         this.totalSentences = this.sentences.length;
         this.rate = 1.0;
@@ -538,7 +544,9 @@ class DictationEngine {
         this.dom.wordBoxesContainer.innerHTML = '';
         this.wordUnits = [];
 
-        const rawTokens = sentenceText.trim().split(/\s+/).filter(Boolean);
+        // Triệt để loại bỏ tiền tố A., B., C., D. hoặc B, C, D (giữ nguyên mạo từ 'A ')
+        const cleanSentenceText = (sentenceText || '').replace(/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i, '').trim();
+        const rawTokens = cleanSentenceText.split(/\s+/).filter(Boolean);
         const isMobile = window.innerWidth <= 600;
 
         rawTokens.forEach((tok, idx) => {
@@ -578,10 +586,14 @@ class DictationEngine {
                 const userVal = clean(input.value);
                 const targetVal = clean(word);
 
-                // Gõ đúng ô nào đổi màu xanh ô đó ngay lập tức
+                // Gõ đúng ô nào đổi màu xanh ô đó ngay lập tức và phát âm thanh nhận biết
                 if (userVal === targetVal) {
+                    const wasCorrect = input.classList.contains('state-correct');
                     input.classList.remove('state-incorrect', 'state-hinted');
                     input.classList.add('state-correct');
+                    if (!wasCorrect && typeof SoundFX !== 'undefined') {
+                        SoundFX.playCorrect();
+                    }
                 } else {
                     input.classList.remove('state-correct');
                 }
@@ -814,6 +826,15 @@ class DictationEngine {
 
         const totalWords = this.wordUnits.length;
         const accuracy = totalWords > 0 ? Math.round((correctCount / totalWords) * 100) : 0;
+
+        // Phát âm thanh nhận biết khi kiểm tra câu
+        if (typeof SoundFX !== 'undefined') {
+            if (accuracy === 100) {
+                SoundFX.playComplete();
+            } else if (correctCount > 0) {
+                SoundFX.playCorrect();
+            }
+        }
 
         // Lưu trạng thái câu hiện tại
         this.savedSentenceState[this.currentIndex] = {

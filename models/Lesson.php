@@ -68,7 +68,14 @@ class Lesson {
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if ($row) {
-            $row['sentences_data'] = json_decode($row['sentences'], true) ?? [];
+            $sents = json_decode($row['sentences'], true) ?? [];
+            foreach ($sents as &$s) {
+                if (!empty($s['text'])) {
+                    $s['text'] = trim(preg_replace('/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i', '', $s['text']));
+                }
+            }
+            unset($s);
+            $row['sentences_data'] = $sents;
         }
         return $row ?: null;
     }
@@ -110,7 +117,14 @@ class Lesson {
         }
 
         if ($row) {
-            $row['sentences_data'] = json_decode($row['sentences'], true) ?? [];
+            $sents = json_decode($row['sentences'], true) ?? [];
+            foreach ($sents as &$s) {
+                if (!empty($s['text'])) {
+                    $s['text'] = trim(preg_replace('/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i', '', $s['text']));
+                }
+            }
+            unset($s);
+            $row['sentences_data'] = $sents;
         }
         return $row ?: null;
     }
