@@ -41,3 +41,19 @@ CREATE TABLE IF NOT EXISTS practice_records (
     FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS game_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL,
+    game_type VARCHAR(30) NOT NULL,
+    level VARCHAR(20) NOT NULL DEFAULT 'easy',
+    score INT NOT NULL DEFAULT 0,
+    total_questions INT NOT NULL DEFAULT 10,
+    correct_answers INT NOT NULL DEFAULT 0,
+    wrong_answers INT NOT NULL DEFAULT 0,
+    accuracy_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+    time_spent_seconds INT NOT NULL DEFAULT 0,
+    details_json MEDIUMTEXT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+

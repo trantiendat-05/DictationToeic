@@ -1,7 +1,7 @@
 -- DictaFlow - Series 2023 Lessons Schema & Seed
 INSERT INTO categories (id, name, slug, description) VALUES (2, '2023', 'series-2023', 'Bộ luyện nghe Tiếng Anh Series 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ') ON DUPLICATE KEY UPDATE name=VALUES(name), slug=VALUES(slug), description=VALUES(description);
 
-INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES (101, 2, '2023 - Test 01 - Part 1: Mô Tả Tranh (Câu 01 - 06)', '2023-test-01-part-1', 'A2', 'Luyện chép 6 bức tranh đề 2023 Test 01. Giọng phát âm chuẩn bản xứ có phụ đề và bản dịch song ngữ.', 'Mô tả A (Tranh 1): A woman is standing near a desk. (Một người phụ nữ đang đứng gần bàn làm việc.)
+INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES (101, 2, '2023 - Test 01 - Part 1: Mô Tả Tranh (Câu 01 - 06)', '2023-test-01-part-1', 'A2', 'Luyện chép 6 bức tranh đề 2023 Test 01. Giọng phát âm chuẩn bản xứ có phụ đề và bản dịch song ngữ.', 'Mô tả A (Tranh 1):A woman is standing near a desk. (Một người phụ nữ đang đứng gần bàn làm việc.)
 Mô tả B (Tranh 1): A woman is climbing some stairs. (Một người phụ nữ đang leo lên một số cầu thang.)
 Mô tả C (Tranh 1): A woman is entering a building. (Một người phụ nữ đang bước vào một tòa nhà.)
 Mô tả D (Tranh 1): A woman is looking at a map. (Một người phụ nữ đang xem bản đồ.)
@@ -13,11 +13,11 @@ Mô tả A (Tranh 3): She''s reaching for an item from a display case. (Cô ấy
 Mô tả B (Tranh 3): She''s holding onto a shopping cart. (Cô ấy đang cầm một chiếc xe đẩy hàng.)
 Mô tả C (Tranh 3): Some goods are being arranged on shelves. (Một số hàng hóa đang được sắp xếp trên kệ.)
 Mô tả D (Tranh 3): So much and ice has fallen on the floor. (Rất nhiều và băng đã rơi trên sàn.)
-Mô tả A (Tranh 4): A. A woman is being painted in a park. (A. Một người phụ nữ đang được vẽ trong công viên.)
+Mô tả A (Tranh 4): A woman is being painted in a park. (A. Một người phụ nữ đang được vẽ trong công viên.)
 Mô tả B (Tranh 4): One of the women is putting on a jacket. (Một trong những người phụ nữ đang mặc áo khoác.)
 Mô tả C (Tranh 4): Some people are working in a garden. (Một số người đang làm việc trong vườn.)
 Mô tả D (Tranh 4): Some people are looking up at the trees. (Một số người đang nhìn lên cây.)
-Mô tả A (Tranh 5): A. A. A. A woman is being rolled up. (A. A. A. Một người phụ nữ đang được cuộn lại.)
+Mô tả A (Tranh 5): A woman is being rolled up. (Một người phụ nữ đang được cuộn lại.)
 Mô tả B (Tranh 5): Some curtains have been closed. (Một số rèm cửa đã được đóng lại.)
 Mô tả C (Tranh 5): Some cushions are piled on the floor. (Một số đệm được chất đống trên sàn nhà.)
 Mô tả D (Tranh 5): Some reading materials have been placed in front of a sofa. (Một số tài liệu đọc đã được đặt trước ghế sofa.)

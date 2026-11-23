@@ -27,6 +27,7 @@ require_once __DIR__ . '/../controllers/PracticeController.php';
 require_once __DIR__ . '/../controllers/StatsController.php';
 require_once __DIR__ . '/../controllers/AudioStreamer.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/EntertainmentController.php';
 
 // Khởi tạo session an toàn
 AuthService::init();
@@ -71,6 +72,12 @@ if (empty($route)) {
         $_GET['category_slug'] = urldecode($m[2]);
     } elseif ($rawPath === 'thong-ke' || $rawPath === 'stats') {
         $route = 'stats';
+    } elseif ($rawPath === 'giai-tri' || $rawPath === 'entertainment') {
+        $route = 'entertainment';
+    } elseif ($rawPath === 'giai-tri/sound-quiz' || $rawPath === 'sound-quiz') {
+        $route = 'sound-quiz';
+    } elseif ($rawPath === 'giai-tri/sentence-puzzle' || $rawPath === 'sentence-puzzle') {
+        $route = 'sentence-puzzle';
     } elseif ($rawPath === 'tao-bai-hoc' || $rawPath === 'create') {
         $route = 'create';
     } elseif ($rawPath === 'store') {
@@ -118,6 +125,37 @@ switch ($route) {
 
     case 'stats':
         (new StatsController())->index();
+        break;
+
+    case 'entertainment':
+    case 'giai-tri':
+        (new EntertainmentController())->hub();
+        break;
+
+    case 'sound-quiz':
+    case 'giai-tri/sound-quiz':
+        (new EntertainmentController())->soundQuiz();
+        break;
+
+    case 'sentence-puzzle':
+    case 'giai-tri/sentence-puzzle':
+        (new EntertainmentController())->sentencePuzzle();
+        break;
+
+    case 'api/game/sound-quiz-data':
+        (new EntertainmentController())->getSoundQuizData();
+        break;
+
+    case 'api/game/sentence-puzzle-data':
+        (new EntertainmentController())->getSentencePuzzleData();
+        break;
+
+    case 'api/game/save-record':
+        (new EntertainmentController())->saveRecord();
+        break;
+
+    case 'api/game/history':
+        (new EntertainmentController())->getHistory();
         break;
 
     case 'login':

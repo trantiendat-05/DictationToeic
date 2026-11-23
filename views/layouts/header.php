@@ -51,6 +51,33 @@ $currentRoute = $_GET['route'] ?? 'home';
                 <ul class="nav-links desktop-nav">
                     <li><a href="/" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Chép</a></li>
                     <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
+                    <li class="nav-dropdown-wrapper" id="entertainmentDropdown">
+                        <a href="/giai-tri" class="nav-link nav-dropdown-trigger <?= in_array($currentRoute, ['entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">
+                            <span>Giải Trí</span>
+                            <svg class="icon-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </a>
+                        <div class="nav-dropdown-menu entertainment-dropdown-menu">
+                            <a href="/giai-tri/sound-quiz" class="nav-dropdown-item <?= ($currentRoute === 'sound-quiz') ? 'active' : '' ?>">
+                                <div class="item-icon">🎧</div>
+                                <div class="item-content">
+                                    <div class="item-title">Sound Quiz</div>
+                                    <div class="item-sub">Trò chơi đoán âm thanh</div>
+                                </div>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/giai-tri/sentence-puzzle" class="nav-dropdown-item <?= ($currentRoute === 'sentence-puzzle') ? 'active' : '' ?>">
+                                <div class="item-icon">🧩</div>
+                                <div class="item-content">
+                                    <div class="item-title">Sentence Puzzle</div>
+                                    <div class="item-sub">Trò chơi sắp xếp câu</div>
+                                </div>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/giai-tri" class="nav-dropdown-item nav-dropdown-footer-link">
+                                <span>Tất Cả Trò Chơi ➔</span>
+                            </a>
+                        </div>
+                    </li>
                 </ul>
 
                 <!-- Desktop Auth Section -->
@@ -130,6 +157,27 @@ $currentRoute = $_GET['route'] ?? 'home';
                         <span>Tiến Độ & Thống Kê</span>
                     </a>
                 </li>
+                <li class="mobile-nav-divider"></li>
+                <li class="mobile-nav-heading">GIẢI TRÍ (ENTERTAINMENT)</li>
+                <li>
+                    <a href="/giai-tri/sound-quiz" class="mobile-nav-item <?= ($currentRoute === 'sound-quiz') ? 'active' : '' ?>">
+                        <span class="mobile-nav-icon">🎧</span>
+                        <span>Sound Quiz (Đoán Âm Thanh)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/giai-tri/sentence-puzzle" class="mobile-nav-item <?= ($currentRoute === 'sentence-puzzle') ? 'active' : '' ?>">
+                        <span class="mobile-nav-icon">🧩</span>
+                        <span>Sentence Puzzle (Sắp Xếp Câu)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/giai-tri" class="mobile-nav-item <?= ($currentRoute === 'entertainment') ? 'active' : '' ?>">
+                        <span class="mobile-nav-icon">🎮</span>
+                        <span>Tất Cả Trò Chơi</span>
+                    </a>
+                </li>
+                <li class="mobile-nav-divider"></li>
                 <?php if ($currentUser): ?>
                     <li>
                         <button type="button" class="mobile-nav-item" id="btnMobileChangePassword" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;">
@@ -246,12 +294,34 @@ $currentRoute = $_GET['route'] ?? 'home';
             userBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 userMenu.classList.toggle('show');
+                const entMenu = document.querySelector('.entertainment-dropdown-menu');
+                if (entMenu) entMenu.classList.remove('show');
             });
             document.addEventListener('click', (e) => {
                 if (!userMenu.contains(e.target) && !userBtn.contains(e.target)) {
                     userMenu.classList.remove('show');
                 }
             });
+        }
+
+        // Xử lý bật tắt Dropdown Menu Giải Trí (Entertainment)
+        const entDropdown = document.getElementById('entertainmentDropdown');
+        if (entDropdown) {
+            const entTrigger = entDropdown.querySelector('.nav-dropdown-trigger');
+            const entMenu = entDropdown.querySelector('.nav-dropdown-menu');
+            if (entTrigger && entMenu) {
+                entTrigger.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    entMenu.classList.toggle('show');
+                    if (userMenu) userMenu.classList.remove('show');
+                });
+                document.addEventListener('click', (e) => {
+                    if (!entMenu.contains(e.target) && !entTrigger.contains(e.target)) {
+                        entMenu.classList.remove('show');
+                    }
+                });
+            }
         }
 
         // Xử lý Modal Đổi Mật Khẩu
