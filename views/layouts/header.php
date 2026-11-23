@@ -1,7 +1,30 @@
 <?php
 require_once __DIR__ . '/../../services/AuthService.php';
 $currentUser = AuthService::user();
-$currentRoute = $_GET['route'] ?? 'home';
+
+// Xác định chính xác Route và URL Path hiện tại để gạch dưới đi theo đúng chức năng
+$currentRoute = $_GET['route'] ?? '';
+$reqUriPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+
+if (empty($currentRoute)) {
+    if ($reqUriPath === '' || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep')) {
+        $currentRoute = 'home';
+    } elseif (str_starts_with($reqUriPath, 'tu-vung') || str_starts_with($reqUriPath, 'vocabulary')) {
+        $currentRoute = 'vocabulary';
+    } elseif (str_starts_with($reqUriPath, 'thu-thach') || str_starts_with($reqUriPath, 'challenges') || str_starts_with($reqUriPath, 'giai-tri') || str_starts_with($reqUriPath, 'sound-quiz') || str_starts_with($reqUriPath, 'sentence-puzzle')) {
+        $currentRoute = 'challenges';
+    } elseif (str_starts_with($reqUriPath, 'thong-ke') || str_starts_with($reqUriPath, 'stats')) {
+        $currentRoute = 'stats';
+    } else {
+        $currentRoute = 'home';
+    }
+}
+
+// Helper flags đảm bảo gạch dưới chuẩn xác 100%
+$isNavListening = in_array($currentRoute, ['home', 'practice']) || $reqUriPath === '' || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep');
+$isNavVocab     = in_array($currentRoute, ['vocabulary', 'tu-vung']) || str_starts_with($reqUriPath, 'tu-vung') || str_starts_with($reqUriPath, 'vocabulary');
+$isNavChallenge = in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) || str_starts_with($reqUriPath, 'thu-thach') || str_starts_with($reqUriPath, 'giai-tri') || str_starts_with($reqUriPath, 'sound-quiz') || str_starts_with($reqUriPath, 'sentence-puzzle');
+$isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_with($reqUriPath, 'thong-ke') || str_starts_with($reqUriPath, 'stats');
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -49,11 +72,11 @@ $currentRoute = $_GET['route'] ?? 'home';
                 </div>
 
                 <!-- Desktop Navigation Links -->
-                <ul class="nav-links desktop-nav">
-                    <li><a href="/" class="nav-link <?= in_array($currentRoute, ['home', 'practice']) ? 'active' : '' ?>">Luyện nghe</a></li>
-                    <li><a href="/tu-vung" class="nav-link <?= in_array($currentRoute, ['vocabulary', 'tu-vung']) ? 'active' : '' ?>">Từ vựng</a></li>
-                    <li><a href="/thu-thach" class="nav-link <?= in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">Thử thách</a></li>
-                    <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Thống kê</a></li>
+                <ul class="nav-links desktop-nav" id="desktopNavLinks">
+                    <li><a href="/" class="nav-link <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">Luyện nghe</a></li>
+                    <li><a href="/tu-vung" class="nav-link <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">Từ vựng</a></li>
+                    <li><a href="/thu-thach" class="nav-link <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">Thử thách</a></li>
+                    <li><a href="/thong-ke" class="nav-link <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">Thống kê</a></li>
                 </ul>
 
                 <!-- Desktop Auth Section -->
@@ -120,27 +143,27 @@ $currentRoute = $_GET['route'] ?? 'home';
                 </div>
             <?php endif; ?>
 
-            <ul class="mobile-nav-list">
+            <ul class="mobile-nav-list" id="mobileNavList">
                 <li>
-                    <a href="/" class="mobile-nav-item <?= in_array($currentRoute, ['home', 'practice']) ? 'active' : '' ?>">
+                    <a href="/" class="mobile-nav-item <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
                         <span>Luyện nghe</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/tu-vung" class="mobile-nav-item <?= in_array($currentRoute, ['vocabulary', 'tu-vung']) ? 'active' : '' ?>">
+                    <a href="/tu-vung" class="mobile-nav-item <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                         <span>Từ vựng</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/thu-thach" class="mobile-nav-item <?= in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">
+                    <a href="/thu-thach" class="mobile-nav-item <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                         <span>Thử thách</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/thong-ke" class="mobile-nav-item <?= ($currentRoute === 'stats') ? 'active' : '' ?>">
+                    <a href="/thong-ke" class="mobile-nav-item <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
                         <span>Thống kê</span>
                     </a>
@@ -391,5 +414,46 @@ $currentRoute = $_GET['route'] ?? 'home';
             btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
         }
     };
+
+    // Đồng bộ gạch dưới theo sát chức năng khi chuyển trang hoặc điều hướng
+    (function() {
+        function syncNavUnderline() {
+            const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+            let activeKey = 'listening';
+
+            if (rawPath === '' || rawPath.startsWith('practice') || rawPath.startsWith('luyen-chep')) {
+                activeKey = 'listening';
+            } else if (rawPath.startsWith('tu-vung') || rawPath.startsWith('vocabulary')) {
+                activeKey = 'vocabulary';
+            } else if (rawPath.startsWith('thu-thach') || rawPath.startsWith('challenges') || rawPath.startsWith('giai-tri') || rawPath.startsWith('sound-quiz') || rawPath.startsWith('sentence-puzzle')) {
+                activeKey = 'challenge';
+            } else if (rawPath.startsWith('thong-ke') || rawPath.startsWith('stats')) {
+                activeKey = 'stats';
+            }
+
+            document.querySelectorAll('.desktop-nav .nav-link').forEach(link => {
+                if (link.dataset.nav === activeKey) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-list .mobile-nav-item').forEach(link => {
+                if (link.dataset.nav === activeKey) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', syncNavUnderline);
+        } else {
+            syncNavUnderline();
+        }
+        window.addEventListener('popstate', syncNavUnderline);
+    })();
     </script>
     <main class="main-content">

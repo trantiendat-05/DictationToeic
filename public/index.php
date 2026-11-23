@@ -106,6 +106,9 @@ if (empty($route)) {
     }
 }
 
+// Ghi nhận route đã giải quyết vào $_GET để tất cả view & layout nhận diện chính xác trang hiện tại
+$_GET['route'] = $route;
+
 // ========================================================
 // CONTROLLER DISPATCHER
 // ========================================================
