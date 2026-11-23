@@ -50,9 +50,10 @@ $currentRoute = $_GET['route'] ?? 'home';
 
                 <!-- Desktop Navigation Links -->
                 <ul class="nav-links desktop-nav">
-                    <li><a href="/" class="nav-link <?= ($currentRoute === 'home') ? 'active' : '' ?>">Luyện Tập</a></li>
-                    <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Tiến Độ & Thống Kê</a></li>
-                    <li><a href="/giai-tri" class="nav-link <?= in_array($currentRoute, ['entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">Giải Trí</a></li>
+                    <li><a href="/" class="nav-link <?= in_array($currentRoute, ['home', 'practice']) ? 'active' : '' ?>">Luyện nghe</a></li>
+                    <li><a href="/tu-vung" class="nav-link <?= in_array($currentRoute, ['vocabulary', 'tu-vung']) ? 'active' : '' ?>">Từ vựng</a></li>
+                    <li><a href="/thu-thach" class="nav-link <?= in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">Thử thách</a></li>
+                    <li><a href="/thong-ke" class="nav-link <?= ($currentRoute === 'stats') ? 'active' : '' ?>">Thống kê</a></li>
                 </ul>
 
                 <!-- Desktop Auth Section -->
@@ -121,21 +122,27 @@ $currentRoute = $_GET['route'] ?? 'home';
 
             <ul class="mobile-nav-list">
                 <li>
-                    <a href="/" class="mobile-nav-item <?= ($currentRoute === 'home') ? 'active' : '' ?>">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                        <span>Luyện Tập</span>
+                    <a href="/" class="mobile-nav-item <?= in_array($currentRoute, ['home', 'practice']) ? 'active' : '' ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                        <span>Luyện nghe</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/tu-vung" class="mobile-nav-item <?= in_array($currentRoute, ['vocabulary', 'tu-vung']) ? 'active' : '' ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                        <span>Từ vựng</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/thu-thach" class="mobile-nav-item <?= in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span>Thử thách</span>
                     </a>
                 </li>
                 <li>
                     <a href="/thong-ke" class="mobile-nav-item <?= ($currentRoute === 'stats') ? 'active' : '' ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
-                        <span>Tiến Độ & Thống Kê</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/giai-tri" class="mobile-nav-item <?= in_array($currentRoute, ['entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) ? 'active' : '' ?>">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                        <span>Giải Trí</span>
+                        <span>Thống kê</span>
                     </a>
                 </li>
                 <li class="mobile-nav-divider"></li>

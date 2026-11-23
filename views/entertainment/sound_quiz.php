@@ -7,8 +7,8 @@ require __DIR__ . '/../layouts/header.php';
     <!-- GAME TOP NAV / HEADER -->
     <div class="game-header-bar">
         <div class="game-header-left">
-            <a href="/giai-tri" class="btn btn-sm btn-outline btn-back">
-                ← Về Giải Trí
+            <a href="/thu-thach" class="btn btn-sm btn-outline btn-back">
+                ← Về Thử Thách
             </a>
             <div class="game-branding">
                 <span class="badge">GAME 01</span>
@@ -158,7 +158,7 @@ require __DIR__ . '/../layouts/header.php';
                 <button type="button" class="btn btn-primary btn-lg" id="btnPlayAgain">
                     🔄 Chơi Lại Ván Mới
                 </button>
-                <a href="/giai-tri/sentence-puzzle" class="btn btn-outline btn-lg">
+                <a href="/thu-thach/sentence-puzzle" class="btn btn-outline btn-lg">
                     Thử Sentence Puzzle ➔
                 </a>
             </div>

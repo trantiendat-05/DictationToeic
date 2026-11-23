@@ -18,9 +18,9 @@ class EntertainmentController {
         $puzzleStats = GameRecord::getStats($userId, 'sentence_puzzle');
         $recentGames = GameRecord::getRecent($userId, null, 10);
 
-        $pageTitle = 'Giải Trí Tiếng Anh - Mini Games Học Tập';
-        $pageDescription = 'Vừa chơi vừa nâng cao kỹ năng nghe và ngữ pháp tiếng Anh với Sound Quiz (Đoán Âm Thanh) và Sentence Puzzle (Sắp Xếp Câu).';
-        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/giai-tri';
+        $pageTitle = 'Thử Thách Tiếng Anh - Sound Quiz & Sentence Puzzle';
+        $pageDescription = 'Rèn luyện phản xạ đôi tai và tư duy ngữ pháp qua 2 thử thách Sound Quiz (Đoán Âm Thanh) và Sentence Puzzle (Sắp Xếp Câu).';
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/thu-thach';
 
         require __DIR__ . '/../views/entertainment/hub.php';
     }
@@ -35,7 +35,7 @@ class EntertainmentController {
 
         $pageTitle = 'Sound Quiz - Trò Chơi Đoán Âm Thanh';
         $pageDescription = 'Luyện phản xạ nghe tiếng Anh chuẩn bản xứ qua trò chơi đoán âm thanh Sound Quiz. Chọn cấp độ Easy, Medium, Hard và kiểm tra độ nhạy bén của đôi tai.';
-        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/giai-tri/sound-quiz';
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/thu-thach/sound-quiz';
 
         require __DIR__ . '/../views/entertainment/sound_quiz.php';
     }
@@ -50,7 +50,7 @@ class EntertainmentController {
 
         $pageTitle = 'Sentence Puzzle - Trò Chơi Sắp Xếp Câu';
         $pageDescription = 'Củng cố ngữ pháp và cấu trúc câu tiếng Anh thông qua trò chơi xếp từ Sentence Puzzle vui nhộn, kéo thả mượt mà.';
-        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/giai-tri/sentence-puzzle';
+        $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/thu-thach/sentence-puzzle';
 
         require __DIR__ . '/../views/entertainment/sentence_puzzle.php';
     }

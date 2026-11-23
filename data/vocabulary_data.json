@@ -1,0 +1,570 @@
+{
+  "topics": [
+    {
+      "id": "listening_part1_2",
+      "name": "🎧 TOEIC Part 1 & 2",
+      "description": "Từ vựng miêu tả tranh ảnh và mẫu câu hỏi đáp thường gặp trong bài thi nghe",
+      "color": "#111111"
+    },
+    {
+      "id": "office",
+      "name": "🏢 Công Sở & Văn Phòng",
+      "description": "Từ vựng công việc hàng ngày, tài liệu, họp hành và giao tiếp nơi công sở",
+      "color": "#111111"
+    },
+    {
+      "id": "business",
+      "name": "💼 Kinh Doanh & Quản Lý",
+      "description": "Thuật ngữ hợp đồng, đàm phán, tài chính và chiến lược kinh doanh",
+      "color": "#111111"
+    },
+    {
+      "id": "shopping",
+      "name": "🛍️ Mua Sắm & Dịch Vụ",
+      "description": "Từ vựng bán hàng, thanh toán, bảo hành và dịch vụ khách hàng",
+      "color": "#111111"
+    },
+    {
+      "id": "travel",
+      "name": "✈️ Du Lịch & Đi Lại",
+      "description": "Từ vựng sân bay, phương tiện công cộng, lịch trình và đặt phòng",
+      "color": "#111111"
+    },
+    {
+      "id": "dining",
+      "name": "🍽️ Nhà Hàng & Sự Kiện",
+      "description": "Từ vựng tiệc chiêu đãi, ẩm thực, hội nghị và thực đơn",
+      "color": "#111111"
+    }
+  ],
+  "words": [
+    {
+      "id": 1,
+      "topic_id": "listening_part1_2",
+      "word": "hold onto",
+      "phonetic": "/hoʊld ˈɑːn.tuː/",
+      "pos": "phrasal verb",
+      "meaning_vi": "nắm chặt, bám vào, cầm lấy",
+      "example_en": "She is holding onto a shopping cart in the aisle.",
+      "example_vi": "Cô ấy đang nắm lấy chiếc xe đẩy hàng ở lối đi.",
+      "level": "A2"
+    },
+    {
+      "id": 2,
+      "topic_id": "listening_part1_2",
+      "word": "reach for",
+      "phonetic": "/riːtʃ fɔːr/",
+      "pos": "phrasal verb",
+      "meaning_vi": "với tay lấy cái gì",
+      "example_en": "A customer is reaching for an item from the top shelf.",
+      "example_vi": "Một khách hàng đang với tay lấy một món đồ từ trên kệ cao nhất.",
+      "level": "A2"
+    },
+    {
+      "id": 3,
+      "topic_id": "listening_part1_2",
+      "word": "lean against",
+      "phonetic": "/liːn əˈɡenst/",
+      "pos": "phrasal verb",
+      "meaning_vi": "tựa vào, dựa vào",
+      "example_en": "A bicycle is leaning against a brick wall.",
+      "example_vi": "Một chiếc xe đạp đang tựa vào bức tường gạch.",
+      "level": "B1"
+    },
+    {
+      "id": 4,
+      "topic_id": "listening_part1_2",
+      "word": "arrange",
+      "phonetic": "/əˈreɪndʒ/",
+      "pos": "verb",
+      "meaning_vi": "sắp xếp, thu xếp",
+      "example_en": "Some merchandise is being arranged on the counter.",
+      "example_vi": "Một số hàng hóa đang được sắp xếp trên quầy hàng.",
+      "level": "A2"
+    },
+    {
+      "id": 5,
+      "topic_id": "listening_part1_2",
+      "word": "pedestrian",
+      "phonetic": "/pəˈdes.tri.ən/",
+      "pos": "noun",
+      "meaning_vi": "người đi bộ",
+      "example_en": "Pedestrians are crossing the street at the intersection.",
+      "example_vi": "Những người đi bộ đang qua đường tại ngã tư.",
+      "level": "B1"
+    },
+    {
+      "id": 6,
+      "topic_id": "listening_part1_2",
+      "word": "stack",
+      "phonetic": "/stæk/",
+      "pos": "verb",
+      "meaning_vi": "chồng lên nhau, xếp đống",
+      "example_en": "Wooden crates have been stacked near the warehouse entrance.",
+      "example_vi": "Những thùng gỗ đã được chất chồng gần lối vào nhà kho.",
+      "level": "B1"
+    },
+    {
+      "id": 7,
+      "topic_id": "listening_part1_2",
+      "word": "unoccupied",
+      "phonetic": "/ˌʌnˈɑː.kjə.paɪd/",
+      "pos": "adj",
+      "meaning_vi": "còn trống, chưa có người ngồi",
+      "example_en": "Most of the outdoor benches are currently unoccupied.",
+      "example_vi": "Hầu hết các băng ghế ngoài trời hiện đang còn trống.",
+      "level": "B2"
+    },
+    {
+      "id": 8,
+      "topic_id": "listening_part1_2",
+      "word": "finalize",
+      "phonetic": "/ˈfaɪ.nəl.aɪz/",
+      "pos": "verb",
+      "meaning_vi": "hoàn tất, chốt lần cuối",
+      "example_en": "The conference schedule hasn’t been finalized yet.",
+      "example_vi": "Lịch trình hội nghị vẫn chưa được chốt lần cuối.",
+      "level": "B1"
+    },
+    {
+      "id": 9,
+      "topic_id": "listening_part1_2",
+      "word": "inspect",
+      "phonetic": "/ɪnˈspekt/",
+      "pos": "verb",
+      "meaning_vi": "kiểm tra, thanh tra, quan sát kỹ",
+      "example_en": "An engineer is inspecting some mechanical equipment.",
+      "example_vi": "Một kỹ sư đang kiểm tra một số thiết bị máy móc.",
+      "level": "B1"
+    },
+    {
+      "id": 10,
+      "topic_id": "listening_part1_2",
+      "word": "fold up",
+      "phonetic": "/foʊld ʌp/",
+      "pos": "phrasal verb",
+      "meaning_vi": "gấp lại, xếp gọn",
+      "example_en": "Some music stands are being folded up after the rehearsal.",
+      "example_vi": "Một số giá nhạc đang được gập lại sau buổi tổng duyệt.",
+      "level": "A2"
+    },
+    {
+      "id": 11,
+      "topic_id": "office",
+      "word": "colleague",
+      "phonetic": "/ˈkɑː.liːɡ/",
+      "pos": "noun",
+      "meaning_vi": "đồng nghiệp",
+      "example_en": "She discussed the quarterly project with her colleagues.",
+      "example_vi": "Cô ấy đã thảo luận về dự án hàng quý với các đồng nghiệp.",
+      "level": "A2"
+    },
+    {
+      "id": 12,
+      "topic_id": "office",
+      "word": "deadline",
+      "phonetic": "/ˈded.laɪn/",
+      "pos": "noun",
+      "meaning_vi": "hạn chót, thời hạn nộp",
+      "example_en": "The submission deadline has been postponed until Friday.",
+      "example_vi": "Hạn nộp đã được dời lại đến thứ Sáu.",
+      "level": "A2"
+    },
+    {
+      "id": 13,
+      "topic_id": "office",
+      "word": "procedure",
+      "phonetic": "/prəˈsiː.dʒɚ/",
+      "pos": "noun",
+      "meaning_vi": "quy trình, thủ tục",
+      "example_en": "All new employees must follow safety procedures.",
+      "example_vi": "Tất cả nhân viên mới đều phải tuân thủ các quy trình an toàn.",
+      "level": "B1"
+    },
+    {
+      "id": 14,
+      "topic_id": "office",
+      "word": "supervisor",
+      "phonetic": "/ˈsuː.pɚ.vaɪ.zɚ/",
+      "pos": "noun",
+      "meaning_vi": "người giám sát, quản lý trực tiếp",
+      "example_en": "You should obtain approval from your immediate supervisor.",
+      "example_vi": "Bạn nên xin phê duyệt từ người quản lý trực tiếp của mình.",
+      "level": "B1"
+    },
+    {
+      "id": 15,
+      "topic_id": "office",
+      "word": "receptionist",
+      "phonetic": "/rɪˈsep.ʃən.ɪst/",
+      "pos": "noun",
+      "meaning_vi": "nhân viên lễ tân",
+      "example_en": "The receptionist handed me a visitor badge at the entrance.",
+      "example_vi": "Nhân viên lễ tân đã trao cho tôi thẻ khách thăm ở lối vào.",
+      "level": "A2"
+    },
+    {
+      "id": 16,
+      "topic_id": "office",
+      "word": "appliance",
+      "phonetic": "/əˈplaɪ.əns/",
+      "pos": "noun",
+      "meaning_vi": "thiết bị, đồ gia dụng văn phòng",
+      "example_en": "The breakroom is equipped with several modern appliances.",
+      "example_vi": "Phòng nghỉ được trang bị một số thiết bị hiện đại.",
+      "level": "B1"
+    },
+    {
+      "id": 17,
+      "topic_id": "office",
+      "word": "reimbursement",
+      "phonetic": "/ˌriː.ɪmˈbɝːs.mənt/",
+      "pos": "noun",
+      "meaning_vi": "sự hoàn trả chi phí công tác",
+      "example_en": "Submit your travel receipts for reimbursement by month end.",
+      "example_vi": "Hãy nộp biên lai đi lại để được hoàn tiền trước cuối tháng.",
+      "level": "B2"
+    },
+    {
+      "id": 18,
+      "topic_id": "office",
+      "word": "cabinet",
+      "phonetic": "/ˈkæb.ən.ət/",
+      "pos": "noun",
+      "meaning_vi": "tủ tài liệu, tủ đựng hồ sơ",
+      "example_en": "The confidential contracts are stored in the locked file cabinet.",
+      "example_vi": "Các hợp đồng bảo mật được lưu trong tủ tài liệu có khóa.",
+      "level": "A2"
+    },
+    {
+      "id": 19,
+      "topic_id": "office",
+      "word": "implement",
+      "phonetic": "/ˈɪm.plə.ment/",
+      "pos": "verb",
+      "meaning_vi": "thực thi, áp dụng triển khai",
+      "example_en": "The management plans to implement a new remote-work policy.",
+      "example_vi": "Ban quản lý dự định triển khai chính sách làm việc từ xa mới.",
+      "level": "B2"
+    },
+    {
+      "id": 20,
+      "topic_id": "office",
+      "word": "agenda",
+      "phonetic": "/əˈdʒen.də/",
+      "pos": "noun",
+      "meaning_vi": "chương trình nghị sự, nội dung cuộc họp",
+      "example_en": "The first item on today’s meeting agenda is budget review.",
+      "example_vi": "Mục đầu tiên trong nội dung họp hôm nay là xem xét ngân sách.",
+      "level": "B1"
+    },
+    {
+      "id": 21,
+      "topic_id": "business",
+      "word": "contract",
+      "phonetic": "/ˈkɑːn.trækt/",
+      "pos": "noun",
+      "meaning_vi": "hợp đồng thương mại",
+      "example_en": "Both parties signed the two-year maintenance contract.",
+      "example_vi": "Cả hai bên đã ký vào hợp đồng bảo trì thời hạn hai năm.",
+      "level": "A2"
+    },
+    {
+      "id": 22,
+      "topic_id": "business",
+      "word": "negotiate",
+      "phonetic": "/nəˈɡoʊ.ʃi.eɪt/",
+      "pos": "verb",
+      "meaning_vi": "đàm phán, thương lượng",
+      "example_en": "We are currently negotiating favorable payment terms with the supplier.",
+      "example_vi": "Chúng tôi hiện đang đàm phán các điều khoản thanh toán có lợi với nhà cung cấp.",
+      "level": "B2"
+    },
+    {
+      "id": 23,
+      "topic_id": "business",
+      "word": "revenue",
+      "phonetic": "/ˈrev.ə.nuː/",
+      "pos": "noun",
+      "meaning_vi": "doanh thu, lợi tức",
+      "example_en": "Company revenue increased by fifteen percent last quarter.",
+      "example_vi": "Doanh thu công ty đã tăng 15% trong quý vừa rồi.",
+      "level": "B1"
+    },
+    {
+      "id": 24,
+      "topic_id": "business",
+      "word": "proposal",
+      "phonetic": "/prəˈpoʊ.zəl/",
+      "pos": "noun",
+      "meaning_vi": "bản đề xuất, đề án",
+      "example_en": "The committee accepted our proposal for the marketing campaign.",
+      "example_vi": "Hội đồng đã chấp thuận bản đề xuất chiến dịch tiếp thị của chúng tôi.",
+      "level": "B1"
+    },
+    {
+      "id": 25,
+      "topic_id": "business",
+      "word": "expansion",
+      "phonetic": "/ɪkˈspæn.ʃən/",
+      "pos": "noun",
+      "meaning_vi": "sự mở rộng quy mô kinh doanh",
+      "example_en": "The firm announced an expansion into the Southeast Asian market.",
+      "example_vi": "Công ty đã công bố việc mở rộng sang thị trường Đông Nam Á.",
+      "level": "B2"
+    },
+    {
+      "id": 26,
+      "topic_id": "business",
+      "word": "strategy",
+      "phonetic": "/ˈstræt̬.ə.dʒi/",
+      "pos": "noun",
+      "meaning_vi": "chiến lược kinh doanh",
+      "example_en": "Our new digital marketing strategy focuses on social media engagement.",
+      "example_vi": "Chiến lược tiếp thị số mới của chúng tôi tập trung vào tương tác mạng xã hội.",
+      "level": "B1"
+    },
+    {
+      "id": 27,
+      "topic_id": "business",
+      "word": "executive",
+      "phonetic": "/ɪɡˈzek.jə.t̬ɪv/",
+      "pos": "noun",
+      "meaning_vi": "giám đốc điều hành, cán bộ cấp cao",
+      "example_en": "Senior executives will attend the international summit.",
+      "example_vi": "Các giám đốc điều hành cấp cao sẽ tham dự hội nghị thượng đỉnh quốc tế.",
+      "level": "B2"
+    },
+    {
+      "id": 28,
+      "topic_id": "business",
+      "word": "partnership",
+      "phonetic": "/ˈpɑːrt.nɚ.ʃɪp/",
+      "pos": "noun",
+      "meaning_vi": "mối quan hệ đối tác, hợp tác",
+      "example_en": "They formed a strategic partnership to develop new software.",
+      "example_vi": "Họ đã thiết lập quan hệ đối tác chiến lược để phát triển phần mềm mới.",
+      "level": "B1"
+    },
+    {
+      "id": 29,
+      "topic_id": "shopping",
+      "word": "merchandise",
+      "phonetic": "/ˈmɝː.tʃən.daɪz/",
+      "pos": "noun",
+      "meaning_vi": "hàng hóa bày bán",
+      "example_en": "All seasonal merchandise is on sale this weekend.",
+      "example_vi": "Tất cả hàng hóa theo mùa đều được giảm giá vào cuối tuần này.",
+      "level": "B1"
+    },
+    {
+      "id": 30,
+      "topic_id": "shopping",
+      "word": "warranty",
+      "phonetic": "/ˈwɔːr.ən.t̬i/",
+      "pos": "noun",
+      "meaning_vi": "phiếu bảo hành, chế độ bảo hành",
+      "example_en": "The laptop comes with a comprehensive two-year warranty.",
+      "example_vi": "Chiếc máy tính xách tay đi kèm chế độ bảo hành toàn diện hai năm.",
+      "level": "B1"
+    },
+    {
+      "id": 31,
+      "topic_id": "shopping",
+      "word": "receipt",
+      "phonetic": "/rɪˈsiːt/",
+      "pos": "noun",
+      "meaning_vi": "hóa đơn, biên lai thanh toán",
+      "example_en": "Please keep your sales receipt in case of exchange or return.",
+      "example_vi": "Vui lòng giữ lại hóa đơn mua hàng phòng trường hợp đổi trả.",
+      "level": "A2"
+    },
+    {
+      "id": 32,
+      "topic_id": "shopping",
+      "word": "inventory",
+      "phonetic": "/ˈɪn.vən.tɔːr.i/",
+      "pos": "noun",
+      "meaning_vi": "hàng tồn kho, sự kiểm kê",
+      "example_en": "The store will be closed this Monday for annual inventory counting.",
+      "example_vi": "Cửa hàng sẽ đóng cửa vào thứ Hai này để kiểm kê hàng năm.",
+      "level": "B2"
+    },
+    {
+      "id": 33,
+      "topic_id": "shopping",
+      "word": "refund",
+      "phonetic": "/ˈriː.fʌnd/",
+      "pos": "noun",
+      "meaning_vi": "tiền hoàn lại, sự hoàn tiền",
+      "example_en": "Customers can request a full refund within thirty days.",
+      "example_vi": "Khách hàng có thể yêu cầu hoàn tiền đầy đủ trong vòng 30 ngày.",
+      "level": "A2"
+    },
+    {
+      "id": 34,
+      "topic_id": "shopping",
+      "word": "shipment",
+      "phonetic": "/ˈʃɪp.mənt/",
+      "pos": "noun",
+      "meaning_vi": "lô hàng, chuyến hàng vận chuyển",
+      "example_en": "The shipment of raw materials is scheduled to arrive tomorrow morning.",
+      "example_vi": "Lô hàng nguyên vật liệu dự kiến sẽ đến vào sáng mai.",
+      "level": "B1"
+    },
+    {
+      "id": 35,
+      "topic_id": "shopping",
+      "word": "vendor",
+      "phonetic": "/ˈven.dɚ/",
+      "pos": "noun",
+      "meaning_vi": "nhà cung cấp, người bán lẻ",
+      "example_en": "We selected a local vendor to supply office stationery.",
+      "example_vi": "Chúng tôi đã chọn một nhà cung cấp địa phương để cung cấp văn phòng phẩm.",
+      "level": "B1"
+    },
+    {
+      "id": 36,
+      "topic_id": "travel",
+      "word": "itinerary",
+      "phonetic": "/aɪˈtɪn.ə.rer.i/",
+      "pos": "noun",
+      "meaning_vi": "lịch trình chi tiết chuyến đi",
+      "example_en": "Our travel agent sent us the updated flight itinerary.",
+      "example_vi": "Đại lý du lịch đã gửi cho chúng tôi lịch trình chuyến bay cập nhật.",
+      "level": "B2"
+    },
+    {
+      "id": 37,
+      "topic_id": "travel",
+      "word": "boarding pass",
+      "phonetic": "/ˈbɔːr.dɪŋ ˌpæs/",
+      "pos": "noun",
+      "meaning_vi": "thẻ lên máy bay",
+      "example_en": "You can download your mobile boarding pass before arriving at the airport.",
+      "example_vi": "Bạn có thể tải thẻ lên máy bay điện tử trước khi đến sân bay.",
+      "level": "A2"
+    },
+    {
+      "id": 38,
+      "topic_id": "travel",
+      "word": "commuter",
+      "phonetic": "/kəˈmjuː.t̬ɚ/",
+      "pos": "noun",
+      "meaning_vi": "người đi làm hàng ngày bằng xe buýt/tàu",
+      "example_en": "Many commuters rely on the express subway line during rush hour.",
+      "example_vi": "Nhiều người đi làm phụ thuộc vào tuyến tàu điện ngầm tốc hành vào giờ cao điểm.",
+      "level": "B1"
+    },
+    {
+      "id": 39,
+      "topic_id": "travel",
+      "word": "accommodation",
+      "phonetic": "/əˌkɑː.məˈdeɪ.ʃən/",
+      "pos": "noun",
+      "meaning_vi": "chỗ ở, nơi lưu trú",
+      "example_en": "Hotel accommodations will be arranged for all keynote speakers.",
+      "example_vi": "Nơi lưu trú khách sạn sẽ được thu xếp cho tất cả diễn giả chính.",
+      "level": "B2"
+    },
+    {
+      "id": 40,
+      "topic_id": "travel",
+      "word": "departure",
+      "phonetic": "/dɪˈpɑːr.tʃɚ/",
+      "pos": "noun",
+      "meaning_vi": "sự khởi hành, giờ xuất phát",
+      "example_en": "Passengers should arrive at the gate 30 minutes prior to departure.",
+      "example_vi": "Hành khách nên có mặt tại cửa khởi hành 30 phút trước giờ bay.",
+      "level": "A2"
+    },
+    {
+      "id": 41,
+      "topic_id": "travel",
+      "word": "shuttle",
+      "phonetic": "/ˈʃʌt̬.əl/",
+      "pos": "noun",
+      "meaning_vi": "xe buýt trung chuyển tuyến ngắn",
+      "example_en": "A complimentary airport shuttle runs every twenty minutes.",
+      "example_vi": "Xe buýt trung chuyển sân bay miễn phí chạy mỗi 20 phút một chuyến.",
+      "level": "B1"
+    },
+    {
+      "id": 42,
+      "topic_id": "dining",
+      "word": "catering",
+      "phonetic": "/ˈkeɪ.t̬ɚ.ɪŋ/",
+      "pos": "noun",
+      "meaning_vi": "dịch vụ phục vụ ăn uống tiệc",
+      "example_en": "We hired a top-rated catering company for the annual banquet.",
+      "example_vi": "Chúng tôi đã thuê một công ty dịch vụ tiệc hàng đầu cho buổi tiệc thường niên.",
+      "level": "B1"
+    },
+    {
+      "id": 43,
+      "topic_id": "dining",
+      "word": "banquet",
+      "phonetic": "/ˈbæŋ.kwət/",
+      "pos": "noun",
+      "meaning_vi": "bữa tiệc lớn, yến tiệc trang trọng",
+      "example_en": "The awards banquet will take place in the grand ballroom.",
+      "example_vi": "Bữa tiệc trao giải sẽ diễn ra tại phòng đại sảnh.",
+      "level": "B2"
+    },
+    {
+      "id": 44,
+      "topic_id": "dining",
+      "word": "dietary",
+      "phonetic": "/ˈdaɪ.ə.ter.i/",
+      "pos": "adj",
+      "meaning_vi": "liên quan đến chế độ ăn uống (chay, kiêng...)",
+      "example_en": "Please notify the host in advance if you have any dietary restrictions.",
+      "example_vi": "Vui lòng báo trước với người chủ trì nếu bạn có yêu cầu ăn kiêng đặc biệt.",
+      "level": "B2"
+    },
+    {
+      "id": 45,
+      "topic_id": "dining",
+      "word": "reservation",
+      "phonetic": "/ˌrez.ɚˈveɪ.ʃən/",
+      "pos": "noun",
+      "meaning_vi": "sự đặt bàn trước, giữ chỗ",
+      "example_en": "I’d like to make a dinner reservation for a party of six.",
+      "example_vi": "Tôi muốn đặt một bàn ăn tối cho nhóm sáu người.",
+      "level": "A2"
+    },
+    {
+      "id": 46,
+      "topic_id": "dining",
+      "word": "hospitality",
+      "phonetic": "/ˌhɑː.spɪˈtæl.ə.t̬i/",
+      "pos": "noun",
+      "meaning_vi": "sự hiếu khách, ngành nhà hàng khách sạn",
+      "example_en": "The resort is well known for its warm hospitality and excellent service.",
+      "example_vi": "Khu nghỉ dưỡng nổi tiếng với sự mến khách nồng hậu và dịch vụ xuất sắc.",
+      "level": "B2"
+    },
+    {
+      "id": 47,
+      "topic_id": "dining",
+      "word": "beverage",
+      "phonetic": "/ˈbev.ɚ.ɪdʒ/",
+      "pos": "noun",
+      "meaning_vi": "đồ uống, thức uống",
+      "example_en": "Complimentary hot beverages are available in the lobby.",
+      "example_vi": "Đồ uống nóng miễn phí luôn có sẵn tại sảnh chờ.",
+      "level": "A2"
+    },
+    {
+      "id": 48,
+      "topic_id": "dining",
+      "word": "venue",
+      "phonetic": "/ˈven.juː/",
+      "pos": "noun",
+      "meaning_vi": "địa điểm tổ chức sự kiện",
+      "example_en": "The convention center is the ideal venue for international exhibitions.",
+      "example_vi": "Trung tâm hội nghị là địa điểm lý tưởng cho các cuộc triển lãm quốc tế.",
+      "level": "B1"
+    }
+  ]
+}

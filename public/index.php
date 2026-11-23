@@ -28,6 +28,7 @@ require_once __DIR__ . '/../controllers/StatsController.php';
 require_once __DIR__ . '/../controllers/AudioStreamer.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/EntertainmentController.php';
+require_once __DIR__ . '/../controllers/VocabularyController.php';
 
 // Khởi tạo session an toàn
 AuthService::init();
@@ -72,11 +73,13 @@ if (empty($route)) {
         $_GET['category_slug'] = urldecode($m[2]);
     } elseif ($rawPath === 'thong-ke' || $rawPath === 'stats') {
         $route = 'stats';
-    } elseif ($rawPath === 'giai-tri' || $rawPath === 'entertainment') {
-        $route = 'entertainment';
-    } elseif ($rawPath === 'giai-tri/sound-quiz' || $rawPath === 'sound-quiz') {
+    } elseif ($rawPath === 'tu-vung' || $rawPath === 'vocabulary') {
+        $route = 'vocabulary';
+    } elseif ($rawPath === 'thu-thach' || $rawPath === 'challenges' || $rawPath === 'giai-tri' || $rawPath === 'entertainment') {
+        $route = 'challenges';
+    } elseif ($rawPath === 'thu-thach/sound-quiz' || $rawPath === 'giai-tri/sound-quiz' || $rawPath === 'sound-quiz') {
         $route = 'sound-quiz';
-    } elseif ($rawPath === 'giai-tri/sentence-puzzle' || $rawPath === 'sentence-puzzle') {
+    } elseif ($rawPath === 'thu-thach/sentence-puzzle' || $rawPath === 'giai-tri/sentence-puzzle' || $rawPath === 'sentence-puzzle') {
         $route = 'sentence-puzzle';
     } elseif ($rawPath === 'tao-bai-hoc' || $rawPath === 'create') {
         $route = 'create';
@@ -127,17 +130,30 @@ switch ($route) {
         (new StatsController())->index();
         break;
 
+    case 'vocabulary':
+    case 'tu-vung':
+        (new VocabularyController())->index();
+        break;
+
+    case 'api/vocabulary/words':
+        (new VocabularyController())->apiGetWords();
+        break;
+
+    case 'challenges':
+    case 'thu-thach':
     case 'entertainment':
     case 'giai-tri':
         (new EntertainmentController())->hub();
         break;
 
     case 'sound-quiz':
+    case 'thu-thach/sound-quiz':
     case 'giai-tri/sound-quiz':
         (new EntertainmentController())->soundQuiz();
         break;
 
     case 'sentence-puzzle':
+    case 'thu-thach/sentence-puzzle':
     case 'giai-tri/sentence-puzzle':
         (new EntertainmentController())->sentencePuzzle();
         break;
