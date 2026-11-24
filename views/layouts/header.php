@@ -101,6 +101,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             <button type="button" class="user-pill-btn rainbow-glow-badge" id="btnUserDropdown" aria-expanded="false" title="Menu tài khoản">
                                 <span class="user-avatar-badge"><?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
                                 <span class="user-name-text">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></span>
+                                <span class="header-unread-dot" id="headerUnreadDot" style="display:none;" title="Có tin nhắn mới"></span>
                                 <svg class="icon-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                             </button>
                             <div class="user-dropdown-menu" id="userDropdownMenu">
@@ -108,6 +109,11 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                     <span>Hồ Sơ Cá Nhân</span>
                                 </a>
+                                <button type="button" class="dropdown-item" id="btnOpenSupportChat">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                    <span><?= (($currentUser['role'] ?? '') === 'admin') ? 'Tin Nhắn Từ Người Dùng' : 'Tin Nhắn Hỗ Trợ' ?></span>
+                                    <span class="dropdown-unread-badge" id="dropdownChatUnread" style="display:none;">0</span>
+                                </button>
                                 <button type="button" class="dropdown-item" id="btnOpenChangePassword">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Đổi Mật Khẩu</span>
@@ -223,6 +229,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         </a>
                     </li>
                     <li>
+                        <button type="button" class="mobile-nav-item" id="btnMobileOpenSupportChat" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;display:flex;align-items:center;gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            <span><?= (($currentUser['role'] ?? '') === 'admin') ? 'Tin Nhắn Từ Người Dùng' : 'Tin Nhắn Hỗ Trợ' ?></span>
+                            <span class="dropdown-unread-badge" id="mobileChatUnread" style="display:none;margin-left:auto;">0</span>
+                        </button>
+                    </li>
+                    <li>
                         <button type="button" class="mobile-nav-item" id="btnMobileChangePassword" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                             <span>Đổi Mật Khẩu</span>
@@ -298,6 +311,76 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitChangePw">LƯU MẬT KHẨU MỚI</button>
                     </div>
                 </form>
+            </div>
+
+            <!-- Modal Tin Nhắn Hỗ Trợ / Tin Nhắn Từ Người Dùng -->
+            <div class="modal-backdrop" id="modalSupportChatBackdrop" style="display:none;"></div>
+            <div class="modal-dialog modal-chat-dialog <?= (($currentUser['role'] ?? '') === 'admin') ? 'modal-chat-admin' : '' ?>" id="modalSupportChatDialog" style="display:none;" role="dialog" aria-labelledby="modalChatTitle" aria-modal="true">
+                <div class="modal-header">
+                    <div class="title-with-badge">
+                        <h3 class="modal-title" id="modalChatTitle">
+                            <?= (($currentUser['role'] ?? '') === 'admin') ? 'Tin Nhắn Từ Người Dùng' : 'Tin Nhắn Hỗ Trợ' ?>
+                        </h3>
+                        <span class="chat-status-pill pill-all-read" id="modalChatStatusPill">
+                            <?= (($currentUser['role'] ?? '') === 'admin') ? 'Tất cả đã đọc' : 'Hỗ trợ trực tiếp' ?>
+                        </span>
+                    </div>
+                    <button type="button" class="btn-modal-close" id="btnCloseSupportChatModal" aria-label="Đóng">✕</button>
+                </div>
+
+                <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
+                    <!-- Admin Layout: 2 cột Master-Detail -->
+                    <div class="admin-modal-chat-layout">
+                        <div class="admin-modal-chat-sidebar">
+                            <div class="chat-sidebar-header">
+                                <span class="sidebar-title">DANH SÁCH HỘI THOẠI</span>
+                            </div>
+                            <div class="admin-modal-user-list" id="adminModalUserList">
+                                <div class="loading-state-chat">Đang tải hội thoại...</div>
+                            </div>
+                        </div>
+                        <div class="admin-modal-chat-main" id="adminModalChatMain">
+                            <div class="admin-modal-chat-header" id="adminSelectedUserHeader" style="display:none;">
+                                <div class="selected-user-avatar" id="adminSelectedAvatar">U</div>
+                                <div>
+                                    <div class="selected-user-title" id="adminSelectedUserName">@user</div>
+                                    <div class="selected-user-sub" id="adminSelectedUserInfo">Học viên</div>
+                                </div>
+                            </div>
+                            <div class="chat-messages-container" id="adminModalChatMessages">
+                                <div class="no-conversation-selected" id="adminModalNoSelectedNotice">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                    <p style="margin-top:8px;">Chọn một người dùng bên trái để xem hội thoại và trả lời.</p>
+                                </div>
+                            </div>
+                            <form id="formAdminModalSend" class="chat-input-form" style="display:none;">
+                                <div class="chat-input-wrapper">
+                                    <textarea id="adminModalInputText" class="chat-textarea" placeholder="Nhập nội dung phản hồi cho học viên... (Ctrl+Enter để gửi)" rows="2" required></textarea>
+                                    <button type="submit" class="btn btn-primary btn-chat-submit" id="btnAdminModalSubmit">
+                                        <span>Gửi Phản Hồi</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <!-- User Layout: Khung chat trực tiếp với Admin -->
+                    <div class="user-modal-chat-layout">
+                        <div class="chat-messages-container" id="userModalChatMessages">
+                            <div class="loading-state-chat">Đang tải tin nhắn...</div>
+                        </div>
+                        <form id="formUserModalSend" class="chat-input-form">
+                            <div class="chat-input-wrapper">
+                                <textarea id="userModalInputText" class="chat-textarea" placeholder="Nhập câu hỏi hoặc nội dung cần hỗ trợ... (Ctrl+Enter để gửi)" rows="2" required></textarea>
+                                <button type="submit" class="btn btn-primary btn-chat-submit" id="btnUserModalSubmit">
+                                    <span>Gửi Tin Nhắn</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </header>
@@ -453,6 +536,443 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             changePwAlert.innerHTML = `<span>${msg}</span>`;
             changePwAlert.style.display = 'flex';
         }
+
+        <?php if ($currentUser): ?>
+        // ==============================================
+        // XỬ LÝ CHAT MODAL (USER & ADMIN) TRÊN MENU XỔ XUỐNG
+        // ==============================================
+        const isCurrentAdmin = <?= json_encode(($currentUser['role'] ?? '') === 'admin') ?>;
+        const chatModalBackdrop = document.getElementById('modalSupportChatBackdrop');
+        const chatModalDialog = document.getElementById('modalSupportChatDialog');
+        const btnOpenChat = document.getElementById('btnOpenSupportChat');
+        const btnMobileOpenChat = document.getElementById('btnMobileOpenSupportChat');
+        const btnCloseChat = document.getElementById('btnCloseSupportChatModal');
+        const headerUnreadDot = document.getElementById('headerUnreadDot');
+        const dropdownChatUnread = document.getElementById('dropdownChatUnread');
+        const mobileChatUnread = document.getElementById('mobileChatUnread');
+        const modalChatStatusPill = document.getElementById('modalChatStatusPill');
+
+        let activeAdminUserId = null;
+        let activeAdminUserName = '';
+        let isChatModalOpen = false;
+
+        function updateUnreadBadges(count) {
+            const num = parseInt(count) || 0;
+            if (num > 0) {
+                if (headerUnreadDot) headerUnreadDot.style.display = 'inline-block';
+                if (dropdownChatUnread) {
+                    dropdownChatUnread.textContent = num;
+                    dropdownChatUnread.style.display = 'inline-block';
+                }
+                if (mobileChatUnread) {
+                    mobileChatUnread.textContent = num;
+                    mobileChatUnread.style.display = 'inline-block';
+                }
+                if (modalChatStatusPill) {
+                    modalChatStatusPill.className = 'chat-status-pill pill-unread';
+                    modalChatStatusPill.textContent = isCurrentAdmin ? (num + ' tin chưa đọc') : (num + ' phản hồi mới');
+                }
+            } else {
+                if (headerUnreadDot) headerUnreadDot.style.display = 'none';
+                if (dropdownChatUnread) dropdownChatUnread.style.display = 'none';
+                if (mobileChatUnread) mobileChatUnread.style.display = 'none';
+                if (modalChatStatusPill) {
+                    modalChatStatusPill.className = 'chat-status-pill pill-all-read';
+                    modalChatStatusPill.textContent = isCurrentAdmin ? 'Tất cả đã đọc' : 'Hỗ trợ trực tiếp';
+                }
+            }
+        }
+
+        function escapeChatHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        const openSupportChatModal = () => {
+            if (userMenu) userMenu.classList.remove('show');
+            closeMenu();
+            if (chatModalBackdrop && chatModalDialog) {
+                chatModalBackdrop.style.display = 'block';
+                chatModalDialog.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                isChatModalOpen = true;
+
+                if (isCurrentAdmin) {
+                    loadAdminConversations();
+                } else {
+                    loadUserChatMessages();
+                }
+            }
+        };
+
+        const closeSupportChatModal = () => {
+            if (chatModalBackdrop && chatModalDialog) {
+                chatModalBackdrop.style.display = 'none';
+                chatModalDialog.style.display = 'none';
+                document.body.style.overflow = '';
+                isChatModalOpen = false;
+            }
+        };
+
+        if (btnOpenChat) btnOpenChat.addEventListener('click', openSupportChatModal);
+        if (btnMobileOpenChat) btnMobileOpenChat.addEventListener('click', openSupportChatModal);
+        if (btnCloseChat) btnCloseChat.addEventListener('click', closeSupportChatModal);
+        if (chatModalBackdrop) chatModalBackdrop.addEventListener('click', closeSupportChatModal);
+
+        // --- Phía User ---
+        const userChatBox = document.getElementById('userModalChatMessages');
+        const formUserSend = document.getElementById('formUserModalSend');
+        const userMsgInput = document.getElementById('userModalInputText');
+        const btnUserSubmit = document.getElementById('btnUserModalSubmit');
+
+        async function loadUserChatMessages() {
+            if (!userChatBox) return;
+            try {
+                const res = await fetch('/api/messages');
+                const data = await res.json();
+                if (data.success && Array.isArray(data.messages)) {
+                    renderUserMessages(data.messages);
+                    updateUnreadBadges(0);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderUserMessages(messages) {
+            if (!userChatBox) return;
+            userChatBox.innerHTML = '';
+            if (messages.length === 0) {
+                userChatBox.innerHTML = `
+                    <div class="empty-chat-state">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <p style="margin-top:8px;">Chưa có tin nhắn nào. Đặt câu hỏi về bài nghe hoặc tính năng để được hỗ trợ.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            messages.forEach(msg => {
+                const isUser = (msg.sender_role === 'user');
+                const row = document.createElement('div');
+                row.className = `chat-message-row ${isUser ? 'row-sent' : 'row-received'}`;
+                row.setAttribute('data-msg-id', msg.id);
+                const timeStr = new Date(msg.created_at.replace(/-/g, '/')).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+                const statusHtml = isUser ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Admin đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
+
+                row.innerHTML = `
+                    <div class="chat-bubble ${isUser ? 'bubble-user-sent' : 'bubble-admin-received'}">
+                        <div class="bubble-header">
+                            <span class="bubble-sender">${isUser ? 'Bạn' : 'Quản Trị Viên'}</span>
+                            <span class="bubble-time">${timeStr}</span>
+                        </div>
+                        <div class="bubble-body">${escapeChatHtml(msg.message)}</div>
+                        ${statusHtml}
+                    </div>
+                `;
+                userChatBox.appendChild(row);
+            });
+            userChatBox.scrollTop = userChatBox.scrollHeight;
+        }
+
+        if (formUserSend) {
+            formUserSend.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const msg = userMsgInput.value.trim();
+                if (!msg) return;
+
+                userMsgInput.disabled = true;
+                btnUserSubmit.disabled = true;
+                btnUserSubmit.innerHTML = '<span>Đang gửi...</span>';
+
+                try {
+                    const res = await fetch('/api/messages/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: msg })
+                    });
+                    const data = await res.json();
+                    if (data.success && data.message) {
+                        const emptyNotice = userChatBox.querySelector('.empty-chat-state');
+                        if (emptyNotice) emptyNotice.remove();
+
+                        const row = document.createElement('div');
+                        row.className = 'chat-message-row row-sent';
+                        row.setAttribute('data-msg-id', data.message.id);
+                        row.innerHTML = `
+                            <div class="chat-bubble bubble-user-sent">
+                                <div class="bubble-header">
+                                    <span class="bubble-sender">Bạn</span>
+                                    <span class="bubble-time">${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</span>
+                                </div>
+                                <div class="bubble-body">${escapeChatHtml(data.message.message)}</div>
+                                <div class="bubble-status"><span class="status-sent">Đã gửi</span></div>
+                            </div>
+                        `;
+                        userChatBox.appendChild(row);
+                        userMsgInput.value = '';
+                        userChatBox.scrollTop = userChatBox.scrollHeight;
+                    } else {
+                        alert(data.message || 'Không thể gửi tin nhắn.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Lỗi kết nối khi gửi tin nhắn.');
+                } finally {
+                    userMsgInput.disabled = false;
+                    btnUserSubmit.disabled = false;
+                    btnUserSubmit.innerHTML = '<span>Gửi Tin Nhắn</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+                    userMsgInput.focus();
+                }
+            });
+
+            if (userMsgInput) {
+                userMsgInput.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        formUserSend.dispatchEvent(new Event('submit', { cancelable: true }));
+                    }
+                });
+            }
+        }
+
+        // --- Phía Admin ---
+        const adminUserListEl = document.getElementById('adminModalUserList');
+        const adminChatBox = document.getElementById('adminModalChatMessages');
+        const adminSelectedHeader = document.getElementById('adminSelectedUserHeader');
+        const adminSelectedName = document.getElementById('adminSelectedUserName');
+        const adminSelectedInfo = document.getElementById('adminSelectedUserInfo');
+        const adminSelectedAvatar = document.getElementById('adminSelectedAvatar');
+        const formAdminSend = document.getElementById('formAdminModalSend');
+        const adminMsgInput = document.getElementById('adminModalInputText');
+        const btnAdminSubmit = document.getElementById('btnAdminModalSubmit');
+
+        async function loadAdminConversations() {
+            if (!adminUserListEl) return;
+            try {
+                const res = await fetch('/api/messages/conversations');
+                const data = await res.json();
+                if (data.success && Array.isArray(data.conversations)) {
+                    updateUnreadBadges(data.total_unread);
+                    renderAdminConversations(data.conversations);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderAdminConversations(conversations) {
+            if (!adminUserListEl) return;
+            adminUserListEl.innerHTML = '';
+            if (conversations.length === 0) {
+                adminUserListEl.innerHTML = '<div class="empty-conversations-notice"><p>Chưa có người dùng nào gửi tin nhắn.</p></div>';
+                return;
+            }
+
+            conversations.forEach(c => {
+                const item = document.createElement('div');
+                const isSelected = (activeAdminUserId === parseInt(c.user_id));
+                const unread = parseInt(c.unread_count) || 0;
+                item.className = `admin-user-item ${isSelected ? 'active' : ''}`;
+                item.setAttribute('data-user-id', c.user_id);
+                item.innerHTML = `
+                    <div class="user-item-avatar">${(c.username || 'U').charAt(0).toUpperCase()}</div>
+                    <div class="user-item-content">
+                        <div class="user-item-top">
+                            <span class="user-item-name">@${escapeChatHtml(c.username)}</span>
+                            <span class="user-item-time">${new Date(c.last_message_at.replace(/-/g, '/')).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'})}</span>
+                        </div>
+                        <div class="user-item-bottom">
+                            <span class="user-item-snippet">${c.last_sender_role === 'admin' ? '<strong>Bạn:</strong> ' : ''}${escapeChatHtml((c.last_message || '').slice(0, 24))}</span>
+                            ${unread > 0 ? `<span class="user-item-unread-badge">${unread}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                item.addEventListener('click', () => {
+                    selectAdminUser(parseInt(c.user_id), c.username);
+                });
+                adminUserListEl.appendChild(item);
+            });
+
+            // Nếu chưa chọn user nào và có danh sách, tự động chọn user đầu tiên
+            if (!activeAdminUserId && conversations.length > 0) {
+                selectAdminUser(parseInt(conversations[0].user_id), conversations[0].username);
+            }
+        }
+
+        async function selectAdminUser(userId, username) {
+            activeAdminUserId = userId;
+            activeAdminUserName = username;
+
+            // Highlight trong danh sách
+            if (adminUserListEl) {
+                adminUserListEl.querySelectorAll('.admin-user-item').forEach(el => {
+                    if (parseInt(el.getAttribute('data-user-id')) === userId) {
+                        el.classList.add('active');
+                        const badge = el.querySelector('.user-item-unread-badge');
+                        if (badge) badge.remove();
+                    } else {
+                        el.classList.remove('active');
+                    }
+                });
+            }
+
+            // Hiển thị header và form
+            if (adminSelectedHeader) {
+                adminSelectedHeader.style.display = 'flex';
+                adminSelectedName.textContent = '@' + username;
+                adminSelectedAvatar.textContent = username.charAt(0).toUpperCase();
+                adminSelectedInfo.textContent = `Học viên #${userId}`;
+            }
+            if (formAdminSend) {
+                formAdminSend.style.display = 'block';
+            }
+
+            // Tải tin nhắn của user này
+            try {
+                const res = await fetch(`/api/messages?user_id=${userId}`);
+                const data = await res.json();
+                if (data.success && Array.isArray(data.messages)) {
+                    renderAdminMessages(data.messages, username);
+                    updateUnreadBadges(data.total_unread);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderAdminMessages(messages, username) {
+            if (!adminChatBox) return;
+            adminChatBox.innerHTML = '';
+            if (messages.length === 0) {
+                adminChatBox.innerHTML = '<div class="empty-chat-state"><p>Chưa có tin nhắn nào trong hội thoại này.</p></div>';
+                return;
+            }
+
+            messages.forEach(msg => {
+                const isAdmin = (msg.sender_role === 'admin');
+                const row = document.createElement('div');
+                row.className = `chat-message-row ${isAdmin ? 'row-sent' : 'row-received'}`;
+                row.setAttribute('data-msg-id', msg.id);
+                const timeStr = new Date(msg.created_at.replace(/-/g, '/')).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+                const statusHtml = isAdmin ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Học viên đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
+
+                row.innerHTML = `
+                    <div class="chat-bubble ${isAdmin ? 'bubble-admin-sent' : 'bubble-user-received'}">
+                        <div class="bubble-header">
+                            <span class="bubble-sender">${isAdmin ? 'Bạn (Admin)' : ('@' + escapeChatHtml(username))}</span>
+                            <span class="bubble-time">${timeStr}</span>
+                        </div>
+                        <div class="bubble-body">${escapeChatHtml(msg.message)}</div>
+                        ${statusHtml}
+                    </div>
+                `;
+                adminChatBox.appendChild(row);
+            });
+            adminChatBox.scrollTop = adminChatBox.scrollHeight;
+        }
+
+        if (formAdminSend) {
+            formAdminSend.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!activeAdminUserId) return;
+                const msg = adminMsgInput.value.trim();
+                if (!msg) return;
+
+                adminMsgInput.disabled = true;
+                btnAdminSubmit.disabled = true;
+                btnAdminSubmit.innerHTML = '<span>Đang gửi...</span>';
+
+                try {
+                    const res = await fetch('/api/messages/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user_id: activeAdminUserId, message: msg })
+                    });
+                    const data = await res.json();
+                    if (data.success && data.message) {
+                        const emptyNotice = adminChatBox.querySelector('.empty-chat-state');
+                        if (emptyNotice) emptyNotice.remove();
+
+                        const row = document.createElement('div');
+                        row.className = 'chat-message-row row-sent';
+                        row.setAttribute('data-msg-id', data.message.id);
+                        row.innerHTML = `
+                            <div class="chat-bubble bubble-admin-sent">
+                                <div class="bubble-header">
+                                    <span class="bubble-sender">Bạn (Admin)</span>
+                                    <span class="bubble-time">${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</span>
+                                </div>
+                                <div class="bubble-body">${escapeChatHtml(data.message.message)}</div>
+                                <div class="bubble-status"><span class="status-sent">Đã gửi</span></div>
+                            </div>
+                        `;
+                        adminChatBox.appendChild(row);
+                        adminMsgInput.value = '';
+                        adminChatBox.scrollTop = adminChatBox.scrollHeight;
+                    } else {
+                        alert(data.message || 'Không thể gửi phản hồi.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Lỗi kết nối khi gửi phản hồi.');
+                } finally {
+                    adminMsgInput.disabled = false;
+                    btnAdminSubmit.disabled = false;
+                    btnAdminSubmit.innerHTML = '<span>Gửi Phản Hồi</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+                    adminMsgInput.focus();
+                }
+            });
+
+            if (adminMsgInput) {
+                adminMsgInput.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        formAdminSend.dispatchEvent(new Event('submit', { cancelable: true }));
+                    }
+                });
+            }
+        }
+
+        // --- Polling chu kỳ 6 giây kiểm tra tin nhắn mới & cập nhật badge ---
+        async function checkUnreadAndSync() {
+            try {
+                if (isCurrentAdmin) {
+                    const res = await fetch('/api/messages/conversations');
+                    const data = await res.json();
+                    if (data.success) {
+                        updateUnreadBadges(data.total_unread);
+                        if (isChatModalOpen && activeAdminUserId) {
+                            const res2 = await fetch(`/api/messages?user_id=${activeAdminUserId}`);
+                            const data2 = await res2.json();
+                            if (data2.success && Array.isArray(data2.messages)) {
+                                renderAdminMessages(data2.messages, activeAdminUserName);
+                            }
+                        }
+                    }
+                } else {
+                    const res = await fetch('/api/messages');
+                    const data = await res.json();
+                    if (data.success) {
+                        if (!isChatModalOpen) {
+                            const unread = (data.messages || []).filter(m => m.sender_role === 'admin' && parseInt(m.is_read) === 0).length;
+                            updateUnreadBadges(unread);
+                        } else {
+                            renderUserMessages(data.messages || []);
+                            updateUnreadBadges(0);
+                        }
+                    }
+                }
+            } catch (e) {
+                // bỏ qua lỗi gián đoạn mạng ngầm
+            }
+        }
+
+        // Khởi động kiểm tra badge ngay khi tải trang và lặp lại mỗi 6 giây
+        checkUnreadAndSync();
+        setInterval(checkUnreadAndSync, 6000);
+        <?php endif; ?>
     });
 
     window.togglePasswordVisibility = function(inputId, btn) {

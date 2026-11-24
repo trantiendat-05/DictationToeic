@@ -212,34 +212,9 @@ class AuthController {
         AuthService::requireAuth('index.php?route=profile');
         $user = AuthService::user();
 
-        $userId = (int)$user['id'];
-        $stats = PracticeRecord::getUserStats((string)$userId);
-        $recentRecords = PracticeRecord::getRecentByUserId((string)$userId, 10);
-
-        $isAdmin = ($user['role'] === 'admin');
-        $conversations = [];
-        $selectedChatUser = null;
-        $chatMessages = [];
-        $adminTotalUnread = 0;
-        $userUnreadCount = 0;
-
-        if ($isAdmin) {
-            $conversations = SupportMessage::getConversationsForAdmin();
-            $adminTotalUnread = SupportMessage::getTotalUnreadCountForAdmin();
-            
-            $selectedUserId = (int)($_GET['chat_user'] ?? ($conversations[0]['user_id'] ?? 0));
-            if ($selectedUserId > 0) {
-                $selectedChatUser = User::findById($selectedUserId);
-                if ($selectedChatUser) {
-                    SupportMessage::markAsRead($selectedUserId, 'admin');
-                    $chatMessages = SupportMessage::getConversation($selectedUserId);
-                }
-            }
-        } else {
-            SupportMessage::markAsRead($userId, 'user');
-            $chatMessages = SupportMessage::getConversation($userId);
-            $userUnreadCount = SupportMessage::getUnreadCountForUser($userId);
-        }
+        $userId = (string)$user['id'];
+        $stats = PracticeRecord::getUserStats($userId);
+        $recentRecords = PracticeRecord::getRecentByUserId($userId, 10);
 
         $pageTitle = 'Hồ Sơ Của Tôi';
         require __DIR__ . '/../views/auth/profile.php';
