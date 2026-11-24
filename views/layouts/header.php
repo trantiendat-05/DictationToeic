@@ -105,10 +105,6 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                                 <svg class="icon-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                             </button>
                             <div class="user-dropdown-menu" id="userDropdownMenu">
-                                <a href="/tai-khoan" class="dropdown-item">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                    <span>Hồ Sơ Cá Nhân</span>
-                                </a>
                                 <button type="button" class="dropdown-item" id="btnOpenSupportChat">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                                     <span><?= (($currentUser['role'] ?? '') === 'admin') ? 'Tin Nhắn Từ Người Dùng' : 'Tin Nhắn Hỗ Trợ' ?></span>
@@ -222,12 +218,6 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 <?php endif; ?>
                 <li class="mobile-nav-divider"></li>
                 <?php if ($currentUser): ?>
-                    <li>
-                        <a href="/tai-khoan" class="mobile-nav-item">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            <span>Hồ Sơ Cá Nhân</span>
-                        </a>
-                    </li>
                     <li>
                         <button type="button" class="mobile-nav-item" id="btnMobileOpenSupportChat" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;display:flex;align-items:center;gap:12px;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
