@@ -1,4 +1,5 @@
     </main>
+<?php if (empty($isLanding)): ?>
     <footer class="site-footer">
         <div class="container">
             <div class="footer-inner">
@@ -14,5 +15,6 @@
             </div>
         </div>
     </footer>
+<?php endif; ?>
 </body>
 </html>

@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../services/AuthService.php';
+require_once __DIR__ . '/../models/Lesson.php';
 
 class LandingController {
     public function index(): void {
@@ -14,9 +15,14 @@ class LandingController {
             exit;
         }
 
-        $pageTitle = 'DictaFlow - Nền Tảng Luyện Nghe & Chép Chính Tả Tiếng Anh';
-        $pageDescription = 'Bứt phá kỹ năng nghe tiếng Anh bằng phương pháp Dictation chuyên sâu. Kết hợp Flashcards từ vựng 3D và 2 thử thách phản xạ âm thanh độc quyền.';
+        // SEO Title & Description theo đúng yêu cầu
+        $pageTitle = 'Luyện Nghe Tiếng Anh Online – DICTATIONFLOW';
+        $pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC, Flashcards và thử thách tương tác tại DICTATIONFLOW.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
+
+        // Lấy 4–6 bài nghe tiêu biểu trực tiếp từ dữ liệu hiện có của website
+        $allLessons = Lesson::getAll();
+        $popularLessons = array_slice($allLessons, 0, 6);
 
         require __DIR__ . '/../views/landing.php';
     }
