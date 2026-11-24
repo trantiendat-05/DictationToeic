@@ -90,13 +90,33 @@ class EntertainmentController {
             }
         }
 
+        $cleanSentence = function($t) {
+            $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', (string)$t));
+            $words = preg_split('/\s+/u', $cleaned);
+            if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
+                array_shift($words);
+                $cleaned = implode(' ', $words);
+            }
+            return trim($cleaned);
+        };
+
+        // Chuẩn hóa toàn bộ câu trong allPool và filteredPool
+        foreach ($allPool as &$ap) {
+            $ap['text'] = $cleanSentence($ap['text']);
+        }
+        unset($ap);
+        foreach ($filteredPool as &$fp) {
+            $fp['text'] = $cleanSentence($fp['text']);
+        }
+        unset($fp);
+
         // Chọn ngẫu nhiên 10 câu hỏi
         shuffle($filteredPool);
         $selected = array_slice($filteredPool, 0, 10);
 
         $questions = [];
         foreach ($selected as $idx => $q) {
-            $correctText = $q['text'];
+            $correctText = $cleanSentence($q['text']);
 
             // Lấy 3 đáp án nhiễu (distractors) từ pool cùng cấp độ
             $distractorCandidates = array_values(array_filter($filteredPool, fn($s) => $s['text'] !== $correctText));
@@ -181,9 +201,19 @@ class EntertainmentController {
         shuffle($filteredPool);
         $selected = array_slice($filteredPool, 0, 10);
 
+        $cleanSentence = function($t) {
+            $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', (string)$t));
+            $words = preg_split('/\s+/u', $cleaned);
+            if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
+                array_shift($words);
+                $cleaned = implode(' ', $words);
+            }
+            return trim($cleaned);
+        };
+
         $puzzles = [];
         foreach ($selected as $idx => $item) {
-            $rawText = trim($item['text']);
+            $rawText = $cleanSentence($item['text']);
             
             // Xử lý dấu câu kết thúc
             $lastChar = mb_substr($rawText, -1);

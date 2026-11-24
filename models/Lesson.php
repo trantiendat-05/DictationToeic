@@ -71,7 +71,13 @@ class Lesson {
             $sents = json_decode($row['sentences'], true) ?? [];
             foreach ($sents as &$s) {
                 if (!empty($s['text'])) {
-                    $s['text'] = trim(preg_replace('/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i', '', $s['text']));
+                    $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', $s['text']));
+                    $words = preg_split('/\s+/u', $cleaned);
+                    if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
+                        array_shift($words);
+                        $cleaned = implode(' ', $words);
+                    }
+                    $s['text'] = $cleaned;
                 }
             }
             unset($s);
@@ -120,7 +126,13 @@ class Lesson {
             $sents = json_decode($row['sentences'], true) ?? [];
             foreach ($sents as &$s) {
                 if (!empty($s['text'])) {
-                    $s['text'] = trim(preg_replace('/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i', '', $s['text']));
+                    $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', $s['text']));
+                    $words = preg_split('/\s+/u', $cleaned);
+                    if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
+                        array_shift($words);
+                        $cleaned = implode(' ', $words);
+                    }
+                    $s['text'] = $cleaned;
                 }
             }
             unset($s);

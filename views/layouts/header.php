@@ -7,24 +7,30 @@ $currentRoute = $_GET['route'] ?? '';
 $reqUriPath = trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 
 if (empty($currentRoute)) {
-    if ($reqUriPath === '' || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep')) {
-        $currentRoute = 'home';
+    if ($reqUriPath === '' || $reqUriPath === 'home' || $reqUriPath === 'landing') {
+        $currentRoute = $currentUser ? 'listening' : 'landing';
+    } elseif (str_starts_with($reqUriPath, 'luyen-nghe') || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep')) {
+        $currentRoute = 'listening';
     } elseif (str_starts_with($reqUriPath, 'tu-vung') || str_starts_with($reqUriPath, 'vocabulary')) {
         $currentRoute = 'vocabulary';
     } elseif (str_starts_with($reqUriPath, 'thu-thach') || str_starts_with($reqUriPath, 'challenges') || str_starts_with($reqUriPath, 'giai-tri') || str_starts_with($reqUriPath, 'sound-quiz') || str_starts_with($reqUriPath, 'sentence-puzzle')) {
         $currentRoute = 'challenges';
     } elseif (str_starts_with($reqUriPath, 'thong-ke') || str_starts_with($reqUriPath, 'stats')) {
         $currentRoute = 'stats';
+    } elseif (str_starts_with($reqUriPath, 'tai-khoan') || str_starts_with($reqUriPath, 'profile')) {
+        $currentRoute = 'profile';
     } else {
-        $currentRoute = 'home';
+        $currentRoute = 'listening';
     }
 }
 
 // Helper flags đảm bảo gạch dưới chuẩn xác 100%
-$isNavListening = in_array($currentRoute, ['home', 'practice']) || $reqUriPath === '' || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep');
+$isLanding      = (!$currentUser && ($currentRoute === 'landing' || $reqUriPath === '' || $reqUriPath === 'home' || $reqUriPath === 'landing'));
+$isNavListening = in_array($currentRoute, ['listening', 'home', 'practice']) || str_starts_with($reqUriPath, 'luyen-nghe') || str_starts_with($reqUriPath, 'practice') || str_starts_with($reqUriPath, 'luyen-chep');
 $isNavVocab     = in_array($currentRoute, ['vocabulary', 'tu-vung']) || str_starts_with($reqUriPath, 'tu-vung') || str_starts_with($reqUriPath, 'vocabulary');
 $isNavChallenge = in_array($currentRoute, ['challenges', 'thu-thach', 'entertainment', 'giai-tri', 'sound-quiz', 'sentence-puzzle']) || str_starts_with($reqUriPath, 'thu-thach') || str_starts_with($reqUriPath, 'giai-tri') || str_starts_with($reqUriPath, 'sound-quiz') || str_starts_with($reqUriPath, 'sentence-puzzle');
 $isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_with($reqUriPath, 'thong-ke') || str_starts_with($reqUriPath, 'stats');
+$isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_starts_with($reqUriPath, 'tai-khoan') || str_starts_with($reqUriPath, 'profile');
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -68,16 +74,27 @@ $isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_w
         <div class="container">
             <div class="nav-wrapper">
                 <div class="logo-area">
-                    <a href="/" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
+                    <a href="<?= $currentUser ? '/luyen-nghe' : '/' ?>" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
                 </div>
 
                 <!-- Desktop Navigation Links -->
-                <ul class="nav-links desktop-nav" id="desktopNavLinks">
-                    <li><a href="/" class="nav-link <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">Luyện nghe</a></li>
-                    <li><a href="/tu-vung" class="nav-link <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">Từ vựng</a></li>
-                    <li><a href="/thu-thach" class="nav-link <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">Thử thách</a></li>
-                    <li><a href="/thong-ke" class="nav-link <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">Thống kê</a></li>
-                </ul>
+                <?php if ($isLanding): ?>
+                    <ul class="nav-links desktop-nav" id="desktopNavLinks">
+                        <li><a href="#phuong-phap" class="nav-link">Giới thiệu</a></li>
+                        <li><a href="#tinh-nang" class="nav-link">Tính năng</a></li>
+                        <li><a href="#loi-ich" class="nav-link">Lợi ích</a></li>
+                    </ul>
+                <?php else: ?>
+                    <ul class="nav-links desktop-nav" id="desktopNavLinks">
+                        <li><a href="/luyen-nghe" class="nav-link <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">Luyện nghe</a></li>
+                        <li><a href="/tu-vung" class="nav-link <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">Từ vựng</a></li>
+                        <li><a href="/thu-thach" class="nav-link <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">Thử thách</a></li>
+                        <li><a href="/thong-ke" class="nav-link <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">Tiến độ & Thống kê</a></li>
+                        <?php if ($currentUser): ?>
+                            <li><a href="/tai-khoan" class="nav-link <?= $isNavProfile ? 'active' : '' ?>" data-nav="profile">Tài khoản</a></li>
+                        <?php endif; ?>
+                    </ul>
+                <?php endif; ?>
 
                 <!-- Desktop Auth Section -->
                 <div class="nav-auth desktop-nav">
@@ -144,30 +161,59 @@ $isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_w
             <?php endif; ?>
 
             <ul class="mobile-nav-list" id="mobileNavList">
-                <li>
-                    <a href="/" class="mobile-nav-item <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
-                        <span>Luyện nghe</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/tu-vung" class="mobile-nav-item <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                        <span>Từ vựng</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/thu-thach" class="mobile-nav-item <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <span>Thử thách</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/thong-ke" class="mobile-nav-item <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
-                        <span>Thống kê</span>
-                    </a>
-                </li>
+                <?php if ($isLanding): ?>
+                    <li>
+                        <a href="#phuong-phap" class="mobile-nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <span>Giới thiệu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tinh-nang" class="mobile-nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                            <span>Tính năng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#loi-ich" class="mobile-nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Lợi ích</span>
+                        </a>
+                    </li>
+                <?php else: ?>
+                    <li>
+                        <a href="/luyen-nghe" class="mobile-nav-item <?= $isNavListening ? 'active' : '' ?>" data-nav="listening">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                            <span>Luyện nghe</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tu-vung" class="mobile-nav-item <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <span>Từ vựng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/thu-thach" class="mobile-nav-item <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <span>Thử thách</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/thong-ke" class="mobile-nav-item <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                            <span>Tiến độ & Thống kê</span>
+                        </a>
+                    </li>
+                    <?php if ($currentUser): ?>
+                    <li>
+                        <a href="/tai-khoan" class="mobile-nav-item <?= $isNavProfile ? 'active' : '' ?>" data-nav="profile">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <span>Tài khoản</span>
+                        </a>
+                    </li>
+                    <?php endif; ?>
+                <?php endif; ?>
                 <li class="mobile-nav-divider"></li>
                 <?php if ($currentUser): ?>
                     <li>
@@ -419,9 +465,11 @@ $isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_w
     (function() {
         function syncNavUnderline() {
             const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
-            let activeKey = 'listening';
+            let activeKey = '';
 
-            if (rawPath === '' || rawPath.startsWith('practice') || rawPath.startsWith('luyen-chep')) {
+            if (rawPath === '' || rawPath === 'landing' || rawPath === 'home') {
+                activeKey = <?= $currentUser ? "'listening'" : "'landing'" ?>;
+            } else if (rawPath.startsWith('luyen-nghe') || rawPath.startsWith('practice') || rawPath.startsWith('luyen-chep')) {
                 activeKey = 'listening';
             } else if (rawPath.startsWith('tu-vung') || rawPath.startsWith('vocabulary')) {
                 activeKey = 'vocabulary';
@@ -429,6 +477,8 @@ $isNavStats     = in_array($currentRoute, ['stats', 'thong-ke']) || str_starts_w
                 activeKey = 'challenge';
             } else if (rawPath.startsWith('thong-ke') || rawPath.startsWith('stats')) {
                 activeKey = 'stats';
+            } else if (rawPath.startsWith('tai-khoan') || rawPath.startsWith('profile')) {
+                activeKey = 'profile';
             }
 
             document.querySelectorAll('.desktop-nav .nav-link').forEach(link => {

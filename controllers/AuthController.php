@@ -14,7 +14,7 @@ class AuthController {
         $redirect = trim($_GET['redirect'] ?? '');
 
         if (AuthService::check()) {
-            $target = !empty($redirect) ? $redirect : 'index.php';
+            $target = !empty($redirect) ? $redirect : '/luyen-nghe';
             header('Location: ' . $target);
             exit;
         }
@@ -61,11 +61,11 @@ class AuthController {
         // Tạo JWT và cấp cho người dùng
         AuthService::login($user, $remember);
 
-        // Chuyển hướng về bài làm trước đó nếu có
+        // Chuyển hướng về bài làm trước đó nếu có, mặc định là trang Luyện nghe
         if (!empty($redirect) && (strpos($redirect, 'index.php') === 0 || strpos($redirect, '/') === 0)) {
             header('Location: ' . $redirect);
         } else {
-            header('Location: index.php');
+            header('Location: /luyen-nghe');
         }
         exit;
     }
@@ -74,7 +74,7 @@ class AuthController {
         $redirect = trim($_GET['redirect'] ?? '');
 
         if (AuthService::check()) {
-            $target = !empty($redirect) ? $redirect : 'index.php';
+            $target = !empty($redirect) ? $redirect : '/luyen-nghe';
             header('Location: ' . $target);
             exit;
         }
@@ -150,18 +150,18 @@ class AuthController {
         // Tự động đăng nhập và phát hành JWT
         AuthService::login($newUser, true);
 
-        // Chuyển hướng thẳng vào bài học nếu người dùng đang chuyển hướng từ bài làm
+        // Chuyển hướng thẳng vào bài học nếu người dùng đang chuyển hướng từ bài làm, mặc định vào Luyện nghe
         if (!empty($redirect) && (strpos($redirect, 'index.php') === 0 || strpos($redirect, '/') === 0)) {
             header('Location: ' . $redirect);
         } else {
-            header('Location: index.php');
+            header('Location: /luyen-nghe');
         }
         exit;
     }
 
     public function logout(): void {
         AuthService::logout();
-        header('Location: index.php');
+        header('Location: /');
         exit;
     }
 

@@ -11,10 +11,16 @@
 class DictationEngine {
     constructor(config) {
         this.lessonId = config.lessonId;
+        const sanitizeSentence = (text) => {
+            if (!text) return '';
+            let s = String(text).trim();
+            // Triệt để loại bỏ tiền tố A., B., C., D. hoặc (A), [A], A:, B:, A -, B -, A), B)
+            s = s.replace(/^(?:[\(\[\{]?[A-D][\)\]\}]?[\.\:\,\-\)]?|[B-D]\b)[\s\u00A0]*/i, '').trim();
+            return s;
+        };
         this.sentences = (config.sentences || []).map(s => {
             if (s && s.text) {
-                // Triệt để loại bỏ tiền tố A., B., C., D. hoặc B, C, D (giữ nguyên mạo từ 'A ')
-                s.text = s.text.replace(/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i, '').trim();
+                s.text = sanitizeSentence(s.text);
             }
             return s;
         });
@@ -545,8 +551,19 @@ class DictationEngine {
         this.wordUnits = [];
 
         // Triệt để loại bỏ tiền tố A., B., C., D. hoặc B, C, D (giữ nguyên mạo từ 'A ')
-        const cleanSentenceText = (sentenceText || '').replace(/^(([A-D]\.|\([A-D]\)|[A-D]\:)\s*|[B-D]\s+)/i, '').trim();
+        let cleanSentenceText = String(sentenceText || '').trim();
+        cleanSentenceText = cleanSentenceText.replace(/^(?:[\(\[\{]?[A-D][\)\]\}]?[\.\:\,\-\)]?|[B-D]\b)[\s\u00A0]*/i, '').trim();
         const rawTokens = cleanSentenceText.split(/\s+/).filter(Boolean);
+
+        // Bảo vệ 2 lớp: nếu token đầu tiên còn sót chữ cái lựa chọn (A., B., C., D., (A), (B), B, C, D...)
+        if (rawTokens.length > 1) {
+            const firstTok = rawTokens[0];
+            const isOptionMarker = /^(?:[\(\[\{]?[B-D][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[A][\)\]\}]?[.,?!;:\-]+)$/i.test(firstTok);
+            if (isOptionMarker) {
+                rawTokens.shift();
+            }
+        }
+
         const isMobile = window.innerWidth <= 600;
 
         rawTokens.forEach((tok, idx) => {
