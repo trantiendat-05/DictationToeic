@@ -30,6 +30,7 @@ require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/EntertainmentController.php';
 require_once __DIR__ . '/../controllers/VocabularyController.php';
 require_once __DIR__ . '/../controllers/LandingController.php';
+require_once __DIR__ . '/../controllers/MessageController.php';
 
 // Khởi tạo session an toàn
 AuthService::init();
@@ -212,6 +213,18 @@ switch ($route) {
 
     case 'profile':
         (new AuthController())->profile();
+        break;
+
+    case 'api/messages':
+        (new MessageController())->apiGetMessages();
+        break;
+
+    case 'api/messages/send':
+        (new MessageController())->apiSendMessage();
+        break;
+
+    case 'api/messages/conversations':
+        (new MessageController())->apiGetConversations();
         break;
 
     case 'api/change-password':

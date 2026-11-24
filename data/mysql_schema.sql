@@ -91,6 +91,22 @@ CREATE TABLE IF NOT EXISTS game_records (
     INDEX idx_gr_game (game_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS support_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    sender_id INT NOT NULL,
+    sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
+    message TEXT NOT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    read_at DATETIME NULL,
+    INDEX idx_msg_user_id (user_id),
+    INDEX idx_msg_sender_id (sender_id),
+    INDEX idx_msg_sender_role (sender_role),
+    INDEX idx_msg_is_read (is_read),
+    INDEX idx_msg_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO categories (id, name, slug, description) VALUES (1, '2026', 'series-2026', 'Bộ luyện nghe Tiếng Anh Series 2026 Listening Part 1 & Part 2 giọng chuẩn bản xứ') ON DUPLICATE KEY UPDATE name=VALUES(name), slug=VALUES(slug), description=VALUES(description);
 INSERT INTO categories (id, name, slug, description) VALUES (2, '2023', 'series-2023', 'Bộ luyện nghe Tiếng Anh Series 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ') ON DUPLICATE KEY UPDATE name=VALUES(name), slug=VALUES(slug), description=VALUES(description);
 
