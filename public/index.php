@@ -59,8 +59,15 @@ if ($rawPath === 'index.php') {
 $route = $_GET['route'] ?? '';
 
 if (empty($route)) {
-    if ($rawPath === '' || $rawPath === 'home') {
-        $route = 'home';
+    if ($rawPath === '' || $rawPath === 'landing') {
+        // Trang chủ: Chưa đăng nhập hiển thị Landing Page, đã đăng nhập chuyển thẳng vào Luyện nghe
+        if (AuthService::check()) {
+            $route = 'listening';
+        } else {
+            $route = 'landing';
+        }
+    } elseif ($rawPath === 'luyen-nghe' || $rawPath === 'listening' || $rawPath === 'home') {
+        $route = 'listening';
     } elseif (preg_match('#^(luyen-chep|practice)/([^/]+)$#i', $rawPath, $m)) {
         $route = 'practice';
         $slug = urldecode($m[2]);
@@ -70,7 +77,7 @@ if (empty($route)) {
             $_GET['slug'] = $slug;
         }
     } elseif (preg_match('#^(danh-muc|category)/([^/]+)$#i', $rawPath, $m)) {
-        $route = 'home';
+        $route = 'listening';
         $_GET['category_slug'] = urldecode($m[2]);
     } elseif ($rawPath === 'thong-ke' || $rawPath === 'stats') {
         $route = 'stats';
@@ -114,6 +121,11 @@ $_GET['route'] = $route;
 // CONTROLLER DISPATCHER
 // ========================================================
 switch ($route) {
+    case 'landing':
+        (new LandingController())->index();
+        break;
+
+    case 'listening':
     case 'home':
         (new LessonController())->index();
         break;
