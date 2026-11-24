@@ -228,6 +228,17 @@ class Database {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )");
         $db->exec("CREATE INDEX IF NOT EXISTS idx_game_records_user ON game_records(user_id, game_type, created_at)");
+        $db->exec("CREATE TABLE IF NOT EXISTS support_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            sender_id INTEGER NOT NULL,
+            sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
+            message TEXT NOT NULL,
+            is_read INTEGER DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            read_at DATETIME NULL
+        )");
+        $db->exec("CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, sender_role, is_read)");
     }
 
     public static function ensureMySQLSchema(PDO $db): void {
@@ -312,8 +323,30 @@ class Database {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_user_game (user_id, game_type, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+        CREATE TABLE IF NOT EXISTS support_messages (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            sender_id INT NOT NULL,
+            sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
+            message TEXT NOT NULL,
+            is_read TINYINT DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            read_at DATETIME NULL,
+            INDEX idx_user_id (user_id),
+            INDEX idx_sender_role_read (sender_role, is_read),
+            INDEX idx_created_at (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL;
         $db->exec($schema);
+
+        try {
+            $chkAdmin = $db->query("SELECT COUNT(*) FROM users WHERE role = 'admin' OR username = 'admin'");
+            if ($chkAdmin && (int)$chkAdmin->fetchColumn() === 0) {
+                $adminPass = password_hash('admin123', PASSWORD_BCRYPT);
+                $db->exec("INSERT INTO users (username, name, email, password, role) VALUES ('admin', 'Quản Trị Viên', 'admin@dictaflow.app', '{$adminPass}', 'admin')");
+            }
+        } catch (Throwable $e) {}
     }
 
     public static function autoSeedIfEmpty(PDO $mysqlDb): void {

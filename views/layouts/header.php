@@ -620,13 +620,32 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             if (!userChatBox) return;
             try {
                 const res = await fetch('/api/messages');
-                const data = await res.json();
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch(pe) {
+                    throw new Error('Phản hồi không đúng định dạng');
+                }
                 if (data.success && Array.isArray(data.messages)) {
                     renderUserMessages(data.messages);
                     updateUnreadBadges(0);
+                } else {
+                    userChatBox.innerHTML = `
+                        <div class="empty-chat-state">
+                            <p>${escapeChatHtml(data.message || 'Chưa thể tải tin nhắn.')}</p>
+                            <button type="button" class="btn btn-outline btn-xs" style="margin-top:10px;border-radius:8px;" onclick="loadUserChatMessages()">Thử Lại</button>
+                        </div>
+                    `;
                 }
             } catch (e) {
                 console.error(e);
+                userChatBox.innerHTML = `
+                    <div class="empty-chat-state">
+                        <p>Không thể kết nối đến máy chủ.</p>
+                        <button type="button" class="btn btn-outline btn-xs" style="margin-top:10px;border-radius:8px;" onclick="loadUserChatMessages()">Thử Lại</button>
+                    </div>
+                `;
             }
         }
 
@@ -682,7 +701,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ message: msg })
                     });
-                    const data = await res.json();
+                    const text = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch(pe) {
+                        throw new Error('Lỗi từ máy chủ (HTTP ' + res.status + ')');
+                    }
                     if (data.success && data.message) {
                         const emptyNotice = userChatBox.querySelector('.empty-chat-state');
                         if (emptyNotice) emptyNotice.remove();
@@ -708,7 +733,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     }
                 } catch (err) {
                     console.error(err);
-                    alert('Lỗi kết nối khi gửi tin nhắn.');
+                    alert(err.message || 'Lỗi kết nối khi gửi tin nhắn.');
                 } finally {
                     userMsgInput.disabled = false;
                     btnUserSubmit.disabled = false;
@@ -880,7 +905,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ user_id: activeAdminUserId, message: msg })
                     });
-                    const data = await res.json();
+                    const text = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch(pe) {
+                        throw new Error('Lỗi từ máy chủ (HTTP ' + res.status + ')');
+                    }
                     if (data.success && data.message) {
                         const emptyNotice = adminChatBox.querySelector('.empty-chat-state');
                         if (emptyNotice) emptyNotice.remove();
@@ -906,7 +937,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     }
                 } catch (err) {
                     console.error(err);
-                    alert('Lỗi kết nối khi gửi phản hồi.');
+                    alert(err.message || 'Lỗi kết nối khi gửi phản hồi.');
                 } finally {
                     adminMsgInput.disabled = false;
                     btnAdminSubmit.disabled = false;
