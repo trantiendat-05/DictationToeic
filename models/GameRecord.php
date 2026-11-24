@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/Lesson.php';
 
 class GameRecord {
     /**
@@ -132,16 +133,13 @@ class GameRecord {
             if (!is_array($sentences)) continue;
 
             foreach ($sentences as $s) {
-                $text = trim($s['text'] ?? '');
+                $text = Lesson::cleanSentenceText($s['text'] ?? '');
                 $audioUrl = trim($s['audio_url'] ?? '');
                 $vi = trim($s['vi_translation'] ?? '');
-                $wc = (int)($s['word_count'] ?? count(explode(' ', $text)));
+                $wc = count(preg_split('/\s+/u', $text));
 
-                // Bỏ qua các câu quá ngắn hoặc không có audio / không hợp lệ hoặc dính tiền tố A/B/C/D
-                if (empty($text) || empty($audioUrl) || mb_strlen($text) < 5) {
-                    continue;
-                }
-                if (preg_match('/^(?:[A-D]\s*[\.\:\,\-\)]|[B-D]\b)|go on to the next page/i', $text)) {
+                // Bỏ qua các câu quá ngắn hoặc không có audio / không hợp lệ hoặc chứa "go on to the next page"
+                if (empty($text) || empty($audioUrl) || mb_strlen($text) < 5 || preg_match('/go on to the next page/i', $text)) {
                     continue;
                 }
 

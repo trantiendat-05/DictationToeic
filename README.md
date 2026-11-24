@@ -47,7 +47,7 @@ Truy cập: 👉 **http://localhost:8000**
 
 ## 2. CÁC TÍNH NĂNG VÀ CÁCH SỬ DỤNG
 
-1. **Kho bài luyện thi TOEIC 2026 (Test 1 đến Test 8)**:
+1. **Kho bài luyện nghe Series 2026 & 2023**:
    - Trên trang chủ, bạn có thể lọc nhanh theo đề: **Test 1, Test 2, Test 3, ..., Test 8**.
    - Bấm nút **`Bắt Đầu Luyện Chép ➔`** ở bài Part 1 (Mô tả tranh) hoặc Part 2 (Hỏi & Đáp).
 

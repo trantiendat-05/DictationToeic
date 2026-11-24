@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../models/GameRecord.php';
+require_once __DIR__ . '/../models/Lesson.php';
 require_once __DIR__ . '/../services/UserService.php';
 require_once __DIR__ . '/../services/AuthService.php';
 
@@ -90,23 +91,13 @@ class EntertainmentController {
             }
         }
 
-        $cleanSentence = function($t) {
-            $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', (string)$t));
-            $words = preg_split('/\s+/u', $cleaned);
-            if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
-                array_shift($words);
-                $cleaned = implode(' ', $words);
-            }
-            return trim($cleaned);
-        };
-
         // Chuẩn hóa toàn bộ câu trong allPool và filteredPool
         foreach ($allPool as &$ap) {
-            $ap['text'] = $cleanSentence($ap['text']);
+            $ap['text'] = Lesson::cleanSentenceText($ap['text']);
         }
         unset($ap);
         foreach ($filteredPool as &$fp) {
-            $fp['text'] = $cleanSentence($fp['text']);
+            $fp['text'] = Lesson::cleanSentenceText($fp['text']);
         }
         unset($fp);
 
@@ -116,7 +107,7 @@ class EntertainmentController {
 
         $questions = [];
         foreach ($selected as $idx => $q) {
-            $correctText = $cleanSentence($q['text']);
+            $correctText = Lesson::cleanSentenceText($q['text']);
 
             // Lấy 3 đáp án nhiễu (distractors) từ pool cùng cấp độ
             $distractorCandidates = array_values(array_filter($filteredPool, fn($s) => $s['text'] !== $correctText));
@@ -201,19 +192,9 @@ class EntertainmentController {
         shuffle($filteredPool);
         $selected = array_slice($filteredPool, 0, 10);
 
-        $cleanSentence = function($t) {
-            $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', (string)$t));
-            $words = preg_split('/\s+/u', $cleaned);
-            if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
-                array_shift($words);
-                $cleaned = implode(' ', $words);
-            }
-            return trim($cleaned);
-        };
-
         $puzzles = [];
         foreach ($selected as $idx => $item) {
-            $rawText = $cleanSentence($item['text']);
+            $rawText = Lesson::cleanSentenceText($item['text']);
             
             // Xử lý dấu câu kết thúc
             $lastChar = mb_substr($rawText, -1);

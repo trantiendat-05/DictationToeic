@@ -1,7 +1,7 @@
 <?php
 /**
  * Vocabulary Controller
- * Manages TOEIC vocabulary learning, flashcard practice, topic filtering and review
+ * Manages English vocabulary learning, flashcard practice, topic filtering and review
  */
 
 require_once __DIR__ . '/../services/UserService.php';
@@ -38,8 +38,8 @@ class VocabularyController {
             }
         }
 
-        $pageTitle = 'Từ Vựng Tiếng Anh - Học & Ôn Tập TOEIC';
-        $pageDescription = 'Khu vực học và ôn tập từ vựng tiếng Anh TOEIC thông dụng theo chủ đề với Flashcard tương tác, phát âm chuẩn và ví dụ câu thực tế.';
+        $pageTitle = 'Từ Vựng Tiếng Anh - Học & Ôn Tập Từ Vựng';
+        $pageDescription = 'Khu vực học và ôn tập từ vựng tiếng Anh thông dụng theo chủ đề với Flashcard tương tác, phát âm chuẩn và ví dụ câu thực tế.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/tu-vung';
 
         require __DIR__ . '/../views/vocabulary/index.php';

@@ -12,10 +12,10 @@ require __DIR__ . '/layouts/header.php';
                     <span class="hero-pill-badge">⚡ PHƯƠNG PHÁP DICTATION CHUYÊN SÂU</span>
                 </div>
                 <h1 class="landing-hero-title">
-                    Bứt Phá Điểm Số TOEIC Listening Bằng Phương Pháp Nghe Chép Chính Tả
+                    Bứt Phá Kỹ Năng Nghe Tiếng Anh Bằng Phương Pháp Nghe Chép Chính Tả
                 </h1>
                 <p class="landing-hero-desc">
-                    Học tiếng Anh chủ động qua phương pháp Dictation từng câu, từng từ. Kết hợp kho đề chuẩn ETS 2026 & 2023, thẻ từ vựng Flashcards 3D và 2 thử thách phản xạ âm thanh độc quyền giúp bạn chữa dứt điểm tình trạng "nghe mà không hiểu".
+                    Học tiếng Anh chủ động qua phương pháp Dictation từng câu, từng từ. Kết hợp kho bài luyện Series 2026 & 2023 chuẩn phòng thu, thẻ từ vựng Flashcards 3D và 2 thử thách phản xạ âm thanh độc quyền giúp bạn chữa dứt điểm tình trạng "nghe mà không hiểu".
                 </p>
                 <div class="landing-hero-actions">
                     <a href="/dang-ky" class="btn btn-primary btn-hero-cta">
@@ -34,7 +34,7 @@ require __DIR__ . '/layouts/header.php';
                             <span class="mockup-dot yellow"></span>
                             <span class="mockup-dot green"></span>
                         </div>
-                        <div class="mockup-tag-title font-mono">DICTATION ENGINE • ETS 2026 PART 1</div>
+                        <div class="mockup-tag-title font-mono">DICTATION ENGINE • SERIES 2026 PART 1</div>
                         <div class="mockup-accuracy-badge font-mono">100% CHÍNH XÁC</div>
                     </div>
                     
@@ -91,7 +91,7 @@ require __DIR__ . '/layouts/header.php';
                 <div class="landing-metrics-grid">
                     <div class="metric-item">
                         <div class="metric-num font-mono">1,000+</div>
-                        <div class="metric-label">Câu Luyện Nghe ETS 2026 & 2023</div>
+                        <div class="metric-label">Câu Luyện Nghe Series 2026 & 2023</div>
                     </div>
                     <div class="metric-item">
                         <div class="metric-num font-mono">100%</div>
@@ -129,7 +129,7 @@ require __DIR__ . '/layouts/header.php';
                     <div class="step-icon">🎧</div>
                     <h3 class="step-title">Lắng Nghe Chủ Động</h3>
                     <p class="step-desc">
-                        Lắng nghe câu audio thực tế từ đề thi TOEIC mà không có phụ đề để đôi tai tự vận động phân tích ngữ âm nguyên bản.
+                        Lắng nghe câu audio thực tế chuẩn giọng bản xứ mà không có phụ đề để đôi tai tự vận động phân tích ngữ âm nguyên bản.
                     </p>
                 </div>
 
@@ -182,9 +182,9 @@ require __DIR__ . '/layouts/header.php';
                         <span class="feature-icon-badge">🎧</span>
                     </div>
                     <h3 class="feature-title">Luyện Nghe Chép Chính Tả</h3>
-                    <div class="feature-subtitle">Kho đề thi TOEIC bản xứ cắt câu chuẩn xác 100%</div>
+                    <div class="feature-subtitle">Kho bài luyện nghe bản xứ cắt câu chuẩn xác 100%</div>
                     <p class="feature-desc">
-                        Bộ đề thi TOEIC ETS 2026 và 2023 đầy đủ Part 1 (Mô tả tranh) và Part 2 (Hỏi - Đáp). Toàn bộ audio được cắt tỉ mỉ từng câu không dính chữ cái A/B/C/D hay chỉ dẫn thừa.
+                        Bộ bài luyện nghe Series 2026 và 2023 đầy đủ Part 1 (Mô tả tranh) và Part 2 (Hỏi - Đáp). Toàn bộ audio được cắt tỉ mỉ từng câu không dính chữ cái A/B/C/D hay chỉ dẫn thừa.
                     </p>
                     <ul class="feature-bullet-list">
                         <li>✓ Chia ô nhập liệu thích ứng mọi kích cỡ màn hình</li>
@@ -204,7 +204,7 @@ require __DIR__ . '/layouts/header.php';
                         <span class="feature-icon-badge">🎴</span>
                     </div>
                     <h3 class="feature-title">Từ Vựng Flashcards 3D</h3>
-                    <div class="feature-subtitle">Ghi nhớ từ vựng trọng tâm theo 6 chủ đề TOEIC</div>
+                    <div class="feature-subtitle">Ghi nhớ từ vựng trọng tâm theo 6 chủ đề thông dụng</div>
                     <p class="feature-desc">
                         Học từ vựng công sở, kinh doanh, mua sắm, du lịch và nhà hàng. Tương tác lật thẻ 3 chiều sinh động, nghe phát âm chuẩn bản xứ, xem phiên âm IPA và câu ví dụ thực tế.
                     </p>

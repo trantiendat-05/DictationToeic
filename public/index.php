@@ -60,16 +60,7 @@ $route = $_GET['route'] ?? '';
 
 if (empty($route)) {
     if ($rawPath === '' || $rawPath === 'home') {
-        if (AuthService::check()) {
-            header('Location: /luyen-nghe');
-            exit;
-        } else {
-            $route = 'landing';
-        }
-    } elseif ($rawPath === 'luyen-nghe' || $rawPath === 'listening') {
-        $route = 'listening';
-    } elseif ($rawPath === 'landing' || $rawPath === 'trang-chu') {
-        $route = 'landing';
+        $route = 'home';
     } elseif (preg_match('#^(luyen-chep|practice)/([^/]+)$#i', $rawPath, $m)) {
         $route = 'practice';
         $slug = urldecode($m[2]);
@@ -79,7 +70,7 @@ if (empty($route)) {
             $_GET['slug'] = $slug;
         }
     } elseif (preg_match('#^(danh-muc|category)/([^/]+)$#i', $rawPath, $m)) {
-        $route = 'listening';
+        $route = 'home';
         $_GET['category_slug'] = urldecode($m[2]);
     } elseif ($rawPath === 'thong-ke' || $rawPath === 'stats') {
         $route = 'stats';
@@ -104,7 +95,7 @@ if (empty($route)) {
     } elseif ($rawPath === 'tai-khoan' || $rawPath === 'profile') {
         $route = 'profile';
     } elseif ($rawPath === 'tim-kiem' || $rawPath === 'search') {
-        $route = 'listening';
+        $route = 'home';
     } elseif (preg_match('#^audio/([^/]+)/([^/]+)$#i', $rawPath, $m)) {
         $route = 'stream-audio';
         $_GET['test'] = urldecode($m[1]);
@@ -123,11 +114,6 @@ $_GET['route'] = $route;
 // CONTROLLER DISPATCHER
 // ========================================================
 switch ($route) {
-    case 'landing':
-        (new LandingController())->index();
-        break;
-
-    case 'listening':
     case 'home':
         (new LessonController())->index();
         break;

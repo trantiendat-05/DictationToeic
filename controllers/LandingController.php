@@ -15,7 +15,7 @@ class LandingController {
         }
 
         $pageTitle = 'DictaFlow - Nền Tảng Luyện Nghe & Chép Chính Tả Tiếng Anh';
-        $pageDescription = 'Bứt phá điểm số TOEIC Listening bằng phương pháp Dictation chuyên sâu. Kết hợp Flashcards từ vựng 3D và 2 thử thách phản xạ âm thanh độc quyền.';
+        $pageDescription = 'Bứt phá kỹ năng nghe tiếng Anh bằng phương pháp Dictation chuyên sâu. Kết hợp Flashcards từ vựng 3D và 2 thử thách phản xạ âm thanh độc quyền.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
 
         require __DIR__ . '/../views/landing.php';

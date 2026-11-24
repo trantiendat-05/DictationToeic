@@ -14,10 +14,17 @@ class DictationEngine {
         const sanitizeSentence = (text) => {
             if (!text) return '';
             let s = String(text).trim();
-            // Triệt để loại bỏ tiền tố A., B., C., D. hoặc (A), [A], A:, B:, A -, B -, A), B)
-            s = s.replace(/^(?:[\(\[\{]?[A-D][\)\]\}]?[\.\:\,\-\)]?|[B-D]\b)[\s\u00A0]*/i, '').trim();
-            return s;
+            // 1. Remove bracketed option letters: (A), (B), (C), (D), [A], [B], etc.
+            s = s.replace(/^[\(\[\{]\s*[A-D]\s*[\)\]\}][\.\:\,\-\s]*/i, '');
+            // 2. Remove option letters with punctuation: A., B., C., D., A:, B:, C:, D:, A-, B-, etc.
+            s = s.replace(/^[A-D]\s*[\.\:\,\-\)][\s\u00A0]*/i, '');
+            // 3. Remove standalone B, C, D (not A, because 'A' is an article: 'A woman', 'A book')
+            s = s.replace(/^[B-D]\b[\s\u00A0\-\:]*/i, '');
+            // 4. Remove leading punctuation remnants
+            s = s.replace(/^[.\-:\s]+/i, '');
+            return s.trim();
         };
+        this.sanitizeSentence = sanitizeSentence;
         this.sentences = (config.sentences || []).map(s => {
             if (s && s.text) {
                 s.text = sanitizeSentence(s.text);
@@ -551,14 +558,13 @@ class DictationEngine {
         this.wordUnits = [];
 
         // Triệt để loại bỏ tiền tố A., B., C., D. hoặc B, C, D (giữ nguyên mạo từ 'A ')
-        let cleanSentenceText = String(sentenceText || '').trim();
-        cleanSentenceText = cleanSentenceText.replace(/^(?:[\(\[\{]?[A-D][\)\]\}]?[\.\:\,\-\)]?|[B-D]\b)[\s\u00A0]*/i, '').trim();
+        let cleanSentenceText = this.sanitizeSentence ? this.sanitizeSentence(sentenceText) : String(sentenceText || '').trim();
         const rawTokens = cleanSentenceText.split(/\s+/).filter(Boolean);
 
         // Bảo vệ 2 lớp: nếu token đầu tiên còn sót chữ cái lựa chọn (A., B., C., D., (A), (B), B, C, D...)
         if (rawTokens.length > 1) {
             const firstTok = rawTokens[0];
-            const isOptionMarker = /^(?:[\(\[\{]?[B-D][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[A][\)\]\}]?[.,?!;:\-]+)$/i.test(firstTok);
+            const isOptionMarker = /^(?:[\(\[\{]?[B-D][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[A][\)\]\}][.,?!;:\-)]*|[A][.,?!;:\-]+)$/i.test(firstTok);
             if (isOptionMarker) {
                 rawTokens.shift();
             }

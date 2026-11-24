@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const w = filteredWords[currentIndex];
         const topicObj = allTopics.find(t => t.id === w.topic_id);
-        const topicName = topicObj ? topicObj.name : 'TOEIC';
+        const topicName = topicObj ? topicObj.name : 'Từ vựng tiếng Anh';
         const isMastered = masteredWordIds.has(w.id);
 
         // Reset flip state

@@ -59,6 +59,26 @@ class Lesson {
         return $stmt->fetchAll();
     }
 
+    public static function cleanSentenceText(?string $text): string {
+        if ($text === null || $text === '') return '';
+        $s = trim($text);
+
+        // 1. Remove bracketed option letters: (A), (B), (C), (D), [A], [B], [C], [D], {A}, etc.
+        $s = preg_replace('/^[\(\[\{]\s*[A-Da-d]\s*[\)\]\}][\.\:\,\-\s]*/u', '', $s);
+
+        // 2. Remove option letters with punctuation: A., B., C., D., A:, B:, C:, D:, A-, B-, C-, D-, A), B), C), D)
+        $s = preg_replace('/^[A-Da-d]\s*[\.\:\,\-\)][\s\xC2\xA0]*/u', '', $s);
+
+        // 3. Remove standalone B, C, D (not A, because 'A' is an article: 'A woman', 'A book')
+        // e.g. "B She's holding..." -> "She's holding..."
+        $s = preg_replace('/^[B-Db-d]\b[\s\xC2\xA0\-\:]*/u', '', $s);
+
+        // 4. Also handle if there's any stray leading punctuation left like "- " or ". "
+        $s = preg_replace('/^[.\-:\s]+/u', '', $s);
+
+        return trim($s);
+    }
+
     public static function findById(int $id): ?array {
         $db = Database::getConnection();
         $stmt = $db->prepare("SELECT l.*, c.name as category_name 
@@ -71,13 +91,7 @@ class Lesson {
             $sents = json_decode($row['sentences'], true) ?? [];
             foreach ($sents as &$s) {
                 if (!empty($s['text'])) {
-                    $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', $s['text']));
-                    $words = preg_split('/\s+/u', $cleaned);
-                    if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
-                        array_shift($words);
-                        $cleaned = implode(' ', $words);
-                    }
-                    $s['text'] = $cleaned;
+                    $s['text'] = self::cleanSentenceText($s['text']);
                 }
             }
             unset($s);
@@ -126,13 +140,7 @@ class Lesson {
             $sents = json_decode($row['sentences'], true) ?? [];
             foreach ($sents as &$s) {
                 if (!empty($s['text'])) {
-                    $cleaned = trim(preg_replace('/^(?:[\(\[\{]?[A-Da-d][\)\]\}]?[\.\:\,\-\)]?|[B-Db-d]\b)[\s\xC2\xA0]*/u', '', $s['text']));
-                    $words = preg_split('/\s+/u', $cleaned);
-                    if (count($words) > 1 && preg_match('/^(?:[\(\[\{]?[B-Db-d][\)\]\}]?[.,?!;:\-)]*|[\(\[\{]?[Aa][\)\]\}]?[.,?!;:\-]+)$/u', $words[0])) {
-                        array_shift($words);
-                        $cleaned = implode(' ', $words);
-                    }
-                    $s['text'] = $cleaned;
+                    $s['text'] = self::cleanSentenceText($s['text']);
                 }
             }
             unset($s);

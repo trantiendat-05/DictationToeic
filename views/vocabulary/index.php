@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Từ Vựng Tiếng Anh - Học & Ôn Tập TOEIC';
+$pageTitle = 'Từ Vựng Tiếng Anh - Học & Ôn Tập Từ Vựng';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
@@ -9,7 +9,7 @@ require __DIR__ . '/../layouts/header.php';
         <div class="hero-tag-badge">VOCABULARY HUB</div>
         <h1 class="hero-title">Học & Ôn Tập Từ Vựng</h1>
         <p class="hero-subtitle">
-            Hệ thống từ vựng TOEIC trọng tâm phân loại theo chủ đề. Tích hợp thẻ Flashcard tương tác, phát âm chuẩn bản xứ, câu ví dụ thực tế và bài trắc nghiệm ghi nhớ nhanh.
+            Hệ thống từ vựng tiếng Anh trọng tâm phân loại theo chủ đề. Tích hợp thẻ Flashcard tương tác, phát âm chuẩn bản xứ, câu ví dụ thực tế và bài trắc nghiệm ghi nhớ nhanh.
         </p>
     </section>
 
