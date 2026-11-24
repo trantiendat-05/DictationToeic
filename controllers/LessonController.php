@@ -7,9 +7,19 @@ require_once __DIR__ . '/../models/Lesson.php';
 require_once __DIR__ . '/../models/Category.php';
 require_once __DIR__ . '/../models/PracticeRecord.php';
 require_once __DIR__ . '/../services/UserService.php';
+require_once __DIR__ . '/../services/AuthService.php';
 
 class LessonController {
     public function index(): void {
+        // YÊU CẦU ĐĂNG NHẬP ĐỂ VÀO TRANG LUYỆN NGHE
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để truy cập kho bài luyện nghe và bắt đầu học tập.';
+            $targetUrl = '/luyen-nghe' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '');
+            header('Location: /dang-nhap?redirect=' . urlencode($targetUrl));
+            exit;
+        }
+
         $level = $_GET['level'] ?? null;
         $categories = Category::getAll();
 
@@ -69,11 +79,21 @@ class LessonController {
     }
 
     public function create(): void {
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để tạo bài học mới.';
+            header('Location: /dang-nhap?redirect=' . urlencode('/tao-bai-hoc'));
+            exit;
+        }
         $categories = Category::getAll();
         require __DIR__ . '/../views/create.php';
     }
 
     public function store(): void {
+        if (!AuthService::check()) {
+            header('Location: /dang-nhap');
+            exit;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?route=create');
             exit;

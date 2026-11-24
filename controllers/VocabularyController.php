@@ -22,6 +22,14 @@ class VocabularyController {
      * Main Vocabulary Hub & Practice Page
      */
     public function index(): void {
+        // YÊU CẦU ĐĂNG NHẬP ĐỂ VÀO KHU VỰC TỪ VỰNG
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để truy cập bộ thẻ từ vựng Flashcards và lưu từ đã thuộc.';
+            header('Location: /dang-nhap?redirect=' . urlencode('/tu-vung'));
+            exit;
+        }
+
         $data = self::loadData();
         $topics = $data['topics'] ?? [];
         $words = $data['words'] ?? [];
@@ -50,6 +58,13 @@ class VocabularyController {
      */
     public function apiGetWords(): void {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để truy cập từ vựng.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         $data = self::loadData();
         $topic = $_GET['topic'] ?? 'all';
         $level = $_GET['level'] ?? 'all';

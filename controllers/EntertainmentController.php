@@ -14,6 +14,13 @@ class EntertainmentController {
      * Hub page - Overview of Entertainment module
      */
     public function hub(): void {
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để tham gia các thử thách và lưu bảng xếp hạng điểm số.';
+            header('Location: /dang-nhap?redirect=' . urlencode('/thu-thach'));
+            exit;
+        }
+
         $userId = UserService::getUserId();
         $soundStats = GameRecord::getStats($userId, 'sound_quiz');
         $puzzleStats = GameRecord::getStats($userId, 'sentence_puzzle');
@@ -30,6 +37,13 @@ class EntertainmentController {
      * Sound Quiz view
      */
     public function soundQuiz(): void {
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để chơi Sound Quiz và ghi danh bảng xếp hạng.';
+            header('Location: /dang-nhap?redirect=' . urlencode('/thu-thach/sound-quiz'));
+            exit;
+        }
+
         $userId = UserService::getUserId();
         $stats = GameRecord::getStats($userId, 'sound_quiz');
         $history = GameRecord::getRecent($userId, 'sound_quiz', 15);
@@ -45,6 +59,13 @@ class EntertainmentController {
      * Sentence Puzzle view
      */
     public function sentencePuzzle(): void {
+        if (!AuthService::check()) {
+            AuthService::init();
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để chơi Sentence Puzzle và rèn luyện ngữ pháp.';
+            header('Location: /dang-nhap?redirect=' . urlencode('/thu-thach/sentence-puzzle'));
+            exit;
+        }
+
         $userId = UserService::getUserId();
         $stats = GameRecord::getStats($userId, 'sentence_puzzle');
         $history = GameRecord::getRecent($userId, 'sentence_puzzle', 15);
@@ -62,6 +83,12 @@ class EntertainmentController {
      */
     public function getSoundQuizData(): void {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để tham gia thử thách.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
 
         $level = strtolower($_GET['level'] ?? 'easy');
         if (!in_array($level, ['easy', 'medium', 'hard'])) {
@@ -162,6 +189,12 @@ class EntertainmentController {
     public function getSentencePuzzleData(): void {
         header('Content-Type: application/json; charset=utf-8');
 
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để tham gia thử thách.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         $level = strtolower($_GET['level'] ?? 'easy');
         if (!in_array($level, ['easy', 'medium', 'hard'])) {
             $level = 'easy';
@@ -241,6 +274,12 @@ class EntertainmentController {
     public function saveRecord(): void {
         header('Content-Type: application/json; charset=utf-8');
 
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập để lưu kết quả.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             echo json_encode(['success' => false, 'message' => 'Method not allowed']);
@@ -291,6 +330,12 @@ class EntertainmentController {
      */
     public function getHistory(): void {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!AuthService::check()) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'require_login' => true, 'message' => 'Vui lòng đăng nhập.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
 
         $userId = UserService::getUserId();
         $gameType = $_GET['game_type'] ?? null;
