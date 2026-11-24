@@ -91,9 +91,6 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <li><a href="/tu-vung" class="nav-link <?= $isNavVocab ? 'active' : '' ?>" data-nav="vocabulary">Từ vựng</a></li>
                         <li><a href="/thu-thach" class="nav-link <?= $isNavChallenge ? 'active' : '' ?>" data-nav="challenge">Thử thách</a></li>
                         <li><a href="/thong-ke" class="nav-link <?= $isNavStats ? 'active' : '' ?>" data-nav="stats">Tiến độ & Thống kê</a></li>
-                        <?php if ($currentUser): ?>
-                            <li><a href="/tai-khoan" class="nav-link <?= $isNavProfile ? 'active' : '' ?>" data-nav="profile">Tài khoản</a></li>
-                        <?php endif; ?>
                     </ul>
                 <?php endif; ?>
 
@@ -212,14 +209,6 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             <span>Tiến độ & Thống kê</span>
                         </a>
                     </li>
-                    <?php if ($currentUser): ?>
-                    <li>
-                        <a href="/tai-khoan" class="mobile-nav-item <?= $isNavProfile ? 'active' : '' ?>" data-nav="profile">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            <span>Tài khoản</span>
-                        </a>
-                    </li>
-                    <?php endif; ?>
                 <?php endif; ?>
                 <li class="mobile-nav-divider"></li>
                 <?php if ($currentUser): ?>
@@ -484,8 +473,6 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 activeKey = 'challenge';
             } else if (rawPath.startsWith('thong-ke') || rawPath.startsWith('stats')) {
                 activeKey = 'stats';
-            } else if (rawPath.startsWith('tai-khoan') || rawPath.startsWith('profile')) {
-                activeKey = 'profile';
             }
 
             document.querySelectorAll('.desktop-nav .nav-link').forEach(link => {
