@@ -365,7 +365,7 @@ SQL;
                 $mysqlDb->exec("CREATE TABLE IF NOT EXISTS sys_migrations (name VARCHAR(100) PRIMARY KEY, applied_at DATETIME)");
                 $needsUpdate = false;
 
-                $chkMig = $mysqlDb->query("SELECT COUNT(*) FROM sys_migrations WHERE name = 'v_2023_clean_audio_and_text_v3'");
+                $chkMig = $mysqlDb->query("SELECT COUNT(*) FROM sys_migrations WHERE name = 'v_2023_clean_audio_and_text_v4'");
                 if ($chkMig && (int)$chkMig->fetchColumn() === 0) {
                     $needsUpdate = true;
                 } else {
@@ -403,7 +403,7 @@ SQL;
                             $mysqlDb->exec($sqlContent);
                         }
                     }
-                    $mysqlDb->exec("INSERT INTO sys_migrations (name, applied_at) VALUES ('v_2023_clean_audio_and_text_v3', NOW()) ON DUPLICATE KEY UPDATE applied_at = NOW()");
+                    $mysqlDb->exec("INSERT INTO sys_migrations (name, applied_at) VALUES ('v_2023_clean_audio_and_text_v4', NOW()) ON DUPLICATE KEY UPDATE applied_at = NOW()");
                 }
             }
         } catch (Exception $e) {
