@@ -5,7 +5,6 @@ import json
 import time
 import glob
 import shutil
-import sqlite3
 import subprocess
 import urllib.request
 import urllib.parse
@@ -429,27 +428,7 @@ def sql_escape(val):
     return "'" + str(val).replace("\\", "\\\\").replace("'", "''") + "'"
 
 def update_all_databases(all_2023_lessons):
-    print("\n==================== UPDATING ALL DATABASES ====================", flush=True)
-
-    sqlite_path = os.path.join(DATA_DIR, "dictation.sqlite")
-    if os.path.exists(sqlite_path):
-        conn = sqlite3.connect(sqlite_path)
-        cur = conn.cursor()
-        cur.execute("UPDATE categories SET name = '2026', slug = 'series-2026', description = 'Bộ luyện nghe Tiếng Anh Series 2026 Listening Part 1 & Part 2 giọng chuẩn bản xứ' WHERE id = 1")
-        cur.execute("INSERT OR REPLACE INTO categories (id, name, slug, description) VALUES (2, '2023', 'series-2023', 'Bộ luyện nghe Tiếng Anh Series 2023 Listening Part 1 & Part 2 giọng chuẩn bản xứ')")
-        cur.execute("DELETE FROM lessons WHERE category_id = 2")
-        for l in all_2023_lessons:
-            cur.execute("""
-                INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP)
-            """, (
-                l['id'], l['category_id'], l['title'], l['slug'], l['level'],
-                l['description'], l['content'], json.dumps(l['sentences'], ensure_ascii=False),
-                l['audio_source'], l['audio_url'], l['total_words']
-            ))
-        conn.commit()
-        conn.close()
-        print(f"  [SQLite] Updated dictation.sqlite with {len(all_2023_lessons)} lessons.")
+    print("\n==================== UPDATING MYSQL & SCHEMA ====================", flush=True)
 
     ets_sql_path = os.path.join(DATA_DIR, "ets_2023.sql")
     with open(ets_sql_path, "w", encoding="utf-8") as f:
@@ -464,129 +443,9 @@ def update_all_databases(all_2023_lessons):
                     f"ON DUPLICATE KEY UPDATE title=VALUES(title), slug=VALUES(slug), description=VALUES(description), content=VALUES(content), sentences=VALUES(sentences), total_words=VALUES(total_words);\n")
     print(f"  [MySQL] Generated {ets_sql_path}")
 
-    for fname in ["ets_2023_lessons.json", "ets_2023_lessons_clean.json"]:
-        with open(os.path.join(DATA_DIR, fname), "w", encoding="utf-8") as f:
-            json.dump(all_2023_lessons, f, indent=2, ensure_ascii=False)
-    print(f"  [JSON] Updated ets_2023_lessons.json and ets_2023_lessons_clean.json")
-
-    schema_sql_path = os.path.join(DATA_DIR, "mysql_schema.sql")
-    if os.path.exists(sqlite_path):
-        conn = sqlite3.connect(sqlite_path)
-        conn.row_factory = sqlite3.Row
-        cur = conn.cursor()
-        cats = cur.execute("SELECT * FROM categories ORDER BY id").fetchall()
-        lessons = cur.execute("SELECT * FROM lessons ORDER BY id").fetchall()
-        conn.close()
-
-        with open(schema_sql_path, "w", encoding="utf-8") as f:
-            f.write("-- =====================================================\n")
-            f.write("-- DICTAFLOW - FULL PRODUCTION MYSQL SCHEMA & SEED\n")
-            f.write("-- Generated for Dedicated MySQL Engine\n")
-            f.write("-- =====================================================\n\n")
-            f.write("SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n\n")
-            f.write("""CREATE TABLE IF NOT EXISTS categories (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    slug VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS lessons (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    category_id INT NULL,
-    title VARCHAR(255) NOT NULL,
-    slug VARCHAR(255) NOT NULL UNIQUE,
-    level VARCHAR(20) NOT NULL DEFAULT 'B1',
-    description TEXT,
-    content MEDIUMTEXT NOT NULL,
-    sentences MEDIUMTEXT NOT NULL,
-    audio_source VARCHAR(20) DEFAULT 'audio_file',
-    audio_url VARCHAR(500),
-    total_words INT DEFAULT 0,
-    views_count INT DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_category (category_id),
-    INDEX idx_slug (slug),
-    INDEX idx_level (level)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(100) NULL,
-    password VARCHAR(255) NOT NULL,
-    name VARCHAR(100) NOT NULL DEFAULT '',
-    role VARCHAR(20) NOT NULL DEFAULT 'user',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS user_progress (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(64) NOT NULL,
-    lesson_id INT NOT NULL,
-    current_index INT NOT NULL DEFAULT 0,
-    total_sentences INT NOT NULL DEFAULT 0,
-    completed_sentences INT NOT NULL DEFAULT 0,
-    user_answers LONGTEXT,
-    sentence_results LONGTEXT,
-    is_finished TINYINT(1) NOT NULL DEFAULT 0,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uk_user_lesson (user_id, lesson_id),
-    INDEX idx_user_id (user_id),
-    INDEX idx_lesson_id (lesson_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS practice_records (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(64) NOT NULL,
-    lesson_id INT NOT NULL,
-    mode VARCHAR(50) DEFAULT 'word_boxes',
-    accuracy_rate FLOAT DEFAULT 0,
-    correct_words INT DEFAULT 0,
-    incorrect_words INT DEFAULT 0,
-    missing_words INT DEFAULT 0,
-    time_spent_seconds INT DEFAULT 0,
-    user_transcript LONGTEXT,
-    completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_pr_user (user_id),
-    INDEX idx_pr_lesson (lesson_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS game_records (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(64) NOT NULL,
-    game_type VARCHAR(30) NOT NULL,
-    level VARCHAR(20) NOT NULL DEFAULT 'easy',
-    score INT NOT NULL DEFAULT 0,
-    total_questions INT NOT NULL DEFAULT 10,
-    correct_answers INT NOT NULL DEFAULT 0,
-    wrong_answers INT NOT NULL DEFAULT 0,
-    accuracy_rate FLOAT NOT NULL DEFAULT 0.0,
-    time_spent_seconds INT NOT NULL DEFAULT 0,
-    details_json LONGTEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_gr_user (user_id),
-    INDEX idx_gr_game (game_type)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            f.write("""CREATE TABLE IF NOT EXISTS support_messages (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    sender_id INT NOT NULL,
-    sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
-    message TEXT NOT NULL,
-    is_read TINYINT DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    read_at DATETIME NULL,
-    INDEX idx_user_id (user_id),
-    INDEX idx_sender_role_read (sender_role, is_read),
-    INDEX idx_created_at (created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n""")
-            for cat in cats:
-                f.write(f"INSERT INTO categories (id, name, slug, description) VALUES ({cat['id']}, {sql_escape(cat['name'])}, {sql_escape(cat['slug'])}, {sql_escape(cat['description'])}) ON DUPLICATE KEY UPDATE name=VALUES(name), slug=VALUES(slug), description=VALUES(description);\n")
-            f.write("\n")
-            for les in lessons:
-                f.write(f"INSERT INTO lessons (id, category_id, title, slug, level, description, content, sentences, audio_source, audio_url, total_words, views_count, created_at) VALUES ("
-                        f"{les['id']}, {les['category_id']}, {sql_escape(les['title'])}, {sql_escape(les['slug'])}, {sql_escape(les['level'])}, "
-                        f"{sql_escape(les['description'])}, {sql_escape(les['content'])}, {sql_escape(les['sentences'])}, "
-                        f"{sql_escape(les['audio_source'])}, {sql_escape(les['audio_url'])}, {les['total_words']}, 0, NOW()) "
-                        f"ON DUPLICATE KEY UPDATE title=VALUES(title), slug=VALUES(slug), description=VALUES(description), content=VALUES(content), sentences=VALUES(sentences), total_words=VALUES(total_words);\n")
-            f.write("\nSET FOREIGN_KEY_CHECKS = 1;\n")
-        print(f"  [MySQL] Generated {schema_sql_path}")
+    with open(os.path.join(DATA_DIR, "ets_2023_lessons_clean.json"), "w", encoding="utf-8") as f:
+        json.dump(all_2023_lessons, f, indent=2, ensure_ascii=False)
+    print(f"  [JSON] Updated ets_2023_lessons_clean.json")
 
     # Apply directly to local MySQL
     try:

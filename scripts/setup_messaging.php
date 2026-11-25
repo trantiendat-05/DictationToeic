@@ -48,32 +48,4 @@ try {
     echo "  [MySQL Error]: " . $e->getMessage() . "\n";
 }
 
-// 2. SQLite
-try {
-    $sqlitePath = __DIR__ . '/../data/dictation.sqlite';
-    if (file_exists($sqlitePath)) {
-        $sqlite = new PDO('sqlite:' . $sqlitePath);
-        $sqlite->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        
-        $sqlLite = "CREATE TABLE IF NOT EXISTS support_messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            sender_id INTEGER NOT NULL,
-            sender_role TEXT NOT NULL DEFAULT 'user',
-            message TEXT NOT NULL,
-            is_read INTEGER NOT NULL DEFAULT 0,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            read_at DATETIME NULL
-        );
-        CREATE INDEX IF NOT EXISTS idx_msg_user_id ON support_messages (user_id);
-        CREATE INDEX IF NOT EXISTS idx_msg_sender_id ON support_messages (sender_id);
-        CREATE INDEX IF NOT EXISTS idx_msg_is_read ON support_messages (is_read);
-        ";
-        $sqlite->exec($sqlLite);
-        echo "  [SQLite] support_messages table created/verified in dictation.sqlite.\n";
-    }
-} catch (Exception $e) {
-    echo "  [SQLite Error]: " . $e->getMessage() . "\n";
-}
-
 echo "Messaging setup completed successfully.\n";

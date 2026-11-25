@@ -1,7 +1,7 @@
 <?php
 /**
  * User Progress Model
- * Stores per-sentence in-progress state for each user and lesson in MySQL / SQLite
+ * Stores per-sentence in-progress state for each user and lesson in MySQL
  */
 
 require_once __DIR__ . '/../config/database.php';

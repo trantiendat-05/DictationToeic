@@ -18,34 +18,19 @@ class SupportMessage {
         if (self::$tableEnsured && !$force) return;
         try {
             $db = Database::getConnection();
-            $driver = Database::getDriver();
-            if ($driver === 'sqlite') {
-                $db->exec("CREATE TABLE IF NOT EXISTS support_messages (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_id INTEGER NOT NULL,
-                    sender_id INTEGER NOT NULL,
-                    sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
-                    message TEXT NOT NULL,
-                    is_read INTEGER DEFAULT 0,
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    read_at DATETIME NULL
-                )");
-                $db->exec("CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, sender_role, is_read)");
-            } else {
-                $db->exec("CREATE TABLE IF NOT EXISTS support_messages (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    user_id INT NOT NULL,
-                    sender_id INT NOT NULL,
-                    sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
-                    message TEXT NOT NULL,
-                    is_read TINYINT DEFAULT 0,
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    read_at DATETIME NULL,
-                    INDEX idx_user_id (user_id),
-                    INDEX idx_sender_role_read (sender_role, is_read),
-                    INDEX idx_created_at (created_at)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            }
+            $db->exec("CREATE TABLE IF NOT EXISTS support_messages (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                sender_id INT NOT NULL,
+                sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
+                message TEXT NOT NULL,
+                is_read TINYINT DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                read_at DATETIME NULL,
+                INDEX idx_user_id (user_id),
+                INDEX idx_sender_role_read (sender_role, is_read),
+                INDEX idx_created_at (created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
             self::$tableEnsured = true;
         } catch (Throwable $e) {
             error_log("SupportMessage::ensureTableExists failed: " . $e->getMessage());

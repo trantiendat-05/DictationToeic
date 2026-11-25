@@ -26,15 +26,11 @@ Thumbs.db
 # Logs
 *.log
 
-# 2023 raw tests folder
+# 2023 raw tests folder & unused raw audio sources
 2023/
+AUDIO/Test */
 temp*
-data/cache_2023/
-data/cache_2023_words/
-data/ets_2023_lessons.json
 data/ets_2023_lessons_clean.json
-data/test01_p1_words.json
-data/test01_p2_words.json
 
 
 

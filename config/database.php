@@ -192,53 +192,8 @@ class Database {
         }
 
         if (!$connected) {
-            // Local SQLite fallback nếu máy local chưa bật MySQL và không chạy trên Railway
-            $isRailway = !empty(self::getEnv('RAILWAY_ENVIRONMENT')) || !empty(self::getEnv('MYSQL_URL')) || !empty(self::getEnv('MYSQLHOST'));
-            $sqlitePath = realpath(__DIR__ . '/../data/dictation.sqlite');
-            if (!$isRailway && $sqlitePath && file_exists($sqlitePath)) {
-                try {
-                    $pdo = new PDO("sqlite:" . $sqlitePath, null, null, [
-                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-                    ]);
-                    self::$instance = $pdo;
-                    self::$driver = 'sqlite';
-                    self::$connectionInfo['host'] = 'localhost (SQLite Local)';
-                    self::ensureSQLiteSchema(self::$instance);
-                    return;
-                } catch (Throwable $sqle) {}
-            }
             self::renderConnectionError($host, $port, $dbName, $user, self::$lastError ?: ($lastException ? $lastException->getMessage() : 'Unknown error'));
         }
-    }
-
-    public static function ensureSQLiteSchema(PDO $db): void {
-        $db->exec("CREATE TABLE IF NOT EXISTS game_records (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id VARCHAR(64) NOT NULL,
-            game_type VARCHAR(30) NOT NULL,
-            level VARCHAR(20) NOT NULL DEFAULT 'easy',
-            score INTEGER NOT NULL DEFAULT 0,
-            total_questions INTEGER NOT NULL DEFAULT 10,
-            correct_answers INTEGER NOT NULL DEFAULT 0,
-            wrong_answers INTEGER NOT NULL DEFAULT 0,
-            accuracy_rate REAL NOT NULL DEFAULT 0.00,
-            time_spent_seconds INTEGER NOT NULL DEFAULT 0,
-            details_json TEXT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )");
-        $db->exec("CREATE INDEX IF NOT EXISTS idx_game_records_user ON game_records(user_id, game_type, created_at)");
-        $db->exec("CREATE TABLE IF NOT EXISTS support_messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            sender_id INTEGER NOT NULL,
-            sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
-            message TEXT NOT NULL,
-            is_read INTEGER DEFAULT 0,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            read_at DATETIME NULL
-        )");
-        $db->exec("CREATE INDEX IF NOT EXISTS idx_support_user ON support_messages(user_id, sender_role, is_read)");
     }
 
     public static function ensureMySQLSchema(PDO $db): void {

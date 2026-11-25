@@ -82,9 +82,10 @@ E:\ai\
 ├── AUDIO/                    # Kho audio đề thi thật từ Test 1 đến Test 10
 ├── AUDIO_CLIPS/              # Các đoạn audio cắt nhỏ theo từng câu
 ├── config/
-│   └── database.php          # Cấu hình kết nối cơ sở dữ liệu SQLite
+│   └── database.php          # Cấu hình kết nối cơ sở dữ liệu MySQL (Engine chính thức)
 ├── data/
-│   └── dictation.sqlite      # Cơ sở dữ liệu SQLite lưu trữ bài học & lịch sử
+│   ├── mysql_schema.sql      # Schema và dữ liệu seed đầy đủ cho MySQL
+│   └── ets_2023.sql          # Seed bài luyện Series 2023 cho MySQL
 ├── controllers/
 │   ├── AudioStreamer.php     # Endpoint stream audio hỗ trợ tua/lùi nhanh (Range HTTP)
 │   ├── LessonController.php   # Quản lý danh sách, chi tiết & tạo bài học mới
@@ -106,7 +107,7 @@ E:\ai\
 │   ├── create.php            # Giao diện tự tạo bài học từ văn bản bất kỳ
 │   └── stats.php             # Lịch sử tiến độ & bảng thống kê
 ├── Dockerfile                # File cấu hình container Docker
-├── import_toeic_audio.py     # Script AI Whisper trích xuất & làm sạch audio
+├── bin/rebuild_2023_perfect.py # Script AI Whisper tách & đồng bộ audio 2023
 ├── run.bat                   # File khởi chạy 1-click (tự mở trình duyệt)
 └── README.md
 ```
