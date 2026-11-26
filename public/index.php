@@ -14,9 +14,10 @@ if (php_sapi_name() === 'cli-server') {
     }
 }
 
-// Error handling in development
+// Error handling & Vietnam timezone
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
+date_default_timezone_set('Asia/Ho_Chi_Minh');
 
 // Autoload config, models, services & controllers
 require_once __DIR__ . '/../config/database.php';

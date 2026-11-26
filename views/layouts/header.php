@@ -348,7 +348,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             </div>
                             <form id="formAdminModalSend" class="chat-input-form" style="display:none;">
                                 <div class="chat-input-wrapper">
-                                    <textarea id="adminModalInputText" class="chat-textarea" placeholder="Nhập nội dung phản hồi cho học viên... (Ctrl+Enter để gửi)" rows="1" required></textarea>
+                                    <textarea id="adminModalInputText" class="chat-textarea" placeholder="Nhập nội dung phản hồi cho học viên..." rows="1" required></textarea>
                                     <button type="submit" class="btn-chat-submit" id="btnAdminModalSubmit" disabled>
                                         <span>Gửi Phản Hồi</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -365,7 +365,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         </div>
                         <form id="formUserModalSend" class="chat-input-form">
                             <div class="chat-input-wrapper">
-                                <textarea id="userModalInputText" class="chat-textarea" placeholder="Nhập câu hỏi hoặc nội dung cần hỗ trợ... (Ctrl+Enter để gửi)" rows="1" required></textarea>
+                                <textarea id="userModalInputText" class="chat-textarea" placeholder="Nhập câu hỏi hoặc nội dung cần hỗ trợ..." rows="1" required></textarea>
                                 <button type="submit" class="btn-chat-submit" id="btnUserModalSubmit" disabled>
                                     <span>Gửi Tin Nhắn</span>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -568,15 +568,32 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             });
         }
 
+        function parseChatDate(dateStr) {
+            if (!dateStr) return new Date();
+            const raw = String(dateStr).trim();
+            if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(raw)) {
+                return new Date(raw.replace(' ', 'T') + '+07:00');
+            }
+            const parsed = new Date(raw.replace(/-/g, '/'));
+            return isNaN(parsed.getTime()) ? new Date() : parsed;
+        }
+
+        function formatChatBubbleTime(dateStr) {
+            return parseChatDate(dateStr).toLocaleTimeString('vi-VN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: 'Asia/Ho_Chi_Minh'
+            });
+        }
+
         function formatChatListTime(dateStr) {
             if (!dateStr) return '';
-            const d = new Date(dateStr.replace(/-/g, '/'));
+            const d = parseChatDate(dateStr);
             if (isNaN(d.getTime())) return '';
-            const now = new Date();
-            const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-            return isToday
-                ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                : d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+            const fmt = (opt) => new Intl.DateTimeFormat('vi-VN', { ...opt, timeZone: 'Asia/Ho_Chi_Minh' }).format(d);
+            const nowKey = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+            const dateKey = fmt({ day: '2-digit', month: '2-digit', year: 'numeric' });
+            return (dateKey === nowKey) ? fmt({ hour: '2-digit', minute: '2-digit' }) : fmt({ day: '2-digit', month: '2-digit' });
         }
 
         function autoResizeChatTextarea(el) {
@@ -763,7 +780,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 const row = document.createElement('div');
                 row.className = `chat-message-row ${isUser ? 'row-sent' : 'row-received'}`;
                 row.setAttribute('data-msg-id', msg.id);
-                const timeStr = new Date(msg.created_at.replace(/-/g, '/')).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+                const timeStr = formatChatBubbleTime(msg.created_at);
                 const statusHtml = isUser ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Admin đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
 
                 row.innerHTML = `
@@ -815,7 +832,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             <div class="chat-bubble bubble-user-sent">
                                 <div class="bubble-header">
                                     <span class="bubble-sender">Bạn</span>
-                                    <span class="bubble-time">${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</span>
+                                    <span class="bubble-time">${formatChatBubbleTime(data.message.created_at)}</span>
                                 </div>
                                 <div class="bubble-body">${escapeChatHtml(data.message.message)}</div>
                                 <div class="bubble-status"><span class="status-sent">Đã gửi</span></div>
@@ -996,7 +1013,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 const row = document.createElement('div');
                 row.className = `chat-message-row ${isAdmin ? 'row-sent' : 'row-received'}`;
                 row.setAttribute('data-msg-id', msg.id);
-                const timeStr = new Date(msg.created_at.replace(/-/g, '/')).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+                const timeStr = formatChatBubbleTime(msg.created_at);
                 const statusHtml = isAdmin ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Học viên đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
 
                 row.innerHTML = `
@@ -1049,7 +1066,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             <div class="chat-bubble bubble-admin-sent">
                                 <div class="bubble-header">
                                     <span class="bubble-sender">Bạn (Admin)</span>
-                                    <span class="bubble-time">${new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</span>
+                                    <span class="bubble-time">${formatChatBubbleTime(data.message.created_at)}</span>
                                 </div>
                                 <div class="bubble-body">${escapeChatHtml(data.message.message)}</div>
                                 <div class="bubble-status"><span class="status-sent">Đã gửi</span></div>

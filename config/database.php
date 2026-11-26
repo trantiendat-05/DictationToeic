@@ -151,6 +151,7 @@ class Database {
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_TIMEOUT => 5
                 ]);
+                try { $pdo->exec("SET time_zone = '+07:00'"); } catch (Throwable $tzEx) {}
                 self::$instance = $pdo;
                 self::$driver = 'mysql';
                 self::$connectionInfo['host'] = $currentHost;
@@ -176,6 +177,7 @@ class Database {
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
                     ]);
+                    try { $pdo->exec("SET time_zone = '+07:00'"); } catch (Throwable $tzEx) {}
                     self::$instance = $pdo;
                     self::$driver = 'mysql';
                     self::$connectionInfo['host'] = $currentHost;
