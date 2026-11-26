@@ -131,6 +131,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
                 <!-- Mobile Hamburger Toggle Button -->
                 <button type="button" class="btn-mobile-menu-toggle" id="btnMobileMenuToggle" aria-label="Mở Menu Điều Hướng">
+                    <span class="mobile-toggle-unread-dot" id="mobileToggleUnreadDot" style="display:none;" aria-hidden="true"></span>
                     <svg class="icon-hamburger" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="12" x2="21" y2="12"></line>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -346,6 +347,9 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                                     <p style="margin-top:8px;">Chọn một học viên bên trái để xem hội thoại và trả lời.</p>
                                 </div>
                             </div>
+                            <button type="button" class="chat-jump-bottom-btn" id="btnAdminNewMsgJump" style="display:none;">
+                                <span>↓ Có tin nhắn mới</span>
+                            </button>
                             <form id="formAdminModalSend" class="chat-input-form" style="display:none;">
                                 <div class="chat-input-wrapper">
                                     <textarea id="adminModalInputText" class="chat-textarea" placeholder="Nhập nội dung phản hồi cho học viên..." rows="1" required></textarea>
@@ -363,6 +367,9 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <div class="chat-messages-container" id="userModalChatMessages">
                             <div class="loading-state-chat">Đang tải tin nhắn...</div>
                         </div>
+                        <button type="button" class="chat-jump-bottom-btn" id="btnUserNewMsgJump" style="display:none;">
+                            <span>↓ Có tin nhắn mới</span>
+                        </button>
                         <form id="formUserModalSend" class="chat-input-form">
                             <div class="chat-input-wrapper">
                                 <textarea id="userModalInputText" class="chat-textarea" placeholder="Nhập câu hỏi hoặc nội dung cần hỗ trợ..." rows="1" required></textarea>
@@ -374,6 +381,17 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         </form>
                     </div>
                 <?php endif; ?>
+            </div>
+
+            <!-- Toast Thông Báo Tin Nhắn Mới -->
+            <div class="chat-toast-banner" id="chatToastBanner" style="display:none;" role="status" aria-live="polite">
+                <div class="chat-toast-indicator"></div>
+                <div class="chat-toast-body" id="chatToastBody">
+                    <div class="chat-toast-title" id="chatToastTitle">Tin nhắn mới</div>
+                    <div class="chat-toast-text" id="chatToastText">Bạn có tin nhắn mới.</div>
+                </div>
+                <button type="button" class="chat-toast-action" id="btnChatToastOpen">Xem</button>
+                <button type="button" class="chat-toast-close" id="btnChatToastClose" aria-label="Đóng thông báo">✕</button>
             </div>
         <?php endif; ?>
     </header>
@@ -540,16 +558,90 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         const btnOpenChat = document.getElementById('btnOpenSupportChat');
         const btnMobileOpenChat = document.getElementById('btnMobileOpenSupportChat');
         const btnCloseChat = document.getElementById('btnCloseSupportChatModal');
+        const btnUserDropdownEl = document.getElementById('btnUserDropdown');
         const headerUnreadDot = document.getElementById('headerUnreadDot');
+        const mobileToggleUnreadDot = document.getElementById('mobileToggleUnreadDot');
         const dropdownChatUnread = document.getElementById('dropdownChatUnread');
         const mobileChatUnread = document.getElementById('mobileChatUnread');
         const modalChatStatusPill = document.getElementById('modalChatStatusPill');
+        const chatToastBanner = document.getElementById('chatToastBanner');
+        const chatToastTitle = document.getElementById('chatToastTitle');
+        const chatToastText = document.getElementById('chatToastText');
+        const chatToastBody = document.getElementById('chatToastBody');
+        const btnChatToastOpen = document.getElementById('btnChatToastOpen');
+        const btnChatToastClose = document.getElementById('btnChatToastClose');
+        const btnUserNewMsgJump = document.getElementById('btnUserNewMsgJump');
+        const btnAdminNewMsgJump = document.getElementById('btnAdminNewMsgJump');
 
+        const baseDocumentTitle = document.title;
         let activeAdminUserId = null;
         let activeAdminUserName = '';
         let isChatModalOpen = false;
         let lastUserRenderSig = '';
         let lastAdminRenderSig = '';
+        let seenUserMsgIds = new Set();
+        let seenAdminMsgIds = new Set();
+        let lastKnownUnreadCount = 0;
+        let lastNotifiedMsgKey = '';
+        let hasCompletedInitialPoll = false;
+        let toastDismissTimer = null;
+        let toastTargetUserId = null;
+        let toastTargetUsername = '';
+
+        function playChatNotificationChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.24);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        function hideChatToast() {
+            if (chatToastBanner) chatToastBanner.style.display = 'none';
+            if (toastDismissTimer) {
+                clearTimeout(toastDismissTimer);
+                toastDismissTimer = null;
+            }
+        }
+
+        function showChatToast(title, snippet, targetUserId = null, targetUsername = '') {
+            if (!chatToastBanner) return;
+            toastTargetUserId = targetUserId;
+            toastTargetUsername = targetUsername;
+            if (chatToastTitle) chatToastTitle.textContent = title || 'Tin nhắn mới';
+            if (chatToastText) chatToastText.textContent = snippet || 'Nhấn để xem chi tiết hội thoại.';
+            chatToastBanner.style.display = 'flex';
+            if (toastDismissTimer) clearTimeout(toastDismissTimer);
+            toastDismissTimer = setTimeout(hideChatToast, 6500);
+        }
+
+        function openChatFromToast() {
+            const uid = toastTargetUserId;
+            const uname = toastTargetUsername;
+            hideChatToast();
+            openSupportChatModal();
+            if (isCurrentAdmin && uid) {
+                setTimeout(() => selectAdminUser(uid, uname || ('user_' + uid), true), 120);
+            }
+        }
+
+        if (btnChatToastOpen) btnChatToastOpen.addEventListener('click', openChatFromToast);
+        if (chatToastBody) chatToastBody.addEventListener('click', openChatFromToast);
+        if (btnChatToastClose) btnChatToastClose.addEventListener('click', hideChatToast);
 
         function getMessagesSignature(messages) {
             if (!Array.isArray(messages)) return '';
@@ -633,8 +725,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
         function updateUnreadBadges(count) {
             const num = parseInt(count) || 0;
+            lastKnownUnreadCount = num;
             if (num > 0) {
+                if (btnUserDropdownEl) btnUserDropdownEl.classList.add('has-unread-alert');
                 if (headerUnreadDot) headerUnreadDot.style.display = 'inline-block';
+                if (mobileToggleUnreadDot) mobileToggleUnreadDot.style.display = 'block';
+                if (btnOpenChat) btnOpenChat.classList.add('has-unread-row');
+                if (btnMobileOpenChat) btnMobileOpenChat.classList.add('has-unread-row');
                 if (dropdownChatUnread) {
                     dropdownChatUnread.textContent = num;
                     dropdownChatUnread.style.display = 'inline-block';
@@ -647,14 +744,20 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     modalChatStatusPill.className = 'chat-status-pill pill-unread';
                     modalChatStatusPill.textContent = isCurrentAdmin ? (num + ' tin chưa đọc') : (num + ' phản hồi mới');
                 }
+                document.title = `(${num}) Tin nhắn mới • ${baseDocumentTitle}`;
             } else {
+                if (btnUserDropdownEl) btnUserDropdownEl.classList.remove('has-unread-alert');
                 if (headerUnreadDot) headerUnreadDot.style.display = 'none';
+                if (mobileToggleUnreadDot) mobileToggleUnreadDot.style.display = 'none';
+                if (btnOpenChat) btnOpenChat.classList.remove('has-unread-row');
+                if (btnMobileOpenChat) btnMobileOpenChat.classList.remove('has-unread-row');
                 if (dropdownChatUnread) dropdownChatUnread.style.display = 'none';
                 if (mobileChatUnread) mobileChatUnread.style.display = 'none';
                 if (modalChatStatusPill) {
                     modalChatStatusPill.className = 'chat-status-pill pill-all-read';
                     modalChatStatusPill.textContent = isCurrentAdmin ? 'Tất cả đã đọc' : 'Hỗ trợ trực tiếp';
                 }
+                document.title = baseDocumentTitle;
             }
         }
 
@@ -755,6 +858,16 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             }
         }
 
+        if (userChatBox && btnUserNewMsgJump) {
+            btnUserNewMsgJump.addEventListener('click', () => {
+                btnUserNewMsgJump.style.display = 'none';
+                scrollChatToBottom(userChatBox);
+            });
+            userChatBox.addEventListener('scroll', () => {
+                if (isNearChatBottom(userChatBox)) btnUserNewMsgJump.style.display = 'none';
+            });
+        }
+
         function renderUserMessages(messages, forceScroll = false) {
             if (!userChatBox) return;
             const sig = getMessagesSignature(messages);
@@ -762,10 +875,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 return;
             }
             const shouldScroll = forceScroll || isNearChatBottom(userChatBox);
+            const hasPreviousRender = seenUserMsgIds.size > 0;
+            let hasNewIncoming = false;
             lastUserRenderSig = sig;
 
             userChatBox.innerHTML = '';
             if (messages.length === 0) {
+                if (btnUserNewMsgJump) btnUserNewMsgJump.style.display = 'none';
                 userChatBox.innerHTML = `
                     <div class="empty-chat-state">
                         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -777,6 +893,11 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
             messages.forEach(msg => {
                 const isUser = (msg.sender_role === 'user');
+                const msgIdStr = String(msg.id);
+                const isNewArrival = hasPreviousRender && !seenUserMsgIds.has(msgIdStr) && !isUser;
+                if (isNewArrival) hasNewIncoming = true;
+                seenUserMsgIds.add(msgIdStr);
+
                 const row = document.createElement('div');
                 row.className = `chat-message-row ${isUser ? 'row-sent' : 'row-received'}`;
                 row.setAttribute('data-msg-id', msg.id);
@@ -784,7 +905,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 const statusHtml = isUser ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Admin đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
 
                 row.innerHTML = `
-                    <div class="chat-bubble ${isUser ? 'bubble-user-sent' : 'bubble-admin-received'}">
+                    <div class="chat-bubble ${isUser ? 'bubble-user-sent' : 'bubble-admin-received'} ${isNewArrival ? 'is-new-arrival' : ''}">
                         <div class="bubble-header">
                             <span class="bubble-sender">${isUser ? 'Bạn' : 'Quản Trị Viên'}</span>
                             <span class="bubble-time">${timeStr}</span>
@@ -795,7 +916,15 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 `;
                 userChatBox.appendChild(row);
             });
-            if (shouldScroll) scrollChatToBottom(userChatBox);
+            if (hasNewIncoming) {
+                playChatNotificationChime();
+            }
+            if (shouldScroll) {
+                if (btnUserNewMsgJump) btnUserNewMsgJump.style.display = 'none';
+                scrollChatToBottom(userChatBox);
+            } else if (hasNewIncoming && btnUserNewMsgJump) {
+                btnUserNewMsgJump.style.display = 'inline-flex';
+            }
         }
 
         if (formUserSend) {
@@ -993,6 +1122,16 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             }
         }
 
+        if (adminChatBox && btnAdminNewMsgJump) {
+            btnAdminNewMsgJump.addEventListener('click', () => {
+                btnAdminNewMsgJump.style.display = 'none';
+                scrollChatToBottom(adminChatBox);
+            });
+            adminChatBox.addEventListener('scroll', () => {
+                if (isNearChatBottom(adminChatBox)) btnAdminNewMsgJump.style.display = 'none';
+            });
+        }
+
         function renderAdminMessages(messages, username, forceScroll = false) {
             if (!adminChatBox) return;
             const sig = getMessagesSignature(messages);
@@ -1000,16 +1139,24 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 return;
             }
             const shouldScroll = forceScroll || isNearChatBottom(adminChatBox);
+            const hasPreviousRender = !forceScroll && seenAdminMsgIds.size > 0;
+            let hasNewIncoming = false;
             lastAdminRenderSig = sig;
 
             adminChatBox.innerHTML = '';
             if (messages.length === 0) {
+                if (btnAdminNewMsgJump) btnAdminNewMsgJump.style.display = 'none';
                 adminChatBox.innerHTML = '<div class="empty-chat-state"><p>Chưa có tin nhắn nào trong hội thoại này.</p></div>';
                 return;
             }
 
             messages.forEach(msg => {
                 const isAdmin = (msg.sender_role === 'admin');
+                const msgKey = `${activeAdminUserId}:${msg.id}`;
+                const isNewArrival = hasPreviousRender && !seenAdminMsgIds.has(msgKey) && !isAdmin;
+                if (isNewArrival) hasNewIncoming = true;
+                seenAdminMsgIds.add(msgKey);
+
                 const row = document.createElement('div');
                 row.className = `chat-message-row ${isAdmin ? 'row-sent' : 'row-received'}`;
                 row.setAttribute('data-msg-id', msg.id);
@@ -1017,7 +1164,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 const statusHtml = isAdmin ? `<div class="bubble-status">${parseInt(msg.is_read) === 1 ? '<span class="status-read">✓ Học viên đã đọc</span>' : '<span class="status-sent">Đã gửi</span>'}</div>` : '';
 
                 row.innerHTML = `
-                    <div class="chat-bubble ${isAdmin ? 'bubble-admin-sent' : 'bubble-user-received'}">
+                    <div class="chat-bubble ${isAdmin ? 'bubble-admin-sent' : 'bubble-user-received'} ${isNewArrival ? 'is-new-arrival' : ''}">
                         <div class="bubble-header">
                             <span class="bubble-sender">${isAdmin ? 'Bạn (Admin)' : ('@' + escapeChatHtml(username))}</span>
                             <span class="bubble-time">${timeStr}</span>
@@ -1028,7 +1175,15 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 `;
                 adminChatBox.appendChild(row);
             });
-            if (shouldScroll) scrollChatToBottom(adminChatBox);
+            if (hasNewIncoming) {
+                playChatNotificationChime();
+            }
+            if (shouldScroll) {
+                if (btnAdminNewMsgJump) btnAdminNewMsgJump.style.display = 'none';
+                scrollChatToBottom(adminChatBox);
+            } else if (hasNewIncoming && btnAdminNewMsgJump) {
+                btnAdminNewMsgJump.style.display = 'inline-flex';
+            }
         }
 
         if (formAdminSend) {
@@ -1103,38 +1258,77 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             }
         }
 
-        // --- Polling chu kỳ 6 giây kiểm tra tin nhắn mới & cập nhật badge ---
+        // --- Polling chu kỳ 4 giây kiểm tra tin nhắn mới & tạo hiệu ứng nhận biết ---
         async function checkUnreadAndSync() {
             try {
                 if (isCurrentAdmin) {
                     const res = await fetch('/api/messages/conversations');
                     const data = await res.json();
                     if (data.success) {
-                        updateUnreadBadges(data.total_unread);
-                        if (isChatModalOpen) {
-                            if (Array.isArray(data.conversations)) {
-                                renderAdminConversations(data.conversations, false);
+                        const convs = Array.isArray(data.conversations) ? data.conversations : [];
+                        const totalUnread = parseInt(data.total_unread) || 0;
+                        const unreadConv = convs.find(c => parseInt(c.unread_count) > 0);
+                        const latestKey = unreadConv ? `${unreadConv.user_id}:${unreadConv.last_message_at}:${unreadConv.unread_count}` : '';
+
+                        if (hasCompletedInitialPoll && totalUnread > 0 && latestKey && latestKey !== lastNotifiedMsgKey) {
+                            const isOtherConv = !isChatModalOpen || (unreadConv && parseInt(unreadConv.user_id) !== activeAdminUserId);
+                            if (isOtherConv) {
+                                lastNotifiedMsgKey = latestKey;
+                                playChatNotificationChime();
+                                showChatToast(
+                                    `Tin nhắn mới từ @${unreadConv.username}`,
+                                    unreadConv.last_message || 'Vừa gửi một tin nhắn mới.',
+                                    parseInt(unreadConv.user_id),
+                                    unreadConv.username
+                                );
                             }
+                        } else if (unreadConv && !hasCompletedInitialPoll) {
+                            lastNotifiedMsgKey = latestKey;
+                        }
+
+                        updateUnreadBadges(totalUnread);
+                        if (isChatModalOpen) {
+                            renderAdminConversations(convs, false);
                             if (activeAdminUserId) {
                                 const res2 = await fetch(`/api/messages?user_id=${activeAdminUserId}`);
                                 const data2 = await res2.json();
                                 if (data2.success && Array.isArray(data2.messages)) {
                                     renderAdminMessages(data2.messages, activeAdminUserName, false);
+                                    updateUnreadBadges(data2.total_unread);
                                 }
                             }
                         }
+                        hasCompletedInitialPoll = true;
                     }
                 } else {
-                    const res = await fetch('/api/messages');
+                    const url = isChatModalOpen ? '/api/messages' : '/api/messages?poll=1';
+                    const res = await fetch(url);
                     const data = await res.json();
                     if (data.success) {
+                        const msgs = data.messages || [];
                         if (!isChatModalOpen) {
-                            const unread = (data.messages || []).filter(m => m.sender_role === 'admin' && parseInt(m.is_read) === 0).length;
+                            const unreadMsgs = msgs.filter(m => m.sender_role === 'admin' && parseInt(m.is_read) === 0);
+                            const unread = unreadMsgs.length;
+                            const latestUnread = unread > 0 ? unreadMsgs[unreadMsgs.length - 1] : null;
+                            const latestKey = latestUnread ? `u:${latestUnread.id}:${unread}` : '';
+
+                            if (hasCompletedInitialPoll && unread > 0 && latestKey && latestKey !== lastNotifiedMsgKey) {
+                                lastNotifiedMsgKey = latestKey;
+                                playChatNotificationChime();
+                                showChatToast(
+                                    'Phản hồi mới từ Quản Trị Viên',
+                                    latestUnread.message || 'Admin vừa trả lời tin nhắn của bạn.'
+                                );
+                            } else if (latestUnread && !hasCompletedInitialPoll) {
+                                lastNotifiedMsgKey = latestKey;
+                            }
                             updateUnreadBadges(unread);
                         } else {
-                            renderUserMessages(data.messages || [], false);
+                            renderUserMessages(msgs, false);
                             updateUnreadBadges(0);
+                            hideChatToast();
                         }
+                        hasCompletedInitialPoll = true;
                     }
                 }
             } catch (e) {
@@ -1142,9 +1336,9 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             }
         }
 
-        // Khởi động kiểm tra badge ngay khi tải trang và lặp lại mỗi 6 giây
+        // Khởi động kiểm tra badge ngay khi tải trang và lặp lại mỗi 4 giây
         checkUnreadAndSync();
-        setInterval(checkUnreadAndSync, 6000);
+        setInterval(checkUnreadAndSync, 4000);
         <?php endif; ?>
     });
 

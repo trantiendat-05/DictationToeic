@@ -22,6 +22,7 @@ class MessageController {
 
             $auth = AuthService::user();
             $isAdmin = ($auth['role'] === 'admin');
+            $shouldMarkRead = (($_GET['poll'] ?? '0') !== '1');
 
             if ($isAdmin) {
                 $targetUserId = (int)($_GET['user_id'] ?? 0);
@@ -29,7 +30,9 @@ class MessageController {
                     echo json_encode(['success' => false, 'message' => 'Thiếu thông tin user_id.']);
                     exit;
                 }
-                SupportMessage::markAsRead($targetUserId, 'admin');
+                if ($shouldMarkRead) {
+                    SupportMessage::markAsRead($targetUserId, 'admin');
+                }
                 $messages = SupportMessage::getConversation($targetUserId);
                 $totalUnread = SupportMessage::getTotalUnreadCountForAdmin();
                 echo json_encode([
@@ -41,13 +44,23 @@ class MessageController {
                 exit;
             } else {
                 $userId = (int)$auth['id'];
-                SupportMessage::markAsRead($userId, 'user');
+                if ($shouldMarkRead) {
+                    SupportMessage::markAsRead($userId, 'user');
+                }
                 $messages = SupportMessage::getConversation($userId);
+                $unreadCount = 0;
+                if (!$shouldMarkRead) {
+                    foreach ($messages as $m) {
+                        if (($m['sender_role'] ?? '') === 'admin' && (int)($m['is_read'] ?? 0) === 0) {
+                            $unreadCount++;
+                        }
+                    }
+                }
                 echo json_encode([
                     'success' => true,
                     'user_id' => $userId,
                     'messages' => $messages,
-                    'unread_count' => 0
+                    'unread_count' => $unreadCount
                 ]);
                 exit;
             }
