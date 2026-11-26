@@ -15,7 +15,7 @@ class VocabularyController {
             $data = json_decode($content, true);
             if (is_array($data)) return $data;
         }
-        return ['topics' => [], 'words' => []];
+        return ['groups' => [], 'topics' => [], 'words' => []];
     }
 
     /**
@@ -31,30 +31,40 @@ class VocabularyController {
         }
 
         $data = self::loadData();
+        $groups = $data['groups'] ?? [];
         $topics = $data['topics'] ?? [];
         $words = $data['words'] ?? [];
 
-        // Count words per topic
+        // Count words per topic and per macro group
         $topicCounts = [];
         foreach ($topics as $t) {
             $topicCounts[$t['id']] = 0;
         }
+        $groupCounts = [];
+        foreach ($groups as $g) {
+            $groupCounts[$g['id']] = 0;
+        }
+
         foreach ($words as $w) {
             $tid = $w['topic_id'] ?? '';
+            $gid = $w['group_id'] ?? '';
             if (isset($topicCounts[$tid])) {
                 $topicCounts[$tid]++;
             }
+            if (isset($groupCounts[$gid])) {
+                $groupCounts[$gid]++;
+            }
         }
 
-        $pageTitle = 'Từ Vựng Tiếng Anh - Học & Ôn Tập Từ Vựng';
-        $pageDescription = 'Khu vực học và ôn tập từ vựng tiếng Anh thông dụng theo chủ đề với Flashcard tương tác, phát âm chuẩn và ví dụ câu thực tế.';
+        $pageTitle = '600 Từ Vựng Tiếng Anh Theo 50 Chủ Đề - DictationFlow';
+        $pageDescription = 'Hệ thống 600 từ vựng tiếng Anh thương mại chia theo 10 nhóm và 50 chủ đề với Flashcard 3D, phát âm IPA chuẩn bản xứ, câu ví dụ và trắc nghiệm ghi nhớ nhanh.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/tu-vung';
 
         require __DIR__ . '/../views/vocabulary/index.php';
     }
 
     /**
-     * API endpoint returning vocabulary list (with optional topic and level filters)
+     * API endpoint returning vocabulary list (with optional group, topic, level and search filters)
      */
     public function apiGetWords(): void {
         header('Content-Type: application/json; charset=utf-8');
@@ -66,11 +76,16 @@ class VocabularyController {
         }
 
         $data = self::loadData();
+        $group = $_GET['group'] ?? 'all';
         $topic = $_GET['topic'] ?? 'all';
         $level = $_GET['level'] ?? 'all';
         $search = trim($_GET['q'] ?? '');
 
         $words = $data['words'] ?? [];
+
+        if ($group !== 'all' && !empty($group)) {
+            $words = array_values(array_filter($words, fn($w) => ($w['group_id'] ?? '') === $group));
+        }
 
         if ($topic !== 'all' && !empty($topic)) {
             $words = array_values(array_filter($words, fn($w) => ($w['topic_id'] ?? '') === $topic));
@@ -93,6 +108,7 @@ class VocabularyController {
             'success' => true,
             'total' => count($words),
             'words' => $words,
+            'groups' => $data['groups'] ?? [],
             'topics' => $data['topics'] ?? []
         ], JSON_UNESCAPED_UNICODE);
         exit;

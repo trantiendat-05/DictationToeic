@@ -3,13 +3,20 @@
  * Interactive Flashcard 3D Flip, Text-to-Speech Pronunciation, Search & Quick Quiz
  */
 document.addEventListener('DOMContentLoaded', () => {
-    const rawData = window.VOCAB_DATA || { topics: [], words: [] };
-    const allWords = rawData.words || [];
+    const rawData = window.VOCAB_DATA || { groups: [], topics: [], words: [] };
+    const allGroups = rawData.groups || [];
     const allTopics = rawData.topics || [];
+    const allWords = rawData.words || [];
+
+    const topicMap = new Map(allTopics.map(t => [t.id, t]));
+    const groupMap = new Map(allGroups.map(g => [g.id, g]));
 
     // State
+    let currentGroup = 'all';
     let currentTopic = 'all';
+    let currentStatus = 'all';
     let currentMode = 'flashcard';
+    let scopedWords = [...allWords];
     let filteredWords = [...allWords];
     let currentIndex = 0;
     let isFlipped = false;
@@ -33,8 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateMasteredCounter() {
         const badge = document.getElementById('learnedCounterBadge');
         if (badge) {
-            const count = filteredWords.filter(w => masteredWordIds.has(w.id)).length;
-            badge.textContent = `${count} / ${filteredWords.length}`;
+            const count = scopedWords.filter(w => masteredWordIds.has(w.id)).length;
+            badge.textContent = `${count} / ${scopedWords.length}`;
         }
     }
 
@@ -56,26 +63,143 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // TOPIC FILTERING
+    // GROUP, TOPIC & STATUS FILTERING
     // ==========================================
-    function filterWords() {
-        if (currentTopic === 'all') {
-            filteredWords = [...allWords];
-        } else {
-            filteredWords = allWords.filter(w => w.topic_id === currentTopic);
+    const groupPills = document.querySelectorAll('#groupPillsWrap .group-pill');
+    const statusPills = document.querySelectorAll('#vocabStatusTabs .status-pill');
+    const topicSelect = document.getElementById('vocabTopicSelect');
+    const topicPillsWrap = document.getElementById('topicPillsWrap');
+    const vocabActiveDesc = document.getElementById('vocabActiveDesc');
+
+    function updateActiveDescription() {
+        if (!vocabActiveDesc) return;
+        if (currentTopic !== 'all') {
+            const top = topicMap.get(currentTopic);
+            if (top) {
+                vocabActiveDesc.textContent = `${top.name} (${top.name_vi}) — ${top.description}`;
+                return;
+            }
         }
+        if (currentGroup !== 'all') {
+            const grp = groupMap.get(currentGroup);
+            if (grp) {
+                vocabActiveDesc.textContent = `${String(grp.number).padStart(2, '0')}. ${grp.name} (${grp.name_vi}): ${grp.description}`;
+                return;
+            }
+        }
+        vocabActiveDesc.textContent = `Hiển thị toàn bộ ${allWords.length} từ thuộc ${allTopics.length} chủ đề (${allGroups.length} nhóm lớn).`;
+    }
+
+    function syncGroupPillsUI() {
+        groupPills.forEach(p => {
+            p.classList.toggle('active', p.dataset.group === currentGroup);
+        });
+    }
+
+    function renderSubTopicPills() {
+        if (!topicPillsWrap) return;
+        if (currentGroup === 'all') {
+            topicPillsWrap.style.display = 'none';
+            topicPillsWrap.innerHTML = '';
+            return;
+        }
+
+        const groupTopics = allTopics.filter(t => t.group_id === currentGroup);
+        const groupTotal = allWords.filter(w => w.group_id === currentGroup).length;
+
+        topicPillsWrap.style.display = 'flex';
+        topicPillsWrap.innerHTML = '';
+
+        const allInGroupBtn = document.createElement('button');
+        allInGroupBtn.type = 'button';
+        allInGroupBtn.className = `topic-pill ${currentTopic === 'all' ? 'active' : ''}`;
+        allInGroupBtn.dataset.topic = 'all';
+        allInGroupBtn.textContent = `Cả nhóm (${groupTotal})`;
+        allInGroupBtn.addEventListener('click', () => {
+            currentTopic = 'all';
+            if (topicSelect) topicSelect.value = 'all';
+            renderSubTopicPills();
+            updateActiveDescription();
+            filterWords();
+        });
+        topicPillsWrap.appendChild(allInGroupBtn);
+
+        groupTopics.forEach(t => {
+            const count = allWords.filter(w => w.topic_id === t.id).length;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `topic-pill ${currentTopic === t.id ? 'active' : ''}`;
+            btn.dataset.topic = t.id;
+            btn.innerHTML = `${escapeHtml(t.name)} <span class="topic-pill-vi">• ${escapeHtml(t.name_vi || '')}</span> (${count})`;
+            btn.addEventListener('click', () => {
+                currentTopic = t.id;
+                if (topicSelect) topicSelect.value = t.id;
+                renderSubTopicPills();
+                updateActiveDescription();
+                filterWords();
+            });
+            topicPillsWrap.appendChild(btn);
+        });
+    }
+
+    function filterWords() {
+        if (currentTopic !== 'all') {
+            scopedWords = allWords.filter(w => w.topic_id === currentTopic);
+        } else if (currentGroup !== 'all') {
+            scopedWords = allWords.filter(w => w.group_id === currentGroup);
+        } else {
+            scopedWords = [...allWords];
+        }
+
+        if (currentStatus === 'unlearned') {
+            filteredWords = scopedWords.filter(w => !masteredWordIds.has(w.id));
+        } else if (currentStatus === 'mastered') {
+            filteredWords = scopedWords.filter(w => masteredWordIds.has(w.id));
+        } else {
+            filteredWords = [...scopedWords];
+        }
+
         currentIndex = 0;
         updateMasteredCounter();
         renderActiveMode();
     }
 
-    // Topic Pill Click Event
-    const topicPills = document.querySelectorAll('.topic-pill');
-    topicPills.forEach(pill => {
+    groupPills.forEach(pill => {
         pill.addEventListener('click', () => {
-            topicPills.forEach(p => p.classList.remove('active'));
+            currentGroup = pill.dataset.group;
+            currentTopic = 'all';
+            if (topicSelect) topicSelect.value = 'all';
+            syncGroupPillsUI();
+            renderSubTopicPills();
+            updateActiveDescription();
+            filterWords();
+        });
+    });
+
+    if (topicSelect) {
+        topicSelect.addEventListener('change', () => {
+            const val = topicSelect.value;
+            if (val === 'all') {
+                currentTopic = 'all';
+            } else {
+                const top = topicMap.get(val);
+                currentTopic = val;
+                if (top && top.group_id) {
+                    currentGroup = top.group_id;
+                    syncGroupPillsUI();
+                }
+            }
+            renderSubTopicPills();
+            updateActiveDescription();
+            filterWords();
+        });
+    }
+
+    statusPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            statusPills.forEach(p => p.classList.remove('active'));
             pill.classList.add('active');
-            currentTopic = pill.dataset.topic;
+            currentStatus = pill.dataset.status;
             filterWords();
         });
     });
@@ -133,9 +257,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderFlashcard() {
         if (filteredWords.length === 0) {
-            fcFrontWord.textContent = 'Chưa có từ vựng';
-            fcFrontPhonetic.textContent = '';
+            isFlipped = false;
+            flashcardEl.classList.remove('is-flipped');
+            fcFrontTopic.textContent = 'TRỐNG';
+            fcFrontLevel.textContent = '--';
+            fcFrontWord.textContent = currentStatus === 'mastered'
+                ? 'Chưa có từ đã thuộc'
+                : (currentStatus === 'unlearned' ? 'Đã thuộc hết nhóm này!' : 'Chưa có từ vựng');
+            fcFrontPhonetic.textContent = 'Hãy chọn nhóm khác hoặc chuyển bộ lọc trạng thái';
             fcFrontPos.textContent = '';
+            fcBackTopic.textContent = 'THÔNG BÁO';
+            fcBackMeaning.textContent = 'Không có thẻ nào phù hợp bộ lọc hiện tại.';
+            fcBackExampleEn.textContent = '';
+            fcBackExampleVi.textContent = '';
+            fcCurrentIndex.textContent = '0';
+            fcTotalCount.textContent = '0';
+            fcProgressFill.style.width = '0%';
             return;
         }
 
@@ -143,8 +280,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentIndex >= filteredWords.length) currentIndex = filteredWords.length - 1;
 
         const w = filteredWords[currentIndex];
-        const topicObj = allTopics.find(t => t.id === w.topic_id);
-        const topicName = topicObj ? topicObj.name : 'Từ vựng tiếng Anh';
+        const topicObj = topicMap.get(w.topic_id);
+        const topicName = topicObj
+            ? (topicObj.name_vi ? `${topicObj.name} (${topicObj.name_vi})` : topicObj.name)
+            : 'Từ vựng tiếng Anh';
         const isMastered = masteredWordIds.has(w.id);
 
         // Reset flip state
@@ -185,6 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function nextCard() {
+        if (filteredWords.length === 0) return;
         if (currentIndex < filteredWords.length - 1) {
             currentIndex++;
             renderFlashcard();
@@ -211,7 +351,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Audio feedback
         if (typeof SoundFX !== 'undefined') SoundFX.playCorrect();
 
-        nextCard();
+        if (currentStatus === 'unlearned') {
+            filteredWords = scopedWords.filter(item => !masteredWordIds.has(item.id));
+            if (currentIndex >= filteredWords.length) currentIndex = 0;
+            renderFlashcard();
+        } else {
+            nextCard();
+        }
     }
 
     function markNeedReview() {
@@ -220,7 +366,13 @@ document.addEventListener('DOMContentLoaded', () => {
         masteredWordIds.delete(w.id);
         saveMasteredWords();
 
-        nextCard();
+        if (currentStatus === 'mastered') {
+            filteredWords = scopedWords.filter(item => masteredWordIds.has(item.id));
+            if (currentIndex >= filteredWords.length) currentIndex = 0;
+            renderFlashcard();
+        } else {
+            nextCard();
+        }
     }
 
     function shuffleCards() {
@@ -304,6 +456,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         displayList.forEach(w => {
             const isMastered = masteredWordIds.has(w.id);
+            const topicObj = topicMap.get(w.topic_id);
+            const topicLabel = topicObj ? topicObj.name : '';
             const card = document.createElement('div');
             card.className = `card word-list-card ${isMastered ? 'is-mastered' : ''}`;
             card.innerHTML = `
@@ -319,7 +473,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="wlc-level font-mono">${escapeHtml(w.level || 'B1')}</span>
                     </div>
                 </div>
-                <div class="wlc-phonetic font-mono">${escapeHtml(w.phonetic)}</div>
+                <div class="wlc-meta-sub">
+                    <span class="wlc-phonetic font-mono">${escapeHtml(w.phonetic)}</span>
+                    ${topicLabel ? `<span class="wlc-topic-tag">${escapeHtml(topicLabel)}</span>` : ''}
+                </div>
                 <div class="wlc-meaning">${escapeHtml(w.meaning_vi)}</div>
                 <div class="wlc-example">
                     <div class="wlc-example-en">"${escapeHtml(w.example_en)}"</div>
@@ -388,7 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let quizAnswered = false;
 
     function startQuizSession() {
-        const pool = filteredWords.length >= 4 ? filteredWords : allWords;
+        const pool = filteredWords.length > 0 ? filteredWords : (scopedWords.length > 0 ? scopedWords : allWords);
         // Shuffle pool and take up to 10
         const shuffled = [...pool].sort(() => 0.5 - Math.random());
         const selected = shuffled.slice(0, Math.min(10, shuffled.length));

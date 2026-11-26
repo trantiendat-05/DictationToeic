@@ -3670,6 +3670,45 @@ input[type="text"]:focus, select:focus, textarea:focus {
     border: 1px solid #E5E7EB;
 }
 
+.vocab-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.vocab-status-tabs {
+    display: inline-flex;
+    border: 1px solid #111111;
+    background: #FFFFFF;
+}
+
+.status-pill {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: #FFFFFF;
+    color: #111111;
+    border: none;
+    border-right: 1px solid #E5E7EB;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-radius: 0;
+}
+
+.status-pill:last-child {
+    border-right: none;
+}
+
+.status-pill:hover {
+    background: #F4F4F5;
+}
+
+.status-pill.active {
+    background: #111111;
+    color: #FFFFFF;
+}
+
 .vocab-filter-section {
     display: flex;
     align-items: flex-start;
@@ -3677,12 +3716,100 @@ input[type="text"]:focus, select:focus, textarea:focus {
     flex-wrap: wrap;
 }
 
+.vocab-group-section {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #EEEEEE;
+}
+
 .filter-label {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 800;
     letter-spacing: 0.5px;
-    padding-top: 6px;
+    padding-top: 7px;
     color: #666666;
+    min-width: 110px;
+}
+
+.group-pills-wrap {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.group-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: #FFFFFF;
+    border: 1px solid #D4D4D8;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-radius: 0;
+}
+
+.group-pill:hover {
+    border-color: #111111;
+    background: #F4F4F5;
+}
+
+.group-pill.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+}
+
+.group-pill .pill-num {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.group-pill .pill-count {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.vocab-topic-controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 240px;
+}
+
+.topic-select-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.vocab-topic-select {
+    padding: 7px 12px;
+    background: #FFFFFF;
+    border: 1px solid #111111;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #111111;
+    min-width: 310px;
+    max-width: 100%;
+    cursor: pointer;
+    border-radius: 0;
+}
+
+.vocab-topic-select:focus {
+    outline: 2px solid #111111;
+    outline-offset: 1px;
+}
+
+.vocab-active-desc {
+    font-size: 0.8rem;
+    color: #52525B;
+    line-height: 1.4;
 }
 
 .topic-pills-wrap {
@@ -3696,11 +3823,16 @@ input[type="text"]:focus, select:focus, textarea:focus {
     padding: 5px 10px;
     background: #FFFFFF;
     border: 1px solid #E5E7EB;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
     border-radius: 0;
+}
+
+.topic-pill-vi {
+    font-weight: 400;
+    opacity: 0.85;
 }
 
 .topic-pill:hover {
@@ -3712,6 +3844,25 @@ input[type="text"]:focus, select:focus, textarea:focus {
     background: #111111;
     color: #FFFFFF;
     border-color: #111111;
+}
+
+.wlc-meta-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.wlc-topic-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    background: #F4F4F5;
+    border: 1px solid #E4E4E7;
+    color: #3F3F46;
 }
 
 /* FLASHCARD 3D SCENE */

@@ -6,14 +6,14 @@ require __DIR__ . '/../layouts/header.php';
 <div class="container vocab-container">
     <!-- HERO SECTION -->
     <section class="vocab-hero">
-        <div class="hero-tag-badge">VOCABULARY HUB</div>
-        <h1 class="hero-title">Học & Ôn Tập Từ Vựng</h1>
+        <div class="hero-tag-badge">600 TỪ VỰNG • 10 NHÓM • 50 CHỦ ĐỀ</div>
+        <h1 class="hero-title">Học & Ôn Tập Từ Vựng Theo Chủ Đề</h1>
         <p class="hero-subtitle">
-            Hệ thống từ vựng tiếng Anh trọng tâm phân loại theo chủ đề. Tích hợp thẻ Flashcard tương tác, phát âm chuẩn bản xứ, câu ví dụ thực tế và bài trắc nghiệm ghi nhớ nhanh.
+            Hệ thống 600 từ vựng tiếng Anh giao tiếp công việc chia theo 10 nhóm lớn và 50 chủ đề thiết yếu. Tích hợp Flashcard 3D, phát âm IPA chuẩn bản xứ, câu ví dụ thực tế và trắc nghiệm ghi nhớ nhanh.
         </p>
     </section>
 
-    <!-- CONTROL TOOLBAR: TOPICS & MODES -->
+    <!-- CONTROL TOOLBAR: MODES, GROUPS & 50 TOPICS -->
     <div class="vocab-toolbar card">
         <div class="toolbar-row-top">
             <!-- Mode Switcher Buttons -->
@@ -32,25 +32,61 @@ require __DIR__ . '/../layouts/header.php';
                 </button>
             </div>
 
-            <!-- Stats Mini Badge -->
-            <div class="vocab-learned-summary">
-                <span class="learned-label">ĐÃ THUỘC:</span>
-                <span class="learned-counter font-mono" id="learnedCounterBadge">0 / <?= count($words) ?></span>
+            <!-- Stats & Study Status Filter -->
+            <div class="vocab-top-right">
+                <div class="vocab-status-tabs" id="vocabStatusTabs">
+                    <button type="button" class="status-pill active" data-status="all">Tất cả</button>
+                    <button type="button" class="status-pill" data-status="unlearned">Chưa thuộc</button>
+                    <button type="button" class="status-pill" data-status="mastered">Đã thuộc</button>
+                </div>
+                <div class="vocab-learned-summary">
+                    <span class="learned-label">ĐÃ THUỘC:</span>
+                    <span class="learned-counter font-mono" id="learnedCounterBadge">0 / <?= count($words) ?></span>
+                </div>
             </div>
         </div>
 
-        <!-- Topic Filter Pills -->
-        <div class="vocab-filter-section">
-            <div class="filter-label">CHỦ ĐỀ:</div>
-            <div class="topic-pills-wrap" id="topicPillsWrap">
-                <button type="button" class="topic-pill active" data-topic="all">
+        <!-- 10 Macro Group Tabs -->
+        <div class="vocab-filter-section vocab-group-section">
+            <div class="filter-label">NHÓM CHỦ ĐIỂM:</div>
+            <div class="group-pills-wrap" id="groupPillsWrap">
+                <button type="button" class="group-pill active" data-group="all">
                     Tất cả (<?= count($words) ?>)
                 </button>
-                <?php foreach ($topics as $top): ?>
-                    <button type="button" class="topic-pill" data-topic="<?= htmlspecialchars($top['id']) ?>">
-                        <?= htmlspecialchars($top['name']) ?> (<?= $topicCounts[$top['id']] ?? 0 ?>)
+                <?php foreach ($groups as $grp): ?>
+                    <button type="button" class="group-pill" data-group="<?= htmlspecialchars($grp['id']) ?>" title="<?= htmlspecialchars($grp['description'] ?? '') ?>">
+                        <span class="pill-num font-mono"><?= sprintf('%02d', $grp['number']) ?></span>
+                        <span><?= htmlspecialchars($grp['name_vi']) ?></span>
+                        <span class="pill-count font-mono">(<?= $groupCounts[$grp['id']] ?? 0 ?>)</span>
                     </button>
                 <?php endforeach; ?>
+            </div>
+        </div>
+
+        <!-- Sub-Topic Selector (Dropdown + Dynamic Pills for Active Group) -->
+        <div class="vocab-filter-section vocab-topic-section">
+            <div class="filter-label">CHỦ ĐỀ (50):</div>
+            <div class="vocab-topic-controls">
+                <div class="topic-select-row">
+                    <select id="vocabTopicSelect" class="vocab-topic-select" aria-label="Chọn chủ đề từ vựng">
+                        <option value="all">— Tất cả 50 chủ đề (<?= count($words) ?> từ) —</option>
+                        <?php foreach ($groups as $grp): ?>
+                            <optgroup label="<?= sprintf('%02d', $grp['number']) ?>. <?= htmlspecialchars($grp['name']) ?> — <?= htmlspecialchars($grp['name_vi']) ?>">
+                                <?php foreach ($topics as $top): ?>
+                                    <?php if (($top['group_id'] ?? '') === $grp['id']): ?>
+                                        <option value="<?= htmlspecialchars($top['id']) ?>" data-group="<?= htmlspecialchars($grp['id']) ?>">
+                                            <?= htmlspecialchars($top['name']) ?> — <?= htmlspecialchars($top['name_vi']) ?> (<?= $topicCounts[$top['id']] ?? 0 ?> từ)
+                                        </option>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="vocab-active-desc" id="vocabActiveDesc">
+                        Hiển thị toàn bộ 600 từ thuộc 50 chủ đề tiếng Anh thương mại.
+                    </div>
+                </div>
+                <div class="topic-pills-wrap" id="topicPillsWrap" style="display: none;"></div>
             </div>
         </div>
     </div>
