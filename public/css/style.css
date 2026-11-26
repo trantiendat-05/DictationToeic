@@ -3605,6 +3605,13 @@ input[type="text"]:focus, select:focus, textarea:focus {
     margin-bottom: 28px;
 }
 
+.vocab-hero .hero-subtitle,
+.entertainment-hero .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
 .vocab-toolbar {
     margin-bottom: 28px;
     padding: 16px 20px;

@@ -6,7 +6,6 @@ require __DIR__ . '/../layouts/header.php';
 <div class="container vocab-container">
     <!-- HERO SECTION -->
     <section class="vocab-hero">
-        <div class="hero-tag-badge">600 TỪ VỰNG • 10 NHÓM • 50 CHỦ ĐỀ</div>
         <h1 class="hero-title">Học & Ôn Tập Từ Vựng Theo Chủ Đề</h1>
         <p class="hero-subtitle">
             Hệ thống 600 từ vựng tiếng Anh giao tiếp công việc chia theo 10 nhóm lớn và 50 chủ đề thiết yếu. Tích hợp Flashcard 3D, phát âm IPA chuẩn bản xứ, câu ví dụ thực tế và trắc nghiệm ghi nhớ nhanh.

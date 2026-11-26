@@ -6,7 +6,6 @@ require __DIR__ . '/../layouts/header.php';
 <div class="container entertainment-container">
     <!-- HERO SECTION -->
     <section class="entertainment-hero">
-        <div class="hero-tag-badge">CHALLENGES MODULE</div>
         <h1 class="hero-title">Thử Thách Tiếng Anh</h1>
         <p class="hero-subtitle">
             Khám phá 2 thử thách tương tác giáo dục được xây dựng trực tiếp từ kho âm thanh bài luyện chuẩn bản xứ. Rèn luyện phản xạ nghe và tư duy ngữ pháp qua 2 trò chơi tính điểm độc lập.
