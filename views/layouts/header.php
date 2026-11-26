@@ -349,7 +349,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                             <form id="formAdminModalSend" class="chat-input-form" style="display:none;">
                                 <div class="chat-input-wrapper">
                                     <textarea id="adminModalInputText" class="chat-textarea" placeholder="Nhập nội dung phản hồi cho học viên... (Ctrl+Enter để gửi)" rows="1" required></textarea>
-                                    <button type="submit" class="btn btn-primary btn-chat-submit" id="btnAdminModalSubmit" disabled>
+                                    <button type="submit" class="btn-chat-submit" id="btnAdminModalSubmit" disabled>
                                         <span>Gửi Phản Hồi</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                                     </button>
@@ -366,7 +366,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <form id="formUserModalSend" class="chat-input-form">
                             <div class="chat-input-wrapper">
                                 <textarea id="userModalInputText" class="chat-textarea" placeholder="Nhập câu hỏi hoặc nội dung cần hỗ trợ... (Ctrl+Enter để gửi)" rows="1" required></textarea>
-                                <button type="submit" class="btn btn-primary btn-chat-submit" id="btnUserModalSubmit" disabled>
+                                <button type="submit" class="btn-chat-submit" id="btnUserModalSubmit" disabled>
                                     <span>Gửi Tin Nhắn</span>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                                 </button>
@@ -581,14 +581,37 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
         function autoResizeChatTextarea(el) {
             if (!el) return;
+            el.style.overflowY = 'hidden';
             el.style.height = 'auto';
-            const nextH = Math.min(Math.max(el.scrollHeight, 44), 130);
+            if (el.offsetParent === null) {
+                el.style.height = '44px';
+                return;
+            }
+            const borderOffset = (el.offsetHeight - el.clientHeight) || 2;
+            const maxH = 132;
+            const nextH = Math.min(Math.max(el.scrollHeight + borderOffset, 44), maxH);
             el.style.height = nextH + 'px';
+            el.style.overflowY = (el.scrollHeight + borderOffset > maxH) ? 'auto' : 'hidden';
         }
 
         function syncChatSubmitButton(inputEl, btnEl, isSubmitting = false) {
             if (!inputEl || !btnEl) return;
-            btnEl.disabled = isSubmitting || inputEl.value.trim().length === 0;
+            const hasContent = inputEl.value.trim().length > 0;
+            btnEl.disabled = isSubmitting || !hasContent;
+            btnEl.classList.toggle('is-ready', !isSubmitting && hasContent);
+        }
+
+        function bindChatInputControls(inputEl, btnEl) {
+            if (!inputEl || !btnEl) return;
+            const handleSync = () => {
+                autoResizeChatTextarea(inputEl);
+                syncChatSubmitButton(inputEl, btnEl);
+            };
+            handleSync();
+            ['input', 'keyup', 'change', 'compositionend'].forEach(evt => {
+                inputEl.addEventListener(evt, handleSync);
+            });
+            inputEl.addEventListener('paste', () => setTimeout(handleSync, 0));
         }
 
         function updateUnreadBadges(count) {
@@ -639,8 +662,16 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         layoutEl.classList.remove('is-mobile-chat-open');
                     }
                     loadAdminConversations(true);
+                    requestAnimationFrame(() => {
+                        autoResizeChatTextarea(adminMsgInput);
+                        syncChatSubmitButton(adminMsgInput, btnAdminSubmit);
+                    });
                 } else {
                     loadUserChatMessages(true);
+                    requestAnimationFrame(() => {
+                        autoResizeChatTextarea(userMsgInput);
+                        syncChatSubmitButton(userMsgInput, btnUserSubmit);
+                    });
                 }
             }
         };
@@ -668,14 +699,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         const userMsgInput = document.getElementById('userModalInputText');
         const btnUserSubmit = document.getElementById('btnUserModalSubmit');
 
-        if (userMsgInput && btnUserSubmit) {
-            autoResizeChatTextarea(userMsgInput);
-            syncChatSubmitButton(userMsgInput, btnUserSubmit);
-            userMsgInput.addEventListener('input', () => {
-                autoResizeChatTextarea(userMsgInput);
-                syncChatSubmitButton(userMsgInput, btnUserSubmit);
-            });
-        }
+        bindChatInputControls(userMsgInput, btnUserSubmit);
 
         async function loadUserChatMessages(forceScroll = true) {
             if (!userChatBox) return;
@@ -847,14 +871,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             });
         }
 
-        if (adminMsgInput && btnAdminSubmit) {
-            autoResizeChatTextarea(adminMsgInput);
-            syncChatSubmitButton(adminMsgInput, btnAdminSubmit);
-            adminMsgInput.addEventListener('input', () => {
-                autoResizeChatTextarea(adminMsgInput);
-                syncChatSubmitButton(adminMsgInput, btnAdminSubmit);
-            });
-        }
+        bindChatInputControls(adminMsgInput, btnAdminSubmit);
 
         async function loadAdminConversations(isInitialOpen = false) {
             if (!adminUserListEl) return;

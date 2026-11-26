@@ -5931,11 +5931,12 @@ input[type="text"]:focus, select:focus, textarea:focus {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
-    padding: 18px 20px;
+    padding: 20px 26px;
     background: #F8FAFC;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    box-sizing: border-box;
 }
 
 .chat-messages-container::-webkit-scrollbar {
@@ -5996,13 +5997,14 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 .chat-bubble {
-    max-width: 75%;
+    max-width: 72%;
     min-width: 0;
     padding: 11px 15px;
     position: relative;
     line-height: 1.5;
     overflow-wrap: anywhere;
     word-break: break-word;
+    box-sizing: border-box;
     transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -6113,21 +6115,26 @@ input[type="text"]:focus, select:focus, textarea:focus {
     flex-shrink: 0;
     position: relative;
     z-index: 2;
-    padding: 12px 16px;
+    padding: 12px 18px;
     background: #FFFFFF;
     border-top: 1px solid #E2E8F0;
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
+    box-sizing: border-box;
 }
 
 .chat-input-wrapper {
     display: flex;
+    flex-direction: row;
     gap: 10px;
     align-items: flex-end;
+    width: 100%;
+    min-width: 0;
 }
 
 .chat-textarea {
-    flex: 1;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     border: 1px solid #CBD5E1;
     border-radius: 10px;
@@ -6136,9 +6143,10 @@ input[type="text"]:focus, select:focus, textarea:focus {
     font-size: 0.92rem;
     line-height: 1.45;
     resize: none;
-    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-y: hidden;
     min-height: 44px;
-    max-height: 130px;
+    max-height: 132px;
     background: #F8FAFC;
     color: #0F172A;
     box-sizing: border-box;
@@ -6160,7 +6168,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     padding: 0 18px;
     white-space: nowrap;
     height: 44px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     font-family: 'Inter', sans-serif;
     font-weight: 700;
     font-size: 0.86rem;
@@ -6170,12 +6178,13 @@ input[type="text"]:focus, select:focus, textarea:focus {
     border-radius: 10px;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
 
 .btn-chat-submit:hover:not(:disabled) {
     background: #16A34A;
     border-color: #16A34A;
+    color: #FFFFFF;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
 }
@@ -6185,13 +6194,12 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 .btn-chat-submit:disabled {
-    background: #CBD5E1;
+    background: #E2E8F0;
     border-color: #CBD5E1;
     color: #64748B;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
-    opacity: 0.85;
 }
 
 /* ========================================================
@@ -6303,7 +6311,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
 
 .admin-modal-chat-layout {
     display: grid;
-    grid-template-columns: 290px 1fr;
+    grid-template-columns: 260px 1fr;
     flex: 1;
     min-height: 0;
     overflow: hidden;
@@ -6320,7 +6328,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
 
 .admin-modal-chat-sidebar .chat-sidebar-header {
     flex-shrink: 0;
-    padding: 12px 16px;
+    padding: 11px 14px;
     background: #FFFFFF;
     border-bottom: 1px solid #E2E8F0;
 }
@@ -6331,7 +6339,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     overflow-x: hidden;
     overscroll-behavior: contain;
     min-height: 0;
-    padding: 8px;
+    padding: 6px;
 }
 
 .admin-modal-user-list::-webkit-scrollbar {
@@ -6346,12 +6354,12 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .admin-modal-chat-sidebar .admin-user-item {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 10px 12px;
-    margin: 0 0 4px 0;
+    gap: 10px;
+    padding: 8px 10px;
+    margin: 0 0 2px 0;
     border: 1px solid transparent;
     border-left: 3px solid transparent;
-    border-radius: 10px;
+    border-radius: 9px;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
@@ -6370,6 +6378,58 @@ input[type="text"]:focus, select:focus, textarea:focus {
     color: #FFFFFF;
 }
 
+.admin-modal-chat-sidebar .user-item-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-modal-chat-sidebar .user-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.admin-modal-chat-sidebar .user-item-name {
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: #0F172A;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-modal-chat-sidebar .user-item-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #64748B;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.admin-modal-chat-sidebar .user-item-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-modal-chat-sidebar .user-item-snippet {
+    font-size: 0.77rem;
+    color: #64748B;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .admin-modal-chat-sidebar .admin-user-item.active .user-item-name {
     color: #FFFFFF;
 }
@@ -6386,8 +6446,8 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 .admin-modal-chat-sidebar .user-item-avatar {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     background: #E2E8F0;
     color: #0F172A;
     border: none;
@@ -6396,7 +6456,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     flex-shrink: 0;
     transition: background-color 0.16s ease, color 0.16s ease;
 }
@@ -6512,6 +6572,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
 @media (max-width: 768px) {
     .modal-chat-dialog {
         width: 96%;
+        max-width: 96vw;
         height: 90vh;
         max-height: 90vh;
         border-radius: 14px;
@@ -6522,20 +6583,23 @@ input[type="text"]:focus, select:focus, textarea:focus {
         border-top-right-radius: 14px;
     }
     .chat-messages-container {
-        padding: 14px 12px;
+        padding: 14px 16px;
     }
     .chat-bubble {
-        max-width: 85%;
+        max-width: 82%;
     }
     .chat-input-form {
         padding: 10px 12px;
         border-bottom-left-radius: 14px;
         border-bottom-right-radius: 14px;
     }
+    .chat-input-wrapper {
+        gap: 8px;
+    }
     .btn-chat-submit {
         padding: 0 14px;
-        min-height: 44px;
-        font-size: 0.84rem;
+        height: 44px;
+        font-size: 0.82rem;
     }
     .admin-modal-chat-layout {
         display: flex;
