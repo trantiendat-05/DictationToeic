@@ -46,6 +46,7 @@ html, body {
 #what-is-dictation,
 #features,
 #how-it-works,
+#learning-roadmap,
 #top {
     scroll-margin-top: 76px;
 }
@@ -5197,6 +5198,304 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .feature-card-link:hover {
     color: #0F766E;
     gap: 9px;
+}
+
+/* 3B. Vertical Scroll Journey: Lộ Trình Học TOEIC */
+.section-roadmap {
+    background: #FFFFFF;
+    overflow-x: clip;
+}
+
+.roadmap-journey-wrap {
+    position: relative;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 54px;
+}
+
+.roadmap-svg-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.roadmap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.roadmap-path-bg {
+    stroke: #E2E8F0;
+    stroke-width: 3;
+    stroke-dasharray: 6 6;
+    stroke-linecap: round;
+}
+
+.roadmap-path-progress {
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.roadmap-mobile-line {
+    display: none;
+}
+
+.roadmap-stage {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 84px 1fr;
+    align-items: center;
+    gap: 16px;
+}
+
+.roadmap-node-col {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.roadmap-node {
+    width: 46px;
+    height: 46px;
+    border-radius: 50% !important;
+    background: #FFFFFF;
+    border: 2px solid #CBD5E1;
+    color: #64748B;
+    font-size: 0.84rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.roadmap-stage.is-passed .roadmap-node {
+    background: #F0FDFA;
+    border-color: #0D9488;
+    color: #0F766E;
+}
+
+.roadmap-stage.is-active .roadmap-node {
+    background: #0D9488;
+    border-color: #0D9488;
+    color: #FFFFFF;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.16), 0 8px 20px rgba(13, 148, 136, 0.28);
+}
+
+.roadmap-stage-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px !important;
+    padding: 24px 26px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.roadmap-stage.is-visible .roadmap-stage-card {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.roadmap-stage.is-active .roadmap-stage-card {
+    border-color: #0D9488;
+    box-shadow: 0 14px 32px rgba(13, 148, 136, 0.12), 0 0 0 1px rgba(13, 148, 136, 0.15);
+}
+
+.roadmap-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.roadmap-stage-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #0F766E;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    border-radius: 9999px !important;
+    padding: 4px 10px;
+}
+
+.roadmap-stage-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px !important;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.roadmap-stage.is-active .roadmap-stage-icon {
+    background: #0D9488;
+    border-color: #0D9488;
+    color: #FFFFFF;
+}
+
+.roadmap-stage-title {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 6px;
+}
+
+.roadmap-stage-desc {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #0F766E;
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+
+.roadmap-stage-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.roadmap-stage-list li {
+    position: relative;
+    padding: 4px 0 4px 16px;
+    font-size: 0.87rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.roadmap-stage-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50% !important;
+    background: #0D9488;
+}
+
+/* Text reveal cascade inside visible milestone cards */
+.roadmap-reveal-1,
+.roadmap-reveal-2,
+.roadmap-reveal-3,
+.roadmap-reveal-4 {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.roadmap-stage.is-visible .roadmap-reveal-1 { opacity: 1; transform: translateY(0); transition-delay: 0.05s; }
+.roadmap-stage.is-visible .roadmap-reveal-2 { opacity: 1; transform: translateY(0); transition-delay: 0.12s; }
+.roadmap-stage.is-visible .roadmap-reveal-3 { opacity: 1; transform: translateY(0); transition-delay: 0.18s; }
+.roadmap-stage.is-visible .roadmap-reveal-4 { opacity: 1; transform: translateY(0); transition-delay: 0.24s; }
+
+.roadmap-end-wrap {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+}
+
+.roadmap-end-marker {
+    width: 20px;
+    height: 20px;
+    border-radius: 50% !important;
+    background: #F0FDFA;
+    border: 2px solid #0D9488;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.12);
+}
+
+.roadmap-end-marker span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50% !important;
+    background: #0D9488;
+}
+
+@media (max-width: 860px) {
+    .roadmap-svg-track {
+        display: none;
+    }
+    .roadmap-journey-wrap {
+        padding-left: 52px;
+        gap: 28px;
+    }
+    .roadmap-mobile-line {
+        display: block;
+        position: absolute;
+        left: 19px;
+        top: 16px;
+        bottom: 16px;
+        width: 3px;
+        background: #E2E8F0;
+        border-radius: 9999px !important;
+        overflow: hidden;
+    }
+    .roadmap-mobile-line-fill {
+        width: 100%;
+        height: 0%;
+        background: #0D9488;
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.45);
+        transition: height 0.08s linear;
+    }
+    .roadmap-stage {
+        display: block;
+        position: relative;
+    }
+    .roadmap-spacer-col {
+        display: none;
+    }
+    .roadmap-node-col {
+        position: absolute;
+        left: -52px;
+        top: 18px;
+    }
+    .roadmap-node {
+        width: 40px;
+        height: 40px;
+        font-size: 0.78rem;
+    }
+    .roadmap-stage-card {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .roadmap-stage-card,
+    .roadmap-reveal-1,
+    .roadmap-reveal-2,
+    .roadmap-reveal-3,
+    .roadmap-reveal-4 {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
 }
 
 /* 4. Popular Lessons Grid */

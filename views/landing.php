@@ -282,7 +282,141 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         4. BÀI LUYỆN NGHE NỔI BẬT (DỮ LIỆU THẬT TỪ DATABASE)
+         4. LỘ TRÌNH HỌC TOEIC (VERTICAL SCROLL JOURNEY)
+         ========================================================================= -->
+    <section class="landing-section section-roadmap" id="learning-roadmap">
+        <div class="container">
+            <div class="section-header-center">
+                <span class="section-badge">LỘ TRÌNH 3 GIAI ĐOẠN</span>
+                <h2 class="section-title">Lộ Trình Học TOEIC</h2>
+                <p class="section-desc">
+                    Hành trình nâng cao kỹ năng nghe từng bước theo trình tự khoa học, từ nền tảng phát âm đến nghe hiểu tốc độ tự nhiên.
+                </p>
+            </div>
+
+            <div class="roadmap-journey-wrap" id="roadmapJourney">
+                <!-- Đường hành trình uốn lượn chạy dọc section -->
+                <div class="roadmap-svg-track" aria-hidden="true">
+                    <svg class="roadmap-svg" viewBox="0 0 240 700" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="roadmapTealGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#14B8A6" />
+                                <stop offset="50%" stop-color="#0D9488" />
+                                <stop offset="100%" stop-color="#0F766E" />
+                            </linearGradient>
+                            <filter id="roadmapGlowFilter" x="-30%" y="-10%" width="160%" height="120%">
+                                <feGaussianBlur stdDeviation="4" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <path class="roadmap-path-bg" d="M 120 18 C 198 105, 198 175, 120 250 C 42 325, 42 395, 120 470 C 198 545, 198 615, 120 682" fill="none" />
+                        <path id="roadmapProgressPath" class="roadmap-path-progress" d="M 120 18 C 198 105, 198 175, 120 250 C 42 325, 42 395, 120 470 C 198 545, 198 615, 120 682" fill="none" stroke="url(#roadmapTealGrad)" filter="url(#roadmapGlowFilter)" />
+                    </svg>
+                </div>
+                <div class="roadmap-mobile-line" aria-hidden="true">
+                    <div class="roadmap-mobile-line-fill" id="roadmapMobileLineFill"></div>
+                </div>
+
+                <!-- Giai đoạn 1 (Trái) -->
+                <div class="roadmap-stage stage-left" data-stage="1">
+                    <div class="roadmap-card-col">
+                        <article class="roadmap-stage-card">
+                            <div class="roadmap-card-head roadmap-reveal-1">
+                                <span class="roadmap-stage-tag font-mono">GIAI ĐOẠN 01 • NỀN TẢNG</span>
+                                <span class="roadmap-stage-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 class="roadmap-stage-title roadmap-reveal-2">Listening Foundation</h3>
+                            <p class="roadmap-stage-desc roadmap-reveal-3">
+                                Làm quen phát âm, từ vựng và câu tiếng Anh cơ bản.
+                            </p>
+                            <ul class="roadmap-stage-list roadmap-reveal-4">
+                                <li>Củng cố từ vựng giao tiếp nền tảng theo chủ đề</li>
+                                <li>Nhận diện cách phát âm và trọng âm từng từ đơn lẻ</li>
+                                <li>Luyện nghe câu ngắn rõ nghĩa để xây dựng phản xạ ban đầu</li>
+                            </ul>
+                        </article>
+                    </div>
+                    <div class="roadmap-node-col">
+                        <div class="roadmap-node font-mono">01</div>
+                    </div>
+                    <div class="roadmap-spacer-col" aria-hidden="true"></div>
+                </div>
+
+                <!-- Giai đoạn 2 (Phải) -->
+                <div class="roadmap-stage stage-right" data-stage="2">
+                    <div class="roadmap-spacer-col" aria-hidden="true"></div>
+                    <div class="roadmap-node-col">
+                        <div class="roadmap-node font-mono">02</div>
+                    </div>
+                    <div class="roadmap-card-col">
+                        <article class="roadmap-stage-card">
+                            <div class="roadmap-card-head roadmap-reveal-1">
+                                <span class="roadmap-stage-tag font-mono">GIAI ĐOẠN 02 • THỰC HÀNH</span>
+                                <span class="roadmap-stage-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 class="roadmap-stage-title roadmap-reveal-2">TOEIC Listening Practice</h3>
+                            <p class="roadmap-stage-desc roadmap-reveal-3">
+                                Luyện nghe theo chủ đề và phương pháp Dictation.
+                            </p>
+                            <ul class="roadmap-stage-list roadmap-reveal-4">
+                                <li>Thực hành nghe chép từng câu theo cấu trúc Part 1 &amp; Part 2</li>
+                                <li>Phát hiện tức thì lỗi thiếu âm đuôi, nối âm và chính tả</li>
+                                <li>Ghi nhớ ngữ cảnh sử dụng câu hỏi đáp thực tế</li>
+                            </ul>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Giai đoạn 3 (Trái) -->
+                <div class="roadmap-stage stage-left" data-stage="3">
+                    <div class="roadmap-card-col">
+                        <article class="roadmap-stage-card">
+                            <div class="roadmap-card-head roadmap-reveal-1">
+                                <span class="roadmap-stage-tag font-mono">GIAI ĐOẠN 03 • NÂNG CAO</span>
+                                <span class="roadmap-stage-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                </span>
+                            </div>
+                            <h3 class="roadmap-stage-title roadmap-reveal-2">Advanced Listening</h3>
+                            <p class="roadmap-stage-desc roadmap-reveal-3">
+                                Luyện đoạn hội thoại dài và tốc độ nghe tự nhiên.
+                            </p>
+                            <ul class="roadmap-stage-list roadmap-reveal-4">
+                                <li>Xử lý tốc độ nói tự nhiên và câu trả lời gián tiếp</li>
+                                <li>Tăng tốc phản xạ qua Sound Quiz &amp; Sentence Puzzle</li>
+                                <li>Theo dõi tỷ lệ chính xác qua từng bài luyện hoàn chỉnh</li>
+                            </ul>
+                        </article>
+                    </div>
+                    <div class="roadmap-node-col">
+                        <div class="roadmap-node font-mono">03</div>
+                    </div>
+                    <div class="roadmap-spacer-col" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <!-- CTA Cuối hành trình -->
+            <div class="roadmap-end-wrap">
+                <div class="roadmap-end-marker" aria-hidden="true">
+                    <span></span>
+                </div>
+                <a href="/luyen-nghe" class="btn-landing-primary roadmap-end-cta">
+                    <span>Bắt đầu luyện nghe</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         5. BÀI LUYỆN NGHE NỔI BẬT (DỮ LIỆU THẬT TỪ DATABASE)
          ========================================================================= -->
     <?php if (!empty($popularLessons)): ?>
     <section class="landing-section reveal-on-scroll" id="popular-lessons">
@@ -543,6 +677,7 @@ require __DIR__ . '/layouts/header.php';
                     <ul class="footer-links-list">
                         <li><a href="#what-is-dictation">Giới thiệu</a></li>
                         <li><a href="#features">Tính năng</a></li>
+                        <li><a href="#learning-roadmap">Lộ trình học</a></li>
                         <li><a href="#popular-lessons">Bài luyện nổi bật</a></li>
                         <li><a href="#faq">Câu hỏi thường gặp</a></li>
                     </ul>
@@ -646,6 +781,90 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.reveal-on-scroll').forEach(sec => {
             sec.classList.add('is-revealed');
         });
+    }
+    // 4. Vertical Scroll Journey: Vẽ đường hành trình & làm nổi bật giai đoạn đang xem
+    const roadmapWrap = document.getElementById('roadmapJourney');
+    const progressPath = document.getElementById('roadmapProgressPath');
+    const mobileLineFill = document.getElementById('roadmapMobileLineFill');
+    const roadmapStages = Array.from(document.querySelectorAll('#roadmapJourney .roadmap-stage'));
+
+    if (roadmapWrap && roadmapStages.length > 0) {
+        let totalPathLen = 0;
+        if (progressPath && typeof progressPath.getTotalLength === 'function') {
+            totalPathLen = progressPath.getTotalLength();
+            progressPath.style.strokeDasharray = totalPathLen;
+            progressPath.style.strokeDashoffset = totalPathLen;
+        }
+
+        // Hiện dần các mốc khi vào khung nhìn
+        if ('IntersectionObserver' in window) {
+            const stageObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.16 });
+            roadmapStages.forEach(stage => stageObserver.observe(stage));
+        } else {
+            roadmapStages.forEach(stage => stage.classList.add('is-visible'));
+        }
+
+        let ticking = false;
+        const updateRoadmapJourney = () => {
+            ticking = false;
+            const rect = roadmapWrap.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+
+            // Tính tiến độ vẽ đường hành trình từ lúc bắt đầu đến cuối section
+            const startTrigger = vh * 0.78;
+            const endTrigger = vh * 0.35;
+            const totalScrollSpan = rect.height + (startTrigger - endTrigger);
+            const rawProgress = (startTrigger - rect.top) / Math.max(totalScrollSpan, 1);
+            const progress = Math.max(0, Math.min(1, rawProgress));
+
+            if (progressPath && totalPathLen > 0) {
+                progressPath.style.strokeDashoffset = totalPathLen * (1 - progress);
+            }
+            if (mobileLineFill) {
+                mobileLineFill.style.height = (progress * 100).toFixed(1) + '%';
+            }
+
+            // Làm nổi bật giai đoạn đang nằm gần tâm khung nhìn nhất
+            const focusLine = vh * 0.48;
+            let activeIdx = -1;
+            let minDist = Infinity;
+
+            roadmapStages.forEach((stage, idx) => {
+                const sRect = stage.getBoundingClientRect();
+                const stageCenter = sRect.top + sRect.height / 2;
+                const dist = Math.abs(stageCenter - focusLine);
+                if (sRect.top < vh * 0.82 && sRect.bottom > vh * 0.15) {
+                    stage.classList.add('is-visible');
+                    if (dist < minDist) {
+                        minDist = dist;
+                        activeIdx = idx;
+                    }
+                }
+            });
+
+            roadmapStages.forEach((stage, idx) => {
+                stage.classList.toggle('is-active', idx === activeIdx);
+                stage.classList.toggle('is-passed', activeIdx !== -1 && idx < activeIdx);
+            });
+        };
+
+        const onRoadmapScroll = () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateRoadmapJourney);
+            }
+        };
+
+        updateRoadmapJourney();
+        window.addEventListener('scroll', onRoadmapScroll, { passive: true });
+        window.addEventListener('resize', onRoadmapScroll, { passive: true });
     }
 });
 </script>
