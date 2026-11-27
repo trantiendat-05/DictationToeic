@@ -38,13 +38,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
     <meta charset="UTF-8">
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>DictaFlow - Luyện Nghe Chép Chính Tả Tiếng Anh</title>
+    <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>TOEIC Dictation - Luyện Nghe Chép Chính Tả Tiếng Anh</title>
     <meta name="description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Nền tảng luyện nghe và chép chính tả tiếng Anh tối giản, chuẩn giọng bản xứ Part 1 & Part 2. Chia ô từng từ thông minh, hỗ trợ sửa lỗi tức thì.' ?>">
     <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl ?? ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">
     
     <!-- Open Graph / SEO Meta -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="<?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>DictaFlow - Luyện Nghe Chép Chính Tả">
+    <meta property="og:title" content="<?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>TOEIC Dictation - Luyện Nghe Chép Chính Tả">
     <meta property="og:description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Luyện nghe chép chính tả tiếng Anh giọng bản xứ chuẩn phòng thu.' ?>">
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl ?? ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">
     <meta name="twitter:card" content="summary">
@@ -74,9 +74,9 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         <div class="container">
             <div class="nav-wrapper">
                 <div class="logo-area">
-                    <a href="<?= $currentUser ? '/luyen-nghe' : '/' ?>" class="logo-brand" aria-label="DictaFlow Trang chủ">
+                    <a href="<?= $currentUser ? '/luyen-nghe' : '/' ?>" class="logo-brand" aria-label="TOEIC Dictation Trang chủ">
                         <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="logo-text">Dicta<span class="logo-accent">Flow</span></span>
+                        <span class="logo-text">TOEIC <span class="logo-accent">Dictation</span></span>
                     </a>
                 </div>
 
@@ -86,7 +86,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <li><a href="#what-is-dictation" class="nav-link">Giới thiệu</a></li>
                         <li><a href="#features" class="nav-link">Tính năng</a></li>
                         <li><a href="#how-it-works" class="nav-link">Cách học</a></li>
-                        <li><a href="#learning-roadmap" class="nav-link">Lộ trình học</a></li>
+                        <li><a href="#learning-roadmap" class="nav-link">Lộ trình</a></li>
                     </ul>
                 <?php else: ?>
                     <ul class="nav-links desktop-nav" id="desktopNavLinks">
@@ -152,7 +152,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
         <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Menu điều hướng di động">
             <div class="mobile-drawer-header">
-                <span class="logo-text mobile-drawer-brand">Dicta<span class="logo-accent">Flow</span></span>
+                <span class="logo-text mobile-drawer-brand">TOEIC <span class="logo-accent">Dictation</span></span>
                 <button type="button" class="btn-drawer-close" id="btnDrawerClose" aria-label="Đóng Menu">✕</button>
             </div>
 
@@ -191,7 +191,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     <li>
                         <a href="#learning-roadmap" class="mobile-nav-item">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
-                            <span>Lộ trình học</span>
+                            <span>Lộ trình</span>
                         </a>
                     </li>
                 <?php else: ?>

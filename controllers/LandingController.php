@@ -16,8 +16,8 @@ class LandingController {
         }
 
         // SEO Title & Description theo đúng yêu cầu
-        $pageTitle = 'Luyện Nghe Tiếng Anh Online – DICTATIONFLOW';
-        $pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC, Flashcards và thử thách tương tác tại DICTATIONFLOW.';
+        $pageTitle = 'Luyện Nghe Tiếng Anh Online – TOEIC Dictation';
+        $pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC Part 1 & Part 2, bộ 600 từ vựng theo chủ đề và thử thách tương tác tại TOEIC Dictation.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
 
         // Lấy 4–6 bài nghe tiêu biểu trực tiếp từ dữ liệu hiện có của website

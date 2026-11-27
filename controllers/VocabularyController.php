@@ -56,7 +56,7 @@ class VocabularyController {
             }
         }
 
-        $pageTitle = '600 Từ Vựng Tiếng Anh Theo 50 Chủ Đề - DictationFlow';
+        $pageTitle = '600 Từ Vựng Tiếng Anh Theo 50 Chủ Đề - TOEIC Dictation';
         $pageDescription = 'Hệ thống 600 từ vựng tiếng Anh thương mại chia theo 10 nhóm và 50 chủ đề với Flashcard 3D, phát âm IPA chuẩn bản xứ, câu ví dụ và trắc nghiệm ghi nhớ nhanh.';
         $canonicalUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/tu-vung';
 

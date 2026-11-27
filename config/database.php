@@ -392,7 +392,7 @@ SQL;
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Lỗi Kết Nối MySQL | DictaFlow</title>
+            <title>Lỗi Kết Nối MySQL | TOEIC Dictation</title>
             <style>
                 * { box-sizing: border-box; margin: 0; padding: 0; }
                 body {
@@ -469,7 +469,7 @@ SQL;
             <div class="card">
                 <span class="badge">MySQL Required</span>
                 <h1>Chưa thể kết nối MySQL</h1>
-                <p>Hệ thống DictaFlow đã được cấu hình hoạt động độc quyền trên cơ sở dữ liệu <strong>MySQL</strong> (đã ngừng sử dụng SQLite theo yêu cầu). Máy chủ hiện chưa nhận được phản hồi từ cơ sở dữ liệu MySQL.</p>
+                <p>Hệ thống TOEIC Dictation đã được cấu hình hoạt động độc quyền trên cơ sở dữ liệu <strong>MySQL</strong> (đã ngừng sử dụng SQLite theo yêu cầu). Máy chủ hiện chưa nhận được phản hồi từ cơ sở dữ liệu MySQL.</p>
                 
                 <div class="info-box">
                     <strong>Host:</strong> <?= htmlspecialchars($host) ?>:<?= htmlspecialchars($port) ?><br>

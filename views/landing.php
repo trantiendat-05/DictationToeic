@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Luyện Nghe Tiếng Anh Online – DictaFlow';
-$pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC Part 1 & Part 2, bộ 600 từ vựng theo chủ đề và thử thách phản xạ trên DictaFlow.';
+$pageTitle = 'Luyện Nghe Tiếng Anh Online – TOEIC Dictation';
+$pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC Part 1 & Part 2, bộ 600 từ vựng theo chủ đề và thử thách phản xạ trên TOEIC Dictation.';
 require __DIR__ . '/layouts/header.php';
 ?>
 
@@ -20,7 +20,7 @@ require __DIR__ . '/layouts/header.php';
                 </h1>
 
                 <p class="landing-hero-desc">
-                    Luyện nghe chép chính tả theo từng câu với audio bản xứ kết hợp từ vựng theo chủ đề và thử thách phản xạ trên DictaFlow.
+                    Luyện nghe chép chính tả theo từng câu với audio bản xứ kết hợp từ vựng theo chủ đề và thử thách phản xạ trên TOEIC Dictation.
                 </p>
 
                 <div class="landing-hero-actions">
@@ -42,7 +42,7 @@ require __DIR__ . '/layouts/header.php';
                                 <span class="mockup-dot yellow"></span>
                                 <span class="mockup-dot green"></span>
                             </div>
-                            <div class="mockup-tag-title font-mono">MINH HỌA BÀI LUYỆN • DICTAFLOW</div>
+                            <div class="mockup-tag-title font-mono">MINH HỌA BÀI LUYỆN • TOEIC DICTATION</div>
                             <div class="mockup-accuracy-badge font-mono">ĐỐI CHIẾU TỨC THÌ</div>
                         </div>
 
@@ -282,13 +282,13 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         4. LỘ TRÌNH HỌC TOEIC (VERTICAL SCROLL JOURNEY)
+         4. LỘ TRÌNH TOEIC (VERTICAL SCROLL JOURNEY)
          ========================================================================= -->
     <section class="landing-section section-roadmap" id="learning-roadmap">
         <div class="container">
             <div class="section-header-center">
                 <span class="section-badge">LỘ TRÌNH 3 GIAI ĐOẠN</span>
-                <h2 class="section-title">Lộ Trình Học TOEIC</h2>
+                <h2 class="section-title">Lộ Trình TOEIC</h2>
                 <p class="section-desc">
                     Hành trình nâng cao kỹ năng nghe từng bước theo trình tự khoa học, từ nền tảng phát âm đến nghe hiểu tốc độ tự nhiên.
                 </p>
@@ -566,7 +566,7 @@ require __DIR__ . '/layouts/header.php';
                 <span class="section-badge">HỎI ĐÁP</span>
                 <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
                 <p class="section-desc">
-                    Thông tin ngắn gọn dành cho người mới bắt đầu với DictaFlow.
+                    Thông tin ngắn gọn dành cho người mới bắt đầu với TOEIC Dictation.
                 </p>
             </div>
 
@@ -664,7 +664,7 @@ require __DIR__ . '/layouts/header.php';
                 <!-- Cột thương hiệu -->
                 <div class="footer-brand-col">
                     <div class="footer-brand-title">
-                        Dicta<span class="logo-accent">Flow</span>
+                        TOEIC <span class="logo-accent">Dictation</span>
                     </div>
                     <p class="footer-brand-desc">
                         Nền tảng luyện nghe chép chính tả tiếng Anh theo câu dành cho người ôn luyện TOEIC và giao tiếp thực tế.
@@ -677,7 +677,7 @@ require __DIR__ . '/layouts/header.php';
                     <ul class="footer-links-list">
                         <li><a href="#what-is-dictation">Giới thiệu</a></li>
                         <li><a href="#features">Tính năng</a></li>
-                        <li><a href="#learning-roadmap">Lộ trình học</a></li>
+                        <li><a href="#learning-roadmap">Lộ trình</a></li>
                         <li><a href="#popular-lessons">Bài luyện nổi bật</a></li>
                         <li><a href="#faq">Câu hỏi thường gặp</a></li>
                     </ul>
@@ -707,7 +707,7 @@ require __DIR__ . '/layouts/header.php';
 
             <div class="landing-footer-bottom">
                 <div>
-                    &copy; <?= date('Y') ?> <strong>DictaFlow</strong>. Bảo lưu mọi quyền.
+                    &copy; <?= date('Y') ?> <strong>TOEIC Dictation</strong>. Bảo lưu mọi quyền.
                 </div>
                 <div class="font-mono footer-bottom-note">
                     Luyện nghe chép chính tả tiếng Anh trực tuyến.

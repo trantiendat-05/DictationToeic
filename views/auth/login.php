@@ -6,7 +6,7 @@ require __DIR__ . '/../layouts/header.php';
 <div class="auth-container">
     <div class="auth-card">
         <div class="auth-header">
-            <span class="auth-badge">TÀI KHOẢN DICTAFLOW</span>
+            <span class="auth-badge">TÀI KHOẢN TOEIC DICTATION</span>
             <h1 class="auth-title">Đăng Nhập</h1>
             <p class="auth-subtitle">Đăng nhập tài khoản để vào luyện nghe và tự động đồng bộ tiến độ học tập.</p>
         </div>

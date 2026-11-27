@@ -12,7 +12,7 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
             </div>
             <div class="profile-meta">
                 <span class="profile-badge <?= $isAdmin ? 'profile-badge-admin' : '' ?>">
-                    <?= $isAdmin ? 'QUẢN TRỊ VIÊN HỆ THỐNG' : 'THÀNH VIÊN DICTATIONFLOW' ?>
+                    <?= $isAdmin ? 'QUẢN TRỊ VIÊN HỆ THỐNG' : 'THÀNH VIÊN TOEIC DICTATION' ?>
                 </span>
                 <h1 class="profile-name">@<?= htmlspecialchars($user['username'] ?? $user['name']) ?></h1>
                 <p class="profile-email">Tiến độ được lưu an toàn trong MySQL</p>
