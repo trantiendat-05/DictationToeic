@@ -629,7 +629,7 @@ require __DIR__ . '/layouts/header.php';
                     </p>
                     <div class="cta-actions-group">
                         <a href="/dang-ky" class="btn-cta-main">
-                            <span>Đăng ký tài khoản</span>
+                            <span>Bắt đầu luyện tập</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
                         <a href="/dang-nhap" class="btn-cta-secondary">
