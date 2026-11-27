@@ -1,86 +1,64 @@
 <?php
-$pageTitle = 'Luyện Nghe Tiếng Anh Online – DICTATIONFLOW';
-$pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC, Flashcards và thử thách tương tác tại DICTATIONFLOW.';
+$pageTitle = 'Luyện Nghe Tiếng Anh Online – DictaFlow';
+$pageDescription = 'Luyện nghe chép chính tả tiếng Anh với bài nghe TOEIC Part 1 & Part 2, bộ 600 từ vựng theo chủ đề và thử thách phản xạ trên DictaFlow.';
 require __DIR__ . '/layouts/header.php';
 ?>
 
 <div class="landing-page-wrapper" id="top">
     <!-- =========================================================================
-         1. HERO BANNER
+         1. HERO SECTION
          ========================================================================= -->
     <section class="landing-hero-section">
         <div class="container">
             <div class="landing-hero-content">
                 <div class="hero-badge-wrap">
-                    <span class="hero-pill-badge">⚡ NỀN TẢNG LUYỆN NGHE CHÉP CHÍNH TẢ TIẾNG ANH</span>
+                    <span class="hero-pill-badge">NỀN TẢNG LUYỆN NGHE CHÉP CHÍNH TẢ TOEIC</span>
                 </div>
-                
+
                 <h1 class="landing-hero-title">
-                    Nâng Cao Kỹ Năng Nghe Tiếng Anh Với Dictation
+                    Nghe Chuẩn Từng Từ, Bứt Phá Kỹ Năng Nghe Tiếng Anh
                 </h1>
-                
+
                 <p class="landing-hero-desc">
-                    Lắng nghe, luyện tập và bứt phá kỹ năng nghe hiểu tiếng Anh qua phương pháp nghe chép chính tả.
+                    Luyện nghe chép chính tả theo từng câu với audio bản xứ kết hợp từ vựng theo chủ đề và thử thách phản xạ trên DictaFlow.
                 </p>
-                
+
                 <div class="landing-hero-actions">
-                    <a href="/dang-nhap?redirect=/luyen-nghe" class="btn btn-primary btn-hero-cta">
-                        Bắt đầu học ➔
+                    <a href="/dang-nhap?redirect=/luyen-nghe" class="btn-landing-primary">
+                        <span>Bắt đầu học</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
-                    <a href="#features" class="btn btn-outline btn-hero-secondary">
+                    <a href="#features" class="btn-landing-secondary">
                         Khám phá tính năng
                     </a>
                 </div>
 
-                <!-- HÌNH ẢNH MINH HỌA NGƯỜI HỌC VÀ GIAO DIỆN DICTATION -->
+                <!-- KHU VỰC MINH HỌA GIAO DIỆN DICTATION -->
                 <div class="hero-illustration-wrapper">
-                    <!-- Banner nhân vật người học với tai nghe và laptop -->
-                    <div class="hero-learner-banner">
-                        <div class="hero-avatar-art" title="Người học tiếng Anh với tai nghe và laptop">
-                            <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa người học tiếng Anh với tai nghe và laptop">
-                                <circle cx="32" cy="22" r="10" stroke="#111111" stroke-width="2.5" fill="#FFFFFF"/>
-                                <!-- Tai nghe -->
-                                <path d="M18 24C18 16.268 24.268 10 32 10C39.732 10 46 16.268 46 24" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
-                                <rect x="16" y="20" width="5" height="9" rx="1" fill="#111111"/>
-                                <rect x="43" y="20" width="5" height="9" rx="1" fill="#111111"/>
-                                <!-- Thân người -->
-                                <path d="M20 46C20 37.1634 25.3726 34 32 34C38.6274 34 44 37.1634 44 46" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
-                                <!-- Laptop -->
-                                <path d="M12 50H52L48 54H16L12 50Z" fill="#111111"/>
-                                <rect x="18" y="42" width="28" height="8" rx="1" stroke="#111111" stroke-width="2" fill="#FFFFFF"/>
-                            </svg>
-                        </div>
-                        <div class="hero-learner-text">
-                            <div class="hero-learner-title">Làm Chủ Phản Xạ Nghe Tiếng Anh Tự Nhiên</div>
-                            <div class="hero-learner-sub">Chủ động lắng nghe từng âm vị, bóc tách hiện tượng nối âm và nói nuốt âm qua bài tập thực chiến.</div>
-                        </div>
-                    </div>
-
-                    <!-- MOCKUP BÀI LUYỆN DICTATION TƯƠNG TÁC -->
-                    <div class="landing-mockup-card card">
+                    <div class="landing-mockup-card">
                         <div class="mockup-header-row">
                             <div class="mockup-indicator">
                                 <span class="mockup-dot red"></span>
                                 <span class="mockup-dot yellow"></span>
                                 <span class="mockup-dot green"></span>
                             </div>
-                            <div class="mockup-tag-title font-mono">DICTATION ENGINE • GIAO DIỆN BÀI LUYỆN</div>
-                            <div class="mockup-accuracy-badge font-mono">100% CHÍNH XÁC</div>
+                            <div class="mockup-tag-title font-mono">MINH HỌA BÀI LUYỆN • DICTAFLOW</div>
+                            <div class="mockup-accuracy-badge font-mono">ĐỐI CHIẾU TỨC THÌ</div>
                         </div>
-                        
+
                         <div class="mockup-player-row">
-                            <button type="button" class="mockup-play-btn" onclick="if(typeof SoundFX!=='undefined'){SoundFX.playCorrect();}" title="Nghe thử âm thanh mẫu">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                                <span>Âm thanh mẫu 0:03 / 0:03</span>
+                            <button type="button" class="mockup-play-btn" onclick="if(typeof SoundFX!=='undefined'){SoundFX.playCorrect();}" title="Nghe thử âm thanh phản hồi">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <span>Câu mẫu • 0:03</span>
                             </button>
-                            <div class="mockup-soundwave">
-                                <span class="wave-bar" style="height: 14px;"></span>
-                                <span class="wave-bar" style="height: 24px;"></span>
-                                <span class="wave-bar" style="height: 32px;"></span>
-                                <span class="wave-bar" style="height: 18px;"></span>
-                                <span class="wave-bar" style="height: 28px;"></span>
-                                <span class="wave-bar" style="height: 22px;"></span>
+                            <div class="mockup-soundwave" aria-hidden="true">
                                 <span class="wave-bar" style="height: 12px;"></span>
+                                <span class="wave-bar" style="height: 22px;"></span>
+                                <span class="wave-bar" style="height: 28px;"></span>
+                                <span class="wave-bar" style="height: 16px;"></span>
+                                <span class="wave-bar" style="height: 24px;"></span>
+                                <span class="wave-bar" style="height: 19px;"></span>
+                                <span class="wave-bar" style="height: 11px;"></span>
                             </div>
                         </div>
 
@@ -112,8 +90,8 @@ require __DIR__ . '/layouts/header.php';
                         </div>
 
                         <div class="mockup-translation-box">
-                            <span class="trans-label">BẢN DỊCH SONG NGỮ:</span>
-                            <span class="trans-text">Cô ấy đang cầm một chiếc xe đẩy hàng.</span>
+                            <span class="trans-label font-mono">BẢN DỊCH:</span>
+                            <span class="trans-text">Cô ấy đang đẩy một chiếc xe mua hàng.</span>
                         </div>
                     </div>
                 </div>
@@ -122,161 +100,181 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         2. GIỚI THIỆU DICTATION
+         2. PHƯƠNG PHÁP DICTATION & QUY TRÌNH 3 BƯỚC (LISTEN • TYPE • CHECK)
          ========================================================================= -->
     <section class="landing-section section-method reveal-on-scroll" id="what-is-dictation">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">PHƯƠNG PHÁP HỌC</span>
-                <h2 class="section-title">Phương Pháp Dictation Là Gì?</h2>
+                <span class="section-badge">PHƯƠNG PHÁP &amp; CÁCH HỌC</span>
+                <h2 class="section-title">Phương Pháp Dictation Hoạt Động Như Thế Nào?</h2>
                 <p class="section-desc">
-                    Lắng nghe cẩn thận, gõ lại những gì bạn nghe được và kiểm tra kết quả ngay lập tức.
+                    Thay vì nghe lướt và đoán ý, Dictation yêu cầu bạn nghe từng câu ngắn rồi chép lại đầy đủ từng từ để tai nhận diện rõ âm nối, nuốt âm qua 3 bước đơn giản.
                 </p>
             </div>
 
-            <!-- 3 BƯỚC MINH HỌA -->
-            <div class="method-steps-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <span id="how-it-works" class="landing-anchor-offset" aria-hidden="true"></span>
+            <div class="method-steps-grid">
                 <!-- Bước 1: LISTEN -->
-                <div class="card method-step-card">
-                    <div class="step-num-badge font-mono">01</div>
-                    <div class="feature-icon-box" style="margin-bottom: 16px;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                <div class="method-step-card">
+                    <div>
+                        <div class="step-card-top">
+                            <div class="step-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                            </div>
+                            <span class="step-num-badge font-mono">BƯỚC 01</span>
+                        </div>
+                        <h3 class="step-card-title">Listen — Nghe từng câu</h3>
+                        <p class="step-card-desc">
+                            Chọn bài luyện TOEIC phù hợp và nghe từng câu audio với tốc độ tự nhiên của người bản xứ, có thể lặp lại câu chưa rõ.
+                        </p>
                     </div>
-                    <h3 class="step-card-title">LISTEN – Nghe audio</h3>
-                    <p class="step-card-desc">
-                        Lắng nghe câu audio thực tế phát ra với tốc độ tự nhiên của người bản xứ.
-                    </p>
-                    <div class="step-visual-hint font-mono">🎧 Âm Thanh Bản Xứ Chuẩn</div>
+                    <div class="step-visual-hint font-mono">Audio bản xứ tách riêng từng câu</div>
                 </div>
 
                 <!-- Bước 2: TYPE -->
-                <div class="card method-step-card">
-                    <div class="step-num-badge font-mono">02</div>
-                    <div class="feature-icon-box" style="margin-bottom: 16px;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="6" y1="12" x2="6.01" y2="12"></line><line x1="18" y1="12" x2="18.01" y2="12"></line><line x1="10" y1="16" x2="14" y2="16"></line></svg>
+                <div class="method-step-card">
+                    <div>
+                        <div class="step-card-top">
+                            <div class="step-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="6" y1="12" x2="6.01" y2="12"></line><line x1="18" y1="12" x2="18.01" y2="12"></line><line x1="10" y1="16" x2="14" y2="16"></line></svg>
+                            </div>
+                            <span class="step-num-badge font-mono">BƯỚC 02</span>
+                        </div>
+                        <h3 class="step-card-title">Type — Gõ lại nội dung</h3>
+                        <p class="step-card-desc">
+                            Nhập từng từ bạn nghe được vào hệ thống ô chữ thông minh; giữ nhịp tập trung cao và nhận diện chính xác từng mạo từ, giới từ.
+                        </p>
                     </div>
-                    <h3 class="step-card-title">TYPE – Nhập nội dung</h3>
-                    <p class="step-card-desc">
-                        Gõ chính xác từng từ bạn nghe được vào các ô nhập liệu tương ứng trên màn hình.
-                    </p>
-                    <div class="step-visual-hint font-mono">⌨️ Gõ Từng Từ Vào Ô</div>
+                    <div class="step-visual-hint font-mono">Chia ô từng từ trực quan</div>
                 </div>
 
                 <!-- Bước 3: CHECK -->
-                <div class="card method-step-card">
-                    <div class="step-num-badge font-mono">03</div>
-                    <div class="feature-icon-box" style="margin-bottom: 16px;">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <div class="method-step-card">
+                    <div>
+                        <div class="step-card-top">
+                            <div class="step-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </div>
+                            <span class="step-num-badge font-mono">BƯỚC 03</span>
+                        </div>
+                        <h3 class="step-card-title">Check — Đối chiếu tức thì</h3>
+                        <p class="step-card-desc">
+                            Kiểm tra ngay từ đúng, từ còn thiếu hoặc gõ sai chính tả, xem đáp án đầy đủ kèm bản dịch tiếng Việt để rút kinh nghiệm ngay.
+                        </p>
                     </div>
-                    <h3 class="step-card-title">CHECK – Kiểm tra kết quả</h3>
-                    <p class="step-card-desc">
-                        Hệ thống đối chiếu tức thì, phát hiện từ sai sót và hiển thị bản dịch tiếng Việt.
-                    </p>
-                    <div class="step-visual-hint font-mono">🎯 Sửa Lỗi & Đối Chiếu Tức Thì</div>
+                    <div class="step-visual-hint font-mono">Chấm từng từ kèm dịch nghĩa</div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- =========================================================================
-         3. CÁC TÍNH NĂNG CHÍNH
+         3. TÍNH NĂNG NỔI BẬT (4 CÔNG CỤ HỌC TẬP)
          ========================================================================= -->
     <section class="landing-section landing-section-alt reveal-on-scroll" id="features">
         <div class="container">
             <div class="section-header-center">
                 <span class="section-badge">TÍNH NĂNG NỔI BẬT</span>
-                <h2 class="section-title">Khám Phá Các Tính Năng Chính</h2>
+                <h2 class="section-title">Công Cụ Luyện Tập Toàn Diện</h2>
                 <p class="section-desc">
-                    Tất cả những công cụ bạn cần để luyện tập và bứt phá tiếng Anh.
+                    Các mô-đun học tập được thiết kế gọn gàng giúp bạn thực hành nghe, từ vựng và cấu trúc câu trên cùng một hệ thống.
                 </p>
             </div>
 
             <div class="features-showcase-grid">
                 <!-- FEATURE 1: DICTATION -->
-                <div class="card feature-showcase-card">
-                    <div class="feature-card-header">
-                        <div class="feature-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                <div class="feature-showcase-card">
+                    <div>
+                        <div class="feature-card-header">
+                            <div class="feature-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                            </div>
+                            <span class="feature-badge-tag font-mono">LUYỆN NGHE CHÉP</span>
                         </div>
-                        <span class="feature-badge-tag font-mono">LUYỆN NGHE CHÉP</span>
+                        <h3 class="feature-card-title">Luyện Nghe Dictation</h3>
+                        <p class="feature-card-desc">
+                            Thực hành nghe chép từng câu theo định dạng TOEIC Part 1 và Part 2.
+                        </p>
+                        <ul class="feature-bullets">
+                            <li>Audio tách câu gọn gàng, điều chỉnh tốc độ linh hoạt</li>
+                            <li>Ô nhập từ tự động thích ứng màn hình máy tính và điện thoại</li>
+                            <li>Đánh dấu đúng/sai tức thì và hiển thị bản dịch đối chiếu</li>
+                        </ul>
                     </div>
-                    <h3 class="feature-card-title">Dictation</h3>
-                    <p class="feature-card-desc">
-                        Luyện nghe từng câu với audio giọng bản xứ chuẩn.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Kho bài nghe chuẩn giọng bản xứ chất lượng phòng thu</li>
-                        <li>Chia ô nhập liệu thông minh thích ứng máy tính và điện thoại</li>
-                        <li>Âm thanh nhận biết tức thì ngay khi gõ đúng từng từ</li>
-                    </ul>
                     <div class="feature-card-footer">
-                        <a href="/luyen-nghe" class="btn btn-outline btn-sm">Khám phá ngay ➔</a>
+                        <a href="/luyen-nghe" class="feature-card-link">Vào khu vực luyện nghe ➔</a>
                     </div>
                 </div>
 
                 <!-- FEATURE 2: FLASHCARDS -->
-                <div class="card feature-showcase-card">
-                    <div class="feature-card-header">
-                        <div class="feature-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <div class="feature-showcase-card">
+                    <div>
+                        <div class="feature-card-header">
+                            <div class="feature-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            </div>
+                            <span class="feature-badge-tag font-mono">TỪ VỰNG</span>
                         </div>
-                        <span class="feature-badge-tag font-mono">TỪ VỰNG</span>
+                        <h3 class="feature-card-title">Từ Vựng &amp; Flashcards</h3>
+                        <p class="feature-card-desc">
+                            Hệ thống 600 từ vựng tiếng Anh giao tiếp công việc theo 50 chủ đề.
+                        </p>
+                        <ul class="feature-bullets">
+                            <li>Thẻ Flashcard 3D kèm phiên âm IPA, phát âm chuẩn và câu ví dụ</li>
+                            <li>Phân loại theo 10 nhóm lớn, hỗ trợ lọc từ đã thuộc / chưa thuộc</li>
+                            <li>Tích hợp bảng tra cứu nhanh và trắc nghiệm ôn tập từ vựng</li>
+                        </ul>
                     </div>
-                    <h3 class="feature-card-title">Flashcards</h3>
-                    <p class="feature-card-desc">
-                        Học và ghi nhớ từ vựng mới theo chủ đề thông dụng.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Thẻ từ vựng 3D xoay lật trực quan, phiên âm IPA và audio phát âm</li>
-                        <li>6 chủ đề thông dụng: Công sở, Giao tiếp, Mua sắm, Du lịch...</li>
-                        <li>Chế độ ôn tập trắc nghiệm và đánh dấu từ đã thuộc tiện lợi</li>
-                    </ul>
                     <div class="feature-card-footer">
-                        <a href="/tu-vung" class="btn btn-outline btn-sm">Học từ vựng ➔</a>
+                        <a href="/tu-vung" class="feature-card-link">Học bộ 600 từ vựng ➔</a>
                     </div>
                 </div>
 
                 <!-- FEATURE 3: SOUND QUIZ -->
-                <div class="card feature-showcase-card">
-                    <div class="feature-card-header">
-                        <div class="feature-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                <div class="feature-showcase-card">
+                    <div>
+                        <div class="feature-card-header">
+                            <div class="feature-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            </div>
+                            <span class="feature-badge-tag font-mono">THỬ THÁCH 01</span>
                         </div>
-                        <span class="feature-badge-tag font-mono">THỬ THÁCH 1</span>
+                        <h3 class="feature-card-title">Sound Quiz</h3>
+                        <p class="feature-card-desc">
+                            Rèn phản xạ nghe nhanh bằng câu hỏi trắc nghiệm từ audio thực tế.
+                        </p>
+                        <ul class="feature-bullets">
+                            <li>Nghe câu audio bản xứ và chọn đáp án đúng trong thời gian ngắn</li>
+                            <li>Lựa chọn 3 mức thử thách: Dễ, Trung bình và Khó</li>
+                            <li>Lưu điểm số và tỷ lệ trả lời đúng theo từng lượt chơi</li>
+                        </ul>
                     </div>
-                    <h3 class="feature-card-title">Sound Quiz</h3>
-                    <p class="feature-card-desc">
-                        Lắng nghe và kiểm tra phản xạ đôi tai với các đáp án trắc nghiệm.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Đoán câu chính xác qua đoạn audio bản xứ dưới áp lực thời gian</li>
-                        <li>3 cấp độ thử thách: Dễ (Easy), Trung bình (Medium), Khó (Hard)</li>
-                        <li>Lưu lịch sử kết quả, tính điểm và tỉ lệ chính xác cá nhân</li>
-                    </ul>
                     <div class="feature-card-footer">
-                        <a href="/thu-thach/sound-quiz" class="btn btn-outline btn-sm">Chơi Sound Quiz ➔</a>
+                        <a href="/thu-thach/sound-quiz" class="feature-card-link">Thử sức Sound Quiz ➔</a>
                     </div>
                 </div>
 
                 <!-- FEATURE 4: SENTENCE PUZZLE -->
-                <div class="card feature-showcase-card">
-                    <div class="feature-card-header">
-                        <div class="feature-icon-box">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+                <div class="feature-showcase-card">
+                    <div>
+                        <div class="feature-card-header">
+                            <div class="feature-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+                            </div>
+                            <span class="feature-badge-tag font-mono">THỬ THÁCH 02</span>
                         </div>
-                        <span class="feature-badge-tag font-mono">THỬ THÁCH 2</span>
+                        <h3 class="feature-card-title">Sentence Puzzle</h3>
+                        <p class="feature-card-desc">
+                            Sắp xếp các mảnh ghép từ vựng để hoàn thiện cấu trúc câu tiếng Anh.
+                        </p>
+                        <ul class="feature-bullets">
+                            <li>Chạm hoặc kéo thả các cụm từ bị xáo trộn theo đúng trật tự</li>
+                            <li>Giúp ghi nhớ mẫu câu hỏi đáp và cấu trúc ngữ pháp TOEIC</li>
+                            <li>Hỗ trợ gợi ý khi cần và xem nghĩa tiếng Việt sau khi hoàn thành</li>
+                        </ul>
                     </div>
-                    <h3 class="feature-card-title">Sentence Puzzle</h3>
-                    <p class="feature-card-desc">
-                        Xây dựng câu hoàn chỉnh bằng cách sắp xếp các mảnh ghép từ vựng.
-                    </p>
-                    <ul class="feature-bullets">
-                        <li>Kéo thả hoặc chạm chọn các từ xáo trộn để tạo thành câu hoàn chỉnh</li>
-                        <li>Củng cố ngữ pháp và trật tự cấu trúc câu một cách tự nhiên</li>
-                        <li>Tích hợp gợi ý thông minh và bản dịch nghĩa tiếng Việt sau khi làm</li>
-                    </ul>
                     <div class="feature-card-footer">
-                        <a href="/thu-thach/sentence-puzzle" class="btn btn-outline btn-sm">Ghép câu ngay ➔</a>
+                        <a href="/thu-thach/sentence-puzzle" class="feature-card-link">Chơi Sentence Puzzle ➔</a>
                     </div>
                 </div>
             </div>
@@ -284,99 +282,75 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         4. HƯỚNG DẪN HỌC (HOW IT WORKS)
-         ========================================================================= -->
-    <section class="landing-section reveal-on-scroll" id="how-it-works">
-        <div class="container">
-            <div class="section-header-center">
-                <span class="section-badge">QUY TRÌNH HỌC TẬP</span>
-                <h2 class="section-title">Cách Thức Hoạt Động</h2>
-                <p class="section-desc">
-                    3 bước đơn giản để bứt phá kỹ năng nghe hiểu tiếng Anh.
-                </p>
-            </div>
-
-            <div class="how-steps-grid">
-                <!-- Bước 1 -->
-                <div class="card how-step-card">
-                    <div class="how-step-num font-mono">01.</div>
-                    <h3 class="how-step-title">1. Chọn bài học</h3>
-                    <p class="how-step-desc">
-                        Lựa chọn bài luyện nghe từ thư viện đa dạng phù hợp với cấp độ và mục tiêu của bạn.
-                    </p>
-                </div>
-
-                <!-- Bước 2 -->
-                <div class="card how-step-card">
-                    <div class="how-step-num font-mono">02.</div>
-                    <h3 class="how-step-title">2. Nghe và gõ từ</h3>
-                    <p class="how-step-desc">
-                        Lắng nghe giọng đọc bản xứ và gõ chính xác từng từ vào các ô nhập liệu trên màn hình.
-                    </p>
-                </div>
-
-                <!-- Bước 3 -->
-                <div class="card how-step-card">
-                    <div class="how-step-num font-mono">03.</div>
-                    <h3 class="how-step-title">3. Kiểm tra và sửa lỗi</h3>
-                    <p class="how-step-desc">
-                        Xem bảng đối chiếu chi tiết từng từ gõ sai, nhận phản hồi tức thì và đọc bản dịch tiếng Việt.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================================
-         5. BÀI LUYỆN NGHE NỔI BẬT (POPULAR LISTENING EXERCISES)
+         4. BÀI LUYỆN NGHE NỔI BẬT (DỮ LIỆU THẬT TỪ DATABASE)
          ========================================================================= -->
     <?php if (!empty($popularLessons)): ?>
-    <section class="landing-section landing-section-alt reveal-on-scroll" id="popular-lessons">
+    <section class="landing-section reveal-on-scroll" id="popular-lessons">
         <div class="container">
             <div class="section-header-center">
                 <span class="section-badge">BÀI LUYỆN TIÊU BIỂU</span>
                 <h2 class="section-title">Bài Luyện Nghe Nổi Bật</h2>
                 <p class="section-desc">
-                    Chọn bài tập tiếp theo để thử thách và rèn luyện phản xạ đôi tai.
+                    Chọn một đề luyện nghe TOEIC có sẵn trong hệ thống để bắt đầu thực hành ngay.
                 </p>
             </div>
 
             <div class="popular-lessons-grid">
                 <?php foreach ($popularLessons as $lesson): ?>
-                    <div class="card popular-lesson-card">
+                    <?php
+                        $lessonTitle = (string)($lesson['title'] ?? 'Bài luyện nghe');
+                        $isPart1 = stripos($lessonTitle, 'Part 1') !== false;
+                        $isPart2 = stripos($lessonTitle, 'Part 2') !== false;
+                        if ($isPart1) {
+                            $partLabel = 'PART 1 • TRANH';
+                        } elseif ($isPart2) {
+                            $partLabel = 'PART 2 • HỎI ĐÁP';
+                        } else {
+                            $partLabel = htmlspecialchars($lesson['category_name'] ?? 'TOEIC LISTENING');
+                        }
+                        $decodedSents = !empty($lesson['sentences']) ? json_decode($lesson['sentences'], true) : null;
+                        $sentenceCount = is_array($decodedSents) ? count($decodedSents) : 0;
+                        $totalWords = (int)($lesson['total_words'] ?? 0);
+                    ?>
+                    <div class="popular-lesson-card">
                         <div>
-                            <div class="popular-card-badge-row">
-                                <span class="popular-tag-badge">
-                                    <?php 
-                                        $t = $lesson['title'];
-                                        if (stripos($t, 'Part 1') !== false) {
-                                            echo 'PART 1: TRANH';
-                                        } elseif (stripos($t, 'Part 2') !== false) {
-                                            echo 'PART 2: HỎI ĐÁP';
-                                        } else {
-                                            echo htmlspecialchars($lesson['category_name'] ?? 'BÀI LUYỆN');
-                                        }
-                                    ?>
-                                </span>
-                                <span class="popular-level-badge">
-                                    Cấp độ <?= htmlspecialchars($lesson['level'] ?? 'B1') ?>
+                            <div class="popular-card-top">
+                                <div class="popular-part-wrap">
+                                    <span class="popular-part-icon" aria-hidden="true">
+                                        <?php if ($isPart1): ?>
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                        <?php elseif ($isPart2): ?>
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                        <?php else: ?>
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                                        <?php endif; ?>
+                                    </span>
+                                    <span class="popular-tag-badge"><?= $partLabel ?></span>
+                                </div>
+                                <span class="popular-level-badge font-mono">
+                                    <?= htmlspecialchars($lesson['level'] ?? 'B1') ?>
                                 </span>
                             </div>
 
                             <h3 class="popular-card-title">
-                                <?= htmlspecialchars($lesson['title']) ?>
+                                <?= htmlspecialchars($lessonTitle) ?>
                             </h3>
 
                             <div class="popular-card-meta font-mono">
-                                <span>📝 <?= (int)($lesson['total_words'] ?? 0) ?> tổng từ</span>
-                                <span>•</span>
-                                <span>🎧 Giọng bản xứ</span>
+                                <?php if ($sentenceCount > 0): ?>
+                                    <span><?= $sentenceCount ?> câu</span>
+                                    <span class="meta-sep">•</span>
+                                <?php endif; ?>
+                                <span><?= $totalWords ?> từ</span>
+                                <span class="meta-sep">•</span>
+                                <span>Audio bản xứ</span>
                             </div>
                         </div>
 
                         <div class="popular-card-action">
-                            <a href="/luyen-chep/<?= htmlspecialchars($lesson['slug'] ?? $lesson['id']) ?>" class="btn btn-outline btn-sm">
-                                Bắt đầu luyện tập ➔
+                            <a href="/luyen-chep/<?= htmlspecialchars($lesson['slug'] ?? $lesson['id']) ?>" class="btn-popular-start">
+                                <span>Bắt đầu luyện tập</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </a>
                         </div>
                     </div>
@@ -384,8 +358,8 @@ require __DIR__ . '/layouts/header.php';
             </div>
 
             <div class="popular-actions-center">
-                <a href="/luyen-nghe" class="btn btn-primary">
-                    Xem Toàn Bộ Bài Luyện Nghe ➔
+                <a href="/luyen-nghe" class="btn-landing-secondary">
+                    Xem toàn bộ danh sách bài luyện ➔
                 </a>
             </div>
         </div>
@@ -393,60 +367,56 @@ require __DIR__ . '/layouts/header.php';
     <?php endif; ?>
 
     <!-- =========================================================================
-         6. LỢI ÍCH HỌC TẬP (LEARN BETTER WITH DICTATION)
+         5. GIÁ TRỊ CỐT LÕI (KẾT QUẢ ĐẠT ĐƯỢC KHI HỌC)
          ========================================================================= -->
-    <section class="landing-section reveal-on-scroll" id="benefits">
+    <section class="landing-section landing-section-alt reveal-on-scroll" id="benefits">
         <div class="container">
             <div class="section-header-center">
                 <span class="section-badge">GIÁ TRỊ CỐT LÕI</span>
-                <h2 class="section-title">Học Tiếng Anh Hiệu Quả Hơn Với Dictation</h2>
+                <h2 class="section-title">Bạn Nhận Được Gì Khi Luyện Tập Đều Đặn?</h2>
                 <p class="section-desc">
-                    Cải thiện khả năng tiếp nhận và phản xạ tiếng Anh qua 4 lợi ích vượt trội.
+                    Lợi ích thực tế đối với kỹ năng tiếp nhận âm thanh và độ chính xác khi làm bài tiếng Anh.
                 </p>
             </div>
 
             <div class="benefits-grid">
-                <!-- Lợi ích 1 -->
-                <div class="card benefit-card">
+                <div class="benefit-card">
                     <div class="benefit-icon-wrap">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
                     </div>
-                    <h3 class="benefit-title">Nâng Cao Kỹ Năng Nghe</h3>
+                    <h3 class="benefit-title">Bắt Chuẩn Nối Âm</h3>
                     <p class="benefit-desc">
-                        Rèn luyện đôi tai bắt chuẩn âm nối, nuốt âm và ngữ điệu tự nhiên của người bản ngữ.
+                        Nhận ra các âm lướt, nuốt âm và từ chức năng thường bị bỏ sót khi nghe tốc độ tự nhiên.
                     </p>
                 </div>
 
-                <!-- Lợi ích 2 -->
-                <div class="card benefit-card">
+                <div class="benefit-card">
                     <div class="benefit-icon-wrap">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                     </div>
-                    <h3 class="benefit-title">Mở Rộng Vốn Từ Vựng</h3>
+                    <h3 class="benefit-title">Nhớ Từ Theo Ngữ Cảnh</h3>
                     <p class="benefit-desc">
-                        In sâu từ vựng vào trí nhớ dài hạn qua hành động gõ phím và ngữ cảnh câu thực tế.
+                        Gắn kết mặt chữ, cách phát âm và nghĩa câu để ghi nhớ từ vựng sâu hơn học vẹt từng từ rời.
                     </p>
                 </div>
 
-                <!-- Lợi ích 3 -->
-                <div class="card benefit-card">
+                <div class="benefit-card">
                     <div class="benefit-icon-wrap">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                     </div>
-                    <h3 class="benefit-title">Rèn Luyện Chính Tả</h3>
+                    <h3 class="benefit-title">Giảm Lỗi Chính Tả</h3>
                     <p class="benefit-desc">
-                        Chuẩn hóa độ chính xác từng từ vựng, mạo từ và các cấu trúc ngữ pháp quan trọng.
+                        Khắc phục nhanh thói quen thiếu đuôi số nhiều, thì động từ và lỗi sai chính tả khi viết.
                     </p>
                 </div>
 
-                <!-- Lợi ích 4 -->
-                <div class="card benefit-card">
+                <div class="benefit-card">
                     <div class="benefit-icon-wrap">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
                     </div>
-                    <h3 class="benefit-title">Theo Dõi Tiến Độ</h3>
+                    <h3 class="benefit-title">Đo Lường Tiến Bộ Rõ</h3>
                     <p class="benefit-desc">
-                        Đo lường tỉ lệ chính xác, số từ hoàn thành và lịch sử học tập cá nhân rõ ràng.
+                        Theo dõi tỷ lệ chính xác, số từ hoàn thành và lịch sử luyện tập qua từng buổi học.
                     </p>
                 </div>
             </div>
@@ -454,15 +424,15 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         7. FAQ (CÁC CÂU HỎI THƯỜNG GẶP)
+         6. FAQ (CÁC CÂU HỎI THƯỜNG GẶP)
          ========================================================================= -->
-    <section class="landing-section landing-section-alt reveal-on-scroll" id="faq">
+    <section class="landing-section reveal-on-scroll" id="faq">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">HỎI ĐÁP PHỔ BIẾN</span>
-                <h2 class="section-title">Các Câu Hỏi Thường Gặp</h2>
+                <span class="section-badge">HỎI ĐÁP</span>
+                <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
                 <p class="section-desc">
-                    Giải đáp nhanh những thắc mắc phổ biến về nền tảng DICTATIONFLOW.
+                    Thông tin ngắn gọn dành cho người mới bắt đầu với DictaFlow.
                 </p>
             </div>
 
@@ -473,52 +443,49 @@ require __DIR__ . '/layouts/header.php';
                         <span>Phương pháp Dictation là gì?</span>
                         <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="faq-answer-panel">
-                        Dictation (Nghe chép chính tả) là phương pháp học tiếng Anh chuyên sâu bằng cách lắng nghe từng câu audio thực tế và gõ lại chính xác từng từ bạn nghe được. Phương pháp này buộc não bộ phải tập trung 100%, bóc tách hiện tượng nối âm và nuốt âm để hiểu trọn vẹn câu nói thay vì chỉ nghe lướt đoán mò.
+                    <div class="faq-answer-collapse">
+                        <div class="faq-answer-panel">
+                            Dictation (nghe chép chính tả) là cách nghe từng câu audio ngắn rồi gõ lại chính xác từng từ nghe được, giúp rèn khả năng nghe chi tiết thay vì đoán nghĩa chung.
+                        </div>
                     </div>
                 </div>
 
                 <!-- Câu 2 -->
                 <div class="faq-accordion-item">
                     <button type="button" class="faq-question-btn" aria-expanded="false">
-                        <span>DICTATIONFLOW có miễn phí không?</span>
+                        <span>Tôi có cần tạo tài khoản để học không?</span>
                         <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="faq-answer-panel">
-                        Có, DICTATIONFLOW hoàn toàn miễn phí 100% cho mọi người học. Bạn có thể tự do luyện tập không giới hạn toàn bộ kho bài nghe, thẻ từ vựng Flashcards và cả 2 trò chơi tương tác Sound Quiz & Sentence Puzzle.
+                    <div class="faq-answer-collapse">
+                        <div class="faq-answer-panel">
+                            Có. Đăng nhập giúp bạn truy cập đầy đủ các bài luyện nghe, bộ từ vựng, thử thách và lưu lại lịch sử kết quả học tập trong tài khoản cá nhân.
+                        </div>
                     </div>
                 </div>
 
                 <!-- Câu 3 -->
                 <div class="faq-accordion-item">
                     <button type="button" class="faq-question-btn" aria-expanded="false">
-                        <span>Tôi có cần tạo tài khoản để học không?</span>
+                        <span>Nội dung bài luyện tập trung vào phần nào của TOEIC?</span>
                         <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="faq-answer-panel">
-                        Bạn có thể trải nghiệm xem bài học, nhưng chúng tôi khuyến nghị bạn đăng ký một tài khoản miễn phí (chỉ mất chưa đầy 30 giây) để hệ thống tự động lưu lại tiến độ bài đang làm dở, điểm số các thử thách và xem thống kê tỉ lệ chính xác theo thời gian.
+                    <div class="faq-answer-collapse">
+                        <div class="faq-answer-panel">
+                            Các bài luyện hiện tập trung vào TOEIC Listening Part 1 (Mô tả tranh) và Part 2 (Hỏi đáp), đi kèm bộ 600 từ vựng giao tiếp công việc chia theo 50 chủ đề.
+                        </div>
                     </div>
                 </div>
 
                 <!-- Câu 4 -->
                 <div class="faq-accordion-item">
                     <button type="button" class="faq-question-btn" aria-expanded="false">
-                        <span>Tôi có thể luyện nghe bài thi TOEIC không?</span>
+                        <span>Kết quả làm bài của tôi có được lưu lại không?</span>
                         <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="faq-answer-panel">
-                        Có, kho bài luyện của DICTATIONFLOW được biên soạn sát theo cấu trúc bài nghe TOEIC chuẩn quốc tế (Part 1 - Mô tả tranh và Part 2 - Hỏi đáp), sử dụng giọng đọc người bản xứ chuẩn phòng thu để bạn chuẩn bị tốt nhất cho các kỳ thi tiếng Anh thực tế.
-                    </div>
-                </div>
-
-                <!-- Câu 5 -->
-                <div class="faq-accordion-item">
-                    <button type="button" class="faq-question-btn" aria-expanded="false">
-                        <span>Tiến độ học tập của tôi có được lưu lại không?</span>
-                        <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div class="faq-answer-panel">
-                        Có, hệ thống tự động đồng bộ tiến độ từng câu bạn gõ lên máy chủ đám mây. Nếu bạn đang làm dở bài nghe và tắt trình duyệt, lần sau truy cập lại bạn có thể tiếp tục ngay từ câu đang làm mà không bị mất dữ liệu.
+                    <div class="faq-answer-collapse">
+                        <div class="faq-answer-panel">
+                            Có. Kết quả bài luyện nghe, điểm thử thách và tỷ lệ chính xác được lưu vào tài khoản để bạn xem lại bất kỳ lúc nào tại trang Tiến độ &amp; Thống kê.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -526,27 +493,28 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         8. CALL TO ACTION (CTA)
+         7. CALL TO ACTION (CTA)
          ========================================================================= -->
     <section class="landing-cta-section reveal-on-scroll" id="cta">
         <div class="container">
             <div class="landing-cta-card">
                 <div class="cta-content">
-                    <span class="hero-pill-badge" style="background:#222;color:#FFF;border-color:#444;margin-bottom:16px;">BẮT ĐẦU NGAY HÔM NAY</span>
-                    <h2 class="cta-title">Sẵn Sàng Nâng Tầm Kỹ Năng Nghe Của Bạn?</h2>
+                    <span class="cta-pill-badge">BẮT ĐẦU LUYỆN TẬP</span>
+                    <h2 class="cta-title">Sẵn Sàng Cải Thiện Kỹ Năng Nghe Của Bạn?</h2>
                     <p class="cta-desc">
-                        Bắt đầu hành trình chinh phục kỹ năng nghe hiểu tiếng Anh ngay hôm nay.
+                        Tạo tài khoản và bắt đầu bài nghe chép chính tả đầu tiên ngay hôm nay.
                     </p>
                     <div class="cta-actions-group">
-                        <a href="/dang-ky" class="btn btn-primary btn-lg btn-cta-main">
-                            Bắt Đầu Học Ngay ➔
+                        <a href="/dang-ky" class="btn-cta-main">
+                            <span>Đăng ký tài khoản</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
-                        <a href="/dang-nhap" class="btn btn-outline btn-lg btn-cta-secondary">
-                            Đăng nhập tài khoản
+                        <a href="/dang-nhap" class="btn-cta-secondary">
+                            Đăng nhập
                         </a>
                     </div>
                     <div class="cta-guarantee-note font-mono">
-                        ✓ 100% MIỄN PHÍ • KHÔNG CẦN THẺ TÍN DỤNG • LƯU TIẾN ĐỘ TỨC THÌ
+                        Nghe chép từng câu • 600 từ vựng 50 chủ đề • Lưu lịch sử học tập
                     </div>
                 </div>
             </div>
@@ -554,53 +522,49 @@ require __DIR__ . '/layouts/header.php';
     </section>
 
     <!-- =========================================================================
-         9. FOOTER
+         8. FOOTER
          ========================================================================= -->
     <footer class="landing-footer">
         <div class="container">
             <div class="landing-footer-grid">
                 <!-- Cột thương hiệu -->
-                <div>
-                    <div class="footer-brand-title font-mono">
-                        DICTATION<span style="font-weight:400;">FLOW</span>
+                <div class="footer-brand-col">
+                    <div class="footer-brand-title">
+                        Dicta<span class="logo-accent">Flow</span>
                     </div>
                     <p class="footer-brand-desc">
-                        Nền tảng luyện nghe chép chính tả tiếng Anh trực tuyến.
+                        Nền tảng luyện nghe chép chính tả tiếng Anh theo câu dành cho người ôn luyện TOEIC và giao tiếp thực tế.
                     </p>
-                    <div style="margin-top:16px;font-size:0.8rem;color:#9CA3AF;" class="font-mono">
-                        TỐI GIẢN • SẮC NÉT • GIAO DIỆN TRẮNG PURE WHITE
-                    </div>
                 </div>
 
-                <!-- Liên kết nhanh -->
+                <!-- Khám phá -->
                 <div>
-                    <div class="footer-col-title">Liên Kết Nhanh</div>
+                    <div class="footer-col-title">Khám Phá</div>
                     <ul class="footer-links-list">
                         <li><a href="#what-is-dictation">Giới thiệu</a></li>
                         <li><a href="#features">Tính năng</a></li>
-                        <li><a href="#how-it-works">Cách học</a></li>
-                        <li><a href="/luyen-nghe">Luyện nghe</a></li>
+                        <li><a href="#popular-lessons">Bài luyện nổi bật</a></li>
+                        <li><a href="#faq">Câu hỏi thường gặp</a></li>
                     </ul>
                 </div>
 
-                <!-- Tính năng học tập -->
+                <!-- Luyện tập -->
                 <div>
-                    <div class="footer-col-title">Tính Năng Học Tập</div>
+                    <div class="footer-col-title">Luyện Tập</div>
                     <ul class="footer-links-list">
                         <li><a href="/luyen-nghe">Luyện nghe Dictation</a></li>
-                        <li><a href="/tu-vung">Từ vựng Flashcards</a></li>
-                        <li><a href="/thu-thach/sound-quiz">Thử thách Sound Quiz</a></li>
-                        <li><a href="/thu-thach/sentence-puzzle">Ghép câu Sentence Puzzle</a></li>
+                        <li><a href="/tu-vung">Từ vựng &amp; Flashcards</a></li>
+                        <li><a href="/thu-thach/sound-quiz">Sound Quiz</a></li>
+                        <li><a href="/thu-thach/sentence-puzzle">Sentence Puzzle</a></li>
                     </ul>
                 </div>
 
-                <!-- Hỗ trợ & Pháp lý -->
+                <!-- Tài khoản -->
                 <div>
-                    <div class="footer-col-title">Hỗ Trợ & Pháp Lý</div>
+                    <div class="footer-col-title">Tài Khoản</div>
                     <ul class="footer-links-list">
-                        <li><a href="mailto:support@dictationflow.local" onclick="alert('Liên hệ phản hồi và hỗ trợ học tập: support@dictationflow.local');return false;">Liên hệ hỗ trợ</a></li>
-                        <li><a href="#faq">Chính sách bảo mật</a></li>
-                        <li><a href="#faq">Điều khoản sử dụng</a></li>
+                        <li><a href="/dang-nhap">Đăng nhập</a></li>
+                        <li><a href="/dang-ky">Đăng ký</a></li>
                         <li><a href="#top">Về đầu trang ↑</a></li>
                     </ul>
                 </div>
@@ -608,10 +572,10 @@ require __DIR__ . '/layouts/header.php';
 
             <div class="landing-footer-bottom">
                 <div>
-                    &copy; <?= date('Y') ?> <strong>DICTATIONFLOW</strong>. Bảo lưu mọi quyền.
+                    &copy; <?= date('Y') ?> <strong>DictaFlow</strong>. Bảo lưu mọi quyền.
                 </div>
-                <div class="font-mono" style="font-size:0.75rem;">
-                    Luyện nghe chép chính tả tiếng Anh chuẩn bản xứ.
+                <div class="font-mono footer-bottom-note">
+                    Luyện nghe chép chính tả tiếng Anh trực tuyến.
                 </div>
             </div>
         </div>
@@ -619,47 +583,37 @@ require __DIR__ . '/layouts/header.php';
 </div>
 
 <!-- =========================================================================
-     JAVASCRIPT TƯƠNG TÁC: ACCORDION, CUỘN MƯỢT, HIỆU ỨNG KHI CUỘN TRANG
+     JAVASCRIPT TƯƠNG TÁC: ACCORDION MƯỢT, CUỘN MƯỢT, REVEAL
      ========================================================================= -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. FAQ Accordion toggle
+    // 1. FAQ Accordion toggle (chỉ mở 1 câu tại 1 thời điểm, đóng mở mượt)
     const faqItems = document.querySelectorAll('.faq-accordion-item');
     faqItems.forEach(item => {
         const btn = item.querySelector('.faq-question-btn');
-        const panel = item.querySelector('.faq-answer-panel');
-        if (!btn || !panel) return;
+        if (!btn) return;
 
         btn.addEventListener('click', function () {
             const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            
-            // Đóng các câu hỏi khác
+
             faqItems.forEach(otherItem => {
                 if (otherItem !== item) {
                     const otherBtn = otherItem.querySelector('.faq-question-btn');
-                    const otherPanel = otherItem.querySelector('.faq-answer-panel');
-                    if (otherBtn && otherPanel) {
-                        otherBtn.setAttribute('aria-expanded', 'false');
-                        otherPanel.classList.remove('show');
-                    }
+                    if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+                    otherItem.classList.remove('is-open');
                 }
             });
 
-            // Toggle câu hiện tại
             btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-            if (isExpanded) {
-                panel.classList.remove('show');
-            } else {
-                panel.classList.add('show');
-            }
+            item.classList.toggle('is-open', !isExpanded);
         });
     });
 
-    // 2. Smooth Scroll cho các liên kết anchor (#features, #what-is-dictation, #how-it-works, #benefits, #faq, #top)
+    // 2. Smooth Scroll cho các liên kết anchor trên landing page
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const targetId = this.getAttribute('href');
-            if (targetId === '#' || targetId === '') return;
+            if (!targetId || targetId === '#') return;
             const targetEl = document.querySelector(targetId);
             if (targetEl) {
                 e.preventDefault();
@@ -667,12 +621,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     behavior: 'smooth',
                     block: 'start'
                 });
-                history.pushState(null, null, targetId);
+                if (history.pushState) {
+                    history.pushState(null, '', targetId);
+                }
             }
         });
     });
 
-    // 3. Scroll Reveal Animation bằng IntersectionObserver
+    // 3. Scroll Reveal Animation nhẹ nhàng
     if ('IntersectionObserver' in window) {
         const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
@@ -681,20 +637,17 @@ document.addEventListener('DOMContentLoaded', function () {
                     observer.unobserve(entry.target);
                 }
             });
-        }, {
-            threshold: 0.12,
-            rootMargin: '0px 0px -40px 0px'
-        });
+        }, { threshold: 0.08 });
 
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-            revealObserver.observe(el);
+        document.querySelectorAll('.reveal-on-scroll').forEach(sec => {
+            revealObserver.observe(sec);
         });
     } else {
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-            el.classList.add('is-revealed');
+        document.querySelectorAll('.reveal-on-scroll').forEach(sec => {
+            sec.classList.add('is-revealed');
         });
     }
 });
 </script>
 
-<?php require __DIR__ . '/layouts/footer.php'; ?>
+<?php require __DIR__ . '/../views/layouts/footer.php'; ?>
