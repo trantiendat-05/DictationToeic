@@ -11,10 +11,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-hero-section">
         <div class="container">
             <div class="landing-hero-content">
-                <div class="hero-badge-wrap">
-                    <span class="hero-pill-badge">NỀN TẢNG LUYỆN NGHE CHÉP CHÍNH TẢ TOEIC</span>
-                </div>
-
                 <h1 class="landing-hero-title">
                     Nghe Chuẩn Từng Từ, Bứt Phá Kỹ Năng Nghe Tiếng Anh
                 </h1>
@@ -105,7 +101,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section section-method reveal-on-scroll" id="what-is-dictation">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">PHƯƠNG PHÁP &amp; CÁCH HỌC</span>
                 <h2 class="section-title">Phương Pháp Dictation Hoạt Động Như Thế Nào?</h2>
                 <p class="section-desc">
                     Thay vì nghe lướt và đoán ý, Dictation yêu cầu bạn nghe từng câu ngắn rồi chép lại đầy đủ từng từ để tai nhận diện rõ âm nối, nuốt âm qua 3 bước đơn giản.
@@ -174,7 +169,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section landing-section-alt reveal-on-scroll" id="features">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">TÍNH NĂNG NỔI BẬT</span>
                 <h2 class="section-title">Công Cụ Luyện Tập Toàn Diện</h2>
                 <p class="section-desc">
                     Các mô-đun học tập được thiết kế gọn gàng giúp bạn thực hành nghe, từ vựng và cấu trúc câu trên cùng một hệ thống.
@@ -287,7 +281,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section section-roadmap" id="learning-roadmap">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">LỘ TRÌNH 3 GIAI ĐOẠN</span>
                 <h2 class="section-title">Lộ Trình</h2>
                 <p class="section-desc">
                     Hành trình nâng cao kỹ năng nghe từng bước theo trình tự khoa học, từ nền tảng phát âm đến nghe hiểu tốc độ tự nhiên.
@@ -422,7 +415,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section reveal-on-scroll" id="popular-lessons">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">BÀI LUYỆN TIÊU BIỂU</span>
                 <h2 class="section-title">Bài Luyện Nghe Nổi Bật</h2>
                 <p class="section-desc">
                     Chọn một đề luyện nghe TOEIC có sẵn trong hệ thống để bắt đầu thực hành ngay.
@@ -506,7 +498,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section landing-section-alt reveal-on-scroll" id="benefits">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">GIÁ TRỊ CỐT LÕI</span>
                 <h2 class="section-title">Bạn Nhận Được Gì Khi Luyện Tập Đều Đặn?</h2>
                 <p class="section-desc">
                     Lợi ích thực tế đối với kỹ năng tiếp nhận âm thanh và độ chính xác khi làm bài tiếng Anh.
@@ -563,7 +554,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-section reveal-on-scroll" id="faq">
         <div class="container">
             <div class="section-header-center">
-                <span class="section-badge">HỎI ĐÁP</span>
                 <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
                 <p class="section-desc">
                     Thông tin ngắn gọn dành cho người mới bắt đầu với TOEIC Dictation.
@@ -633,7 +623,6 @@ require __DIR__ . '/layouts/header.php';
         <div class="container">
             <div class="landing-cta-card">
                 <div class="cta-content">
-                    <span class="cta-pill-badge">BẮT ĐẦU LUYỆN TẬP</span>
                     <h2 class="cta-title">Sẵn Sàng Cải Thiện Kỹ Năng Nghe Của Bạn?</h2>
                     <p class="cta-desc">
                         Tạo tài khoản và bắt đầu bài nghe chép chính tả đầu tiên ngay hôm nay.
