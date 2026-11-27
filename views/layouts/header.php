@@ -70,11 +70,14 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
     </style>
 </head>
 <body>
-    <header class="site-header">
+    <header class="site-header" id="siteHeader">
         <div class="container">
             <div class="nav-wrapper">
                 <div class="logo-area">
-                    <a href="<?= $currentUser ? '/luyen-nghe' : '/' ?>" class="logo-brand">DICTATION<span style="font-weight:400;">FLOW</span></a>
+                    <a href="<?= $currentUser ? '/luyen-nghe' : '/' ?>" class="logo-brand" aria-label="DictaFlow Trang chủ">
+                        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span class="logo-text">Dicta<span class="logo-accent">Flow</span></span>
+                    </a>
                 </div>
 
                 <!-- Desktop Navigation Links -->
@@ -83,7 +86,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <li><a href="#what-is-dictation" class="nav-link">Giới thiệu</a></li>
                         <li><a href="#features" class="nav-link">Tính năng</a></li>
                         <li><a href="#how-it-works" class="nav-link">Cách học</a></li>
-                        <li><a href="/luyen-nghe" class="nav-link">Luyện nghe</a></li>
+                        <li><a href="/luyen-nghe" class="nav-link nav-link-practice">Luyện nghe</a></li>
                     </ul>
                 <?php else: ?>
                     <ul class="nav-links desktop-nav" id="desktopNavLinks">
@@ -123,21 +126,21 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         </div>
                     <?php else: ?>
                         <div class="auth-buttons-group">
-                            <a href="/dang-nhap" class="btn btn-outline btn-sm <?= ($currentRoute === 'login') ? 'active' : '' ?>">Đăng Nhập</a>
-                            <a href="/dang-ky" class="btn btn-primary btn-sm <?= ($currentRoute === 'register') ? 'active' : '' ?>">Đăng Ký</a>
+                            <a href="/dang-nhap" class="btn-nav-auth btn-nav-login <?= ($currentRoute === 'login') ? 'active' : '' ?>">Đăng nhập</a>
+                            <a href="/dang-ky" class="btn-nav-auth btn-nav-register <?= ($currentRoute === 'register') ? 'active' : '' ?>">Đăng ký</a>
                         </div>
                     <?php endif; ?>
                 </div>
 
                 <!-- Mobile Hamburger Toggle Button -->
-                <button type="button" class="btn-mobile-menu-toggle" id="btnMobileMenuToggle" aria-label="Mở Menu Điều Hướng">
+                <button type="button" class="btn-mobile-menu-toggle" id="btnMobileMenuToggle" aria-label="Mở Menu Điều Hướng" aria-expanded="false">
                     <span class="mobile-toggle-unread-dot" id="mobileToggleUnreadDot" style="display:none;" aria-hidden="true"></span>
-                    <svg class="icon-hamburger" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <svg class="icon-hamburger" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
                         <line x1="3" y1="18" x2="21" y2="18"></line>
                     </svg>
-                    <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                    <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -147,9 +150,9 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
         <!-- Mobile Drawer Navigation -->
         <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
-        <div class="mobile-nav-drawer" id="mobileNavDrawer">
+        <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Menu điều hướng di động">
             <div class="mobile-drawer-header">
-                <span class="mobile-drawer-title">MENU ĐIỀU HƯỚNG</span>
+                <span class="logo-text mobile-drawer-brand">Dicta<span class="logo-accent">Flow</span></span>
                 <button type="button" class="btn-drawer-close" id="btnDrawerClose" aria-label="Đóng Menu">✕</button>
             </div>
 
@@ -186,7 +189,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         </a>
                     </li>
                     <li>
-                        <a href="/luyen-nghe" class="mobile-nav-item">
+                        <a href="/luyen-nghe" class="mobile-nav-item mobile-nav-item-practice">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
                             <span>Luyện nghe</span>
                         </a>
@@ -244,13 +247,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     <li>
                         <a href="/dang-nhap" class="mobile-nav-item <?= ($currentRoute === 'login') ? 'active' : '' ?>">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-                            <span>Đăng Nhập</span>
+                            <span>Đăng nhập</span>
                         </a>
                     </li>
                     <li>
                         <a href="/dang-ky" class="mobile-nav-item mobile-nav-item-highlight <?= ($currentRoute === 'register') ? 'active' : '' ?>">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
-                            <span>Đăng Ký Tài Khoản</span>
+                            <span>Đăng ký</span>
                         </a>
                     </li>
                 <?php endif; ?>
@@ -398,6 +401,16 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
     <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // Sticky header shadow khi cuộn trang
+        const siteHeader = document.getElementById('siteHeader');
+        if (siteHeader) {
+            const syncStickyHeader = () => {
+                siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+            };
+            syncStickyHeader();
+            window.addEventListener('scroll', syncStickyHeader, { passive: true });
+        }
+
         // Xử lý bật tắt Mobile Menu Drawer
         const toggleBtn = document.getElementById('btnMobileMenuToggle');
         const drawer = document.getElementById('mobileNavDrawer');
@@ -408,6 +421,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             if (drawer && backdrop) {
                 drawer.classList.add('open');
                 backdrop.classList.add('open');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
                 document.body.style.overflow = 'hidden';
             }
         };
@@ -416,6 +430,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             if (drawer && backdrop) {
                 drawer.classList.remove('open');
                 backdrop.classList.remove('open');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
                 document.body.style.overflow = '';
             }
         };
@@ -423,6 +438,18 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
         if (closeBtn) closeBtn.addEventListener('click', closeMenu);
         if (backdrop) backdrop.addEventListener('click', closeMenu);
+        if (drawer) {
+            drawer.querySelectorAll('.mobile-nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    closeMenu();
+                });
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) {
+                closeMenu();
+            }
+        });
 
         // Xử lý bật tắt Dropdown Menu của User
         const userBtn = document.getElementById('btnUserDropdown');
