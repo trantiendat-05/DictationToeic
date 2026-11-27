@@ -288,7 +288,7 @@ require __DIR__ . '/layouts/header.php';
         <div class="container">
             <div class="section-header-center">
                 <span class="section-badge">LỘ TRÌNH 3 GIAI ĐOẠN</span>
-                <h2 class="section-title">Lộ Trình TOEIC</h2>
+                <h2 class="section-title">Lộ Trình</h2>
                 <p class="section-desc">
                     Hành trình nâng cao kỹ năng nghe từng bước theo trình tự khoa học, từ nền tảng phát âm đến nghe hiểu tốc độ tự nhiên.
                 </p>
