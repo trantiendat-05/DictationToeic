@@ -7303,6 +7303,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     flex-shrink: 0;
     z-index: 2;
     overflow: visible !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
 }
 
 .avatar-frame-host .avatar-initial-char {
@@ -7313,7 +7314,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
 
 .avatar-frame-host.has-avatar-frame {
     border-radius: 50% !important;
-    background: linear-gradient(145deg, #0f172a, #1e293b) !important;
+    background: linear-gradient(145deg, #0b1120, #1e293b) !important;
     color: #ffffff !important;
 }
 
@@ -7329,7 +7330,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     margin: 8px 10px 8px 8px;
 }
 
-/* Lớp khung ngoài cùng 143% -> r=42 trong viewBox 120x120 khớp chính xác 100% viền ngoài avatar */
+/* Lớp khung ngoài cùng 143% -> r=42 trong viewBox 120x120 ôm sát 100% viền ngoài avatar */
 .avatar-frame-outer {
     position: absolute;
     top: -21.5%;
@@ -7339,6 +7340,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     pointer-events: none;
     z-index: 3;
     border-radius: 50% !important;
+    transition: filter 0.25s ease, transform 0.25s ease;
 }
 
 .af-svg-art {
@@ -7347,49 +7349,333 @@ input[type="text"]:focus, select:focus, textarea:focus {
     height: 100%;
     display: block;
     overflow: visible;
-    z-index: 2;
+    z-index: 4;
 }
 
 .af-glow-layer {
     position: absolute;
-    inset: 12%;
+    inset: 11%;
     border-radius: 50% !important;
     pointer-events: none;
     z-index: 1;
-    animation: afAuraPulse 2.6s ease-in-out infinite;
+    animation: afAuraPulse 2.4s ease-in-out infinite;
+    transition: box-shadow 0.25s ease, opacity 0.25s ease;
 }
 
-/* Neon & Aura riêng cho từng khung */
+/* Conic-gradient plasma energy ring bao sát vòng ngoài avatar */
+.af-plasma-ring {
+    position: absolute;
+    inset: 9.5%;
+    border-radius: 50% !important;
+    pointer-events: none;
+    z-index: 2;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+    animation: afSpinCw 2.6s linear infinite;
+    opacity: 0.92;
+}
+
+.user-avatar-badge .af-plasma-ring {
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+
+/* Digital hologram & scanline sweep chỉ chạy trên vùng khung avatar */
+.af-holo-scan {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50% !important;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(
+            180deg,
+            rgba(56, 189, 248, 0.08) 0px,
+            rgba(56, 189, 248, 0.08) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+    opacity: 0.45;
+}
+
+.af-holo-scan::after {
+    content: '';
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    height: 36%;
+    top: -40%;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 245, 212, 0.34) 50%, transparent 100%);
+    animation: afHoloSweep 2.8s linear infinite;
+}
+
+/* Orbiting energy particles trên từng khung */
+.af-energy-orbit {
+    position: absolute;
+    inset: 2%;
+    border-radius: 50% !important;
+    pointer-events: none;
+    z-index: 5;
+    animation: afSpinCw 6.2s linear infinite;
+}
+
+.af-energy-orbit i {
+    position: absolute;
+    display: block;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50% !important;
+    background: #38BDF8;
+    box-shadow: 0 0 8px currentColor, 0 0 12px #ffffff;
+    opacity: 0.85;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.user-avatar-badge .af-energy-orbit i {
+    width: 2.5px;
+    height: 2.5px;
+}
+
+.af-energy-orbit i:nth-child(1) { top: 2%; left: 50%; transform: translateX(-50%); }
+.af-energy-orbit i:nth-child(2) { bottom: 2%; left: 50%; transform: translateX(-50%); }
+.af-energy-orbit i:nth-child(3) { top: 50%; right: 2%; transform: translateY(-50%); }
+.af-energy-orbit i:nth-child(4) { top: 50%; left: 2%; transform: translateY(-50%); opacity: 0.25; }
+.af-energy-orbit i:nth-child(5) { top: 15%; right: 15%; opacity: 0.2; }
+.af-energy-orbit i:nth-child(6) { bottom: 15%; left: 15%; opacity: 0.2; }
+
+/* Vòng năng lượng bùng phát khi hover hoặc mới trang bị */
+.af-surge-ring {
+    position: absolute;
+    inset: 8%;
+    border-radius: 50% !important;
+    border: 2px solid #00F5D4;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* =========================================================
+ * NEON GLOW, PLASMA CONIC-GRADIENT & PARTICLES RIÊNG TỪNG KHUNG
+ * ========================================================= */
+
+/* 1. Silver Music */
+[data-avatar-frame="silver_music"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #38BDF8 65deg, #00F5D4 120deg, #F8FAFC 170deg, transparent 240deg, #0EA5E9 310deg, transparent 360deg);
+}
 [data-avatar-frame="silver_music"] .af-glow-layer {
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), 0 0 24px rgba(148, 163, 184, 0.35);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.68), 0 0 26px rgba(0, 245, 212, 0.38);
 }
+[data-avatar-frame="silver_music"] .af-svg-art {
+    filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.72));
+}
+[data-avatar-frame="silver_music"] .af-energy-orbit i { background: #00F5D4; color: #38BDF8; }
+[data-avatar-frame="silver_music"] .af-surge-ring { border-color: #38BDF8; }
 
+/* 2. Golden Crown */
+[data-avatar-frame="golden_crown"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #FEF08A 70deg, #F59E0B 145deg, transparent 220deg, #FACC15 290deg, transparent 360deg);
+}
 [data-avatar-frame="golden_crown"] .af-glow-layer {
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.6), 0 0 28px rgba(254, 240, 138, 0.45);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.72), 0 0 30px rgba(254, 240, 138, 0.5);
 }
+[data-avatar-frame="golden_crown"] .af-svg-art {
+    filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.78));
+}
+[data-avatar-frame="golden_crown"] .af-energy-orbit i { background: #FEF08A; color: #F59E0B; }
+[data-avatar-frame="golden_crown"] .af-holo-scan::after {
+    background: linear-gradient(180deg, transparent 0%, rgba(254, 240, 138, 0.38) 50%, transparent 100%);
+}
+[data-avatar-frame="golden_crown"] .af-surge-ring { border-color: #FDE047; }
 
+/* 3. Mystic Butterfly */
+[data-avatar-frame="mystic_butterfly"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #C084FC 80deg, #EC4899 150deg, transparent 230deg, #A855F7 305deg, transparent 360deg);
+}
 [data-avatar-frame="mystic_butterfly"] .af-glow-layer {
-    box-shadow: 0 0 16px rgba(168, 85, 247, 0.58), 0 0 28px rgba(236, 72, 153, 0.42);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.72), 0 0 30px rgba(236, 72, 153, 0.45);
 }
+[data-avatar-frame="mystic_butterfly"] .af-svg-art {
+    filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.75));
+}
+[data-avatar-frame="mystic_butterfly"] .af-energy-orbit i { background: #F0ABFC; color: #A855F7; }
+[data-avatar-frame="mystic_butterfly"] .af-holo-scan::after {
+    background: linear-gradient(180deg, transparent 0%, rgba(216, 180, 254, 0.35) 50%, transparent 100%);
+}
+[data-avatar-frame="mystic_butterfly"] .af-surge-ring { border-color: #E879F9; }
 
+/* 4. Kitty Frame */
+[data-avatar-frame="kitty_frame"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #F472B6 90deg, #00F5D4 165deg, transparent 245deg, #FB7185 315deg, transparent 360deg);
+}
 [data-avatar-frame="kitty_frame"] .af-glow-layer {
-    box-shadow: 0 0 15px rgba(244, 114, 182, 0.56), 0 0 26px rgba(251, 207, 232, 0.55);
+    box-shadow: 0 0 16px rgba(244, 114, 182, 0.65), 0 0 28px rgba(0, 245, 212, 0.35);
 }
+[data-avatar-frame="kitty_frame"] .af-svg-art {
+    filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.72));
+}
+[data-avatar-frame="kitty_frame"] .af-energy-orbit i { background: #F9A8D4; color: #EC4899; }
+[data-avatar-frame="kitty_frame"] .af-surge-ring { border-color: #F472B6; }
 
+/* 5. Angel Frame */
+[data-avatar-frame="angel_frame"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #BAE6FD 75deg, #FDE047 140deg, #00F5D4 210deg, transparent 295deg, #FFFFFF 340deg);
+}
 [data-avatar-frame="angel_frame"] .af-glow-layer {
-    box-shadow: 0 0 16px rgba(125, 211, 252, 0.62), 0 0 28px rgba(254, 240, 138, 0.48);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.68), 0 0 30px rgba(254, 240, 138, 0.48);
 }
+[data-avatar-frame="angel_frame"] .af-svg-art {
+    filter: drop-shadow(0 0 5px rgba(125, 211, 252, 0.75));
+}
+[data-avatar-frame="angel_frame"] .af-energy-orbit i { background: #FEF08A; color: #38BDF8; }
+[data-avatar-frame="angel_frame"] .af-surge-ring { border-color: #7DD3FC; }
 
+/* 6. Fire Dragon */
+[data-avatar-frame="fire_dragon"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, #7C2D12 0deg, #EF4444 70deg, #F97316 140deg, #FDE047 185deg, #DC2626 260deg, transparent 330deg);
+    animation-duration: 1.8s;
+}
 [data-avatar-frame="fire_dragon"] .af-glow-layer {
-    box-shadow: 0 0 18px rgba(249, 115, 22, 0.72), 0 0 30px rgba(220, 38, 38, 0.48);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.78), 0 0 32px rgba(249, 115, 22, 0.55);
 }
+[data-avatar-frame="fire_dragon"] .af-svg-art {
+    filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.85));
+}
+[data-avatar-frame="fire_dragon"] .af-energy-orbit i { background: #FDE047; color: #EF4444; }
+[data-avatar-frame="fire_dragon"] .af-holo-scan::after {
+    background: linear-gradient(180deg, transparent 0%, rgba(251, 146, 60, 0.38) 50%, transparent 100%);
+}
+[data-avatar-frame="fire_dragon"] .af-surge-ring { border-color: #F97316; }
 
+/* 7. Galaxy Frame */
+[data-avatar-frame="galaxy_frame"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, transparent 0deg, #6366F1 65deg, #38BDF8 135deg, #A855F7 215deg, #00F5D4 285deg, transparent 360deg);
+    animation-duration: 3.4s;
+}
 [data-avatar-frame="galaxy_frame"] .af-glow-layer {
-    box-shadow: 0 0 18px rgba(99, 102, 241, 0.65), 0 0 30px rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.74), 0 0 32px rgba(56, 189, 248, 0.52);
+}
+[data-avatar-frame="galaxy_frame"] .af-svg-art {
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.76));
+}
+[data-avatar-frame="galaxy_frame"] .af-energy-orbit i { background: #00F5D4; color: #818CF8; }
+[data-avatar-frame="galaxy_frame"] .af-holo-scan { opacity: 0.68; }
+[data-avatar-frame="galaxy_frame"] .af-surge-ring { border-color: #818CF8; }
+
+/* 8. Neon Cyber */
+[data-avatar-frame="neon_cyber"] .af-plasma-ring {
+    background: conic-gradient(from 0deg, #00F5D4 0deg, #0EA5E9 90deg, transparent 145deg, #38BDF8 210deg, #F43F5E 295deg, #00F5D4 360deg);
+    animation-duration: 1.7s;
+}
+[data-avatar-frame="neon_cyber"] .af-glow-layer {
+    box-shadow: 0 0 18px rgba(0, 245, 212, 0.82), 0 0 30px rgba(14, 165, 233, 0.6);
+}
+[data-avatar-frame="neon_cyber"] .af-svg-art {
+    animation: afRgbGlitch 3.2s steps(2, end) infinite;
+}
+[data-avatar-frame="neon_cyber"] .af-energy-orbit i { background: #00F5D4; color: #0EA5E9; }
+[data-avatar-frame="neon_cyber"] .af-holo-scan { opacity: 0.8; }
+[data-avatar-frame="neon_cyber"] .af-surge-ring { border-color: #00F5D4; }
+
+/* Tia điện chạy dọc theo các đường SVG */
+.af-bolt {
+    stroke-dasharray: 10 8 4 12;
+    animation: afLightningRun 0.85s linear infinite;
+    filter: drop-shadow(0 0 4px currentColor);
 }
 
-[data-avatar-frame="neon_cyber"] .af-glow-layer {
-    box-shadow: 0 0 16px rgba(0, 245, 212, 0.72), 0 0 28px rgba(244, 63, 94, 0.45);
+.af-bolt-hover {
+    opacity: 0;
+    stroke-dasharray: 8 6;
+    animation: afLightningRun 0.65s linear infinite;
+    transition: opacity 0.22s ease;
+}
+
+.af-circuit-trace {
+    stroke-dasharray: 12 6;
+    animation: afLightningRun 1.4s linear infinite;
+}
+
+.af-corner-flare {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: afCornerBurst 1.1s ease-in-out infinite alternate;
+}
+
+/* =========================================================
+ * HOVER CHỈ TRÊN KHUNG AVATAR & TRẠNG THÁI ĐANG TRANG BỊ MẠNH HƠN
+ * ========================================================= */
+
+/* Hover trực tiếp trên khung avatar trong card hoặc preview */
+.frame-shop-card:hover .frame-card-avatar,
+.frame-card-stage:hover .frame-card-avatar,
+.frame-shop-preview-avatar:hover {
+    transform: scale(1.07);
+    filter: brightness(1.16) saturate(1.18);
+}
+
+.frame-shop-card:hover .frame-card-avatar .af-plasma-ring,
+.frame-card-stage:hover .frame-card-avatar .af-plasma-ring,
+.frame-shop-preview-avatar:hover .af-plasma-ring {
+    animation-duration: 1.15s;
+    opacity: 1;
+}
+
+.frame-shop-card:hover .frame-card-avatar .af-energy-orbit,
+.frame-card-stage:hover .frame-card-avatar .af-energy-orbit,
+.frame-shop-preview-avatar:hover .af-energy-orbit {
+    animation-duration: 2.8s;
+}
+
+.frame-shop-card:hover .frame-card-avatar .af-energy-orbit i,
+.frame-card-stage:hover .frame-card-avatar .af-energy-orbit i,
+.frame-shop-preview-avatar:hover .af-energy-orbit i {
+    opacity: 1;
+    transform: scale(1.35);
+}
+
+.frame-shop-card:hover .frame-card-avatar .af-bolt-hover,
+.frame-card-stage:hover .frame-card-avatar .af-bolt-hover,
+.frame-shop-preview-avatar:hover .af-bolt-hover {
+    opacity: 1;
+}
+
+.frame-shop-card:hover .frame-card-avatar .af-surge-ring,
+.frame-card-stage:hover .frame-card-avatar .af-surge-ring,
+.frame-shop-preview-avatar:hover .af-surge-ring {
+    animation: afSurgeBurst 0.65s ease-out forwards;
+}
+
+/* Khung đang trang bị (.is-frame-equipped): năng lượng mạnh và liên tục hơn */
+.avatar-frame-host.is-frame-equipped .af-plasma-ring {
+    animation-duration: 1.45s;
+    opacity: 1;
+}
+
+.avatar-frame-host.is-frame-equipped .af-energy-orbit {
+    animation-duration: 3.4s;
+}
+
+.avatar-frame-host.is-frame-equipped .af-energy-orbit i {
+    opacity: 1;
+    transform: scale(1.22);
+}
+
+.avatar-frame-host.is-frame-equipped .af-bolt-hover {
+    opacity: 0.92;
+}
+
+.avatar-frame-host.is-frame-equipped .af-glow-layer {
+    filter: brightness(1.25);
+}
+
+/* Hiệu ứng kích hoạt ngay khoảnh khắc vừa trang bị khung */
+.avatar-frame-host.is-just-equipped .af-surge-ring {
+    animation: afEquipActivate 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.avatar-frame-host.is-just-equipped .avatar-frame-outer {
+    animation: afEquipFlash 0.75s ease-out;
 }
 
 /* SVG Keyframe Animations (GPU-optimized) */
@@ -7401,6 +7687,11 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .af-spin-ccw {
     transform-origin: 60px 60px;
     animation: afSpinCcw 5.2s linear infinite;
+}
+
+.af-orbit-stars {
+    transform-origin: 60px 60px;
+    animation: afSpinCw 9s linear infinite;
 }
 
 .af-twinkle {
@@ -7416,28 +7707,29 @@ input[type="text"]:focus, select:focus, textarea:focus {
     transform-box: fill-box;
     transform-origin: center;
 }
-.af-note-1 { animation: afNoteFloatA 2.2s ease-in-out infinite; }
-.af-note-2 { animation: afNoteFloatB 2.5s ease-in-out infinite 0.5s; }
+.af-note-1 { animation: afNoteFloatA 2.1s ease-in-out infinite; }
+.af-note-2 { animation: afNoteFloatB 2.4s ease-in-out infinite 0.45s; }
+.af-note-3 { animation: afNoteFloatA 2.6s ease-in-out infinite 0.95s; }
 
 /* 2. Golden Crown */
 .af-crown-bob {
     transform-box: fill-box;
     transform-origin: center;
-    animation: afCrownBob 2.4s ease-in-out infinite;
+    animation: afCrownBob 2.2s ease-in-out infinite;
 }
 
 /* 3. Mystic Butterfly */
-.af-bf-main { animation: afBfGlideA 3.2s ease-in-out infinite; }
-.af-bf-sub { animation: afBfGlideB 3.6s ease-in-out infinite; }
+.af-bf-main { animation: afBfGlideA 3s ease-in-out infinite; }
+.af-bf-sub { animation: afBfGlideB 3.4s ease-in-out infinite; }
 .af-wing-flap {
     transform-box: fill-box;
     transform-origin: center;
-    animation: afWingFlap 0.34s ease-in-out infinite alternate;
+    animation: afWingFlap 0.32s ease-in-out infinite alternate;
 }
 .af-mote {
     transform-box: fill-box;
     transform-origin: center;
-    animation: afMoteDrift 2.4s ease-in-out infinite;
+    animation: afMoteDrift 2.2s ease-in-out infinite;
 }
 .af-m2 { animation-delay: 0.7s; }
 .af-m3 { animation-delay: 1.3s; }
@@ -7480,12 +7772,12 @@ input[type="text"]:focus, select:focus, textarea:focus {
 .af-flame-lick {
     transform-box: fill-box;
     transform-origin: center;
-    animation: afFlameFlicker 0.9s ease-in-out infinite alternate;
+    animation: afFlameFlicker 0.85s ease-in-out infinite alternate;
 }
 .af-ember {
     transform-box: fill-box;
     transform-origin: center;
-    animation: afEmberRise 1.5s ease-out infinite;
+    animation: afEmberRise 1.45s ease-out infinite;
 }
 .af-e2 { animation-delay: 0.35s; }
 .af-e3 { animation-delay: 0.75s; }
@@ -7494,22 +7786,71 @@ input[type="text"]:focus, select:focus, textarea:focus {
 /* 7. Galaxy Frame */
 .af-planet-orbit {
     transform-origin: 60px 60px;
-    animation: afSpinCw 7.5s linear infinite;
+    animation: afSpinCw 7.2s linear infinite;
 }
 .af-planet-moon {
     transform-origin: 60px 60px;
-    animation: afSpinCcw 5.8s linear infinite;
+    animation: afSpinCcw 5.4s linear infinite;
 }
 
 /* 8. Neon Cyber */
 .af-cyber-pulse,
 .af-cyber-node {
-    animation: afCyberBlink 1.3s ease-in-out infinite;
+    animation: afCyberBlink 1.1s ease-in-out infinite;
 }
 
 @keyframes afAuraPulse {
-    0%, 100% { opacity: 0.72; transform: scale(0.98); }
-    50% { opacity: 1; transform: scale(1.03); }
+    0%, 100% { opacity: 0.76; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes afHoloSweep {
+    0% { top: -45%; }
+    100% { top: 115%; }
+}
+
+@keyframes afLightningRun {
+    from { stroke-dashoffset: 36; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes afCornerBurst {
+    from { transform: scale(0.88); opacity: 0.72; }
+    to { transform: scale(1.16); opacity: 1; }
+}
+
+@keyframes afRgbGlitch {
+    0%, 86%, 100% {
+        filter: drop-shadow(0 0 6px rgba(0, 245, 212, 0.85));
+        transform: translate(0, 0);
+    }
+    88% {
+        filter: drop-shadow(-1.5px 0 0 rgba(0, 245, 212, 0.95)) drop-shadow(1.5px 0 0 rgba(244, 63, 94, 0.95));
+        transform: translate(0.6px, -0.4px);
+    }
+    91% {
+        filter: drop-shadow(1.5px 0 0 rgba(56, 189, 248, 0.95)) drop-shadow(-1.5px 0 0 rgba(244, 63, 94, 0.95));
+        transform: translate(-0.6px, 0.4px);
+    }
+    94% {
+        filter: drop-shadow(0 0 7px rgba(14, 165, 233, 0.9));
+        transform: translate(0, 0);
+    }
+}
+
+@keyframes afSurgeBurst {
+    0% { transform: scale(0.92); opacity: 0.92; }
+    100% { transform: scale(1.24); opacity: 0; }
+}
+
+@keyframes afEquipActivate {
+    0% { transform: scale(0.85); opacity: 1; border-width: 3px; }
+    100% { transform: scale(1.38); opacity: 0; border-width: 1px; }
+}
+
+@keyframes afEquipFlash {
+    0% { filter: brightness(1.8) saturate(1.4); }
+    100% { filter: brightness(1) saturate(1); }
 }
 
 @keyframes afSpinCw {
@@ -7528,15 +7869,15 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 @keyframes afNoteFloatA {
-    0% { transform: translate(0, 4px) rotate(-8deg); opacity: 0.35; }
+    0% { transform: translate(0, 4px) rotate(-8deg); opacity: 0.45; }
     50% { transform: translate(-2px, -5px) rotate(6deg); opacity: 1; }
-    100% { transform: translate(1px, -11px) rotate(-4deg); opacity: 0.15; }
+    100% { transform: translate(1px, -11px) rotate(-4deg); opacity: 0.2; }
 }
 
 @keyframes afNoteFloatB {
-    0% { transform: translate(0, 5px) rotate(6deg); opacity: 0.35; }
+    0% { transform: translate(0, 5px) rotate(6deg); opacity: 0.45; }
     50% { transform: translate(3px, -4px) rotate(-8deg); opacity: 1; }
-    100% { transform: translate(0, -10px) rotate(4deg); opacity: 0.15; }
+    100% { transform: translate(0, -10px) rotate(4deg); opacity: 0.2; }
 }
 
 @keyframes afCrownBob {
@@ -7550,8 +7891,8 @@ input[type="text"]:focus, select:focus, textarea:focus {
 }
 
 @keyframes afBfGlideB {
-    0%, 100% { transform: translate(20px, 94px) rotate(-24deg) scale(0.8); }
-    50% { transform: translate(15px, 88px) rotate(-12deg) scale(0.84); }
+    0%, 100% { transform: translate(20px, 94px) rotate(-24deg) scale(0.84); }
+    50% { transform: translate(15px, 88px) rotate(-12deg) scale(0.88); }
 }
 
 @keyframes afWingFlap {
@@ -7680,17 +8021,6 @@ input[type="text"]:focus, select:focus, textarea:focus {
     align-items: center;
     text-align: center;
     box-shadow: 0 12px 30px rgba(99, 102, 241, 0.08);
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
-}
-
-.frame-showcase-card.is-celebrating {
-    animation: afCelebrateBurst 0.9s ease;
-}
-
-@keyframes afCelebrateBurst {
-    0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45); transform: scale(1); }
-    40% { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0.18), 0 0 32px rgba(56, 189, 248, 0.45); transform: scale(1.015); }
-    100% { box-shadow: 0 12px 30px rgba(99, 102, 241, 0.08); transform: scale(1); }
 }
 
 .frame-showcase-stage {
@@ -7988,13 +8318,11 @@ input[type="text"]:focus, select:focus, textarea:focus {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: border-color 0.18s ease;
 }
 
 .frame-shop-card:hover {
-    transform: translateY(-2px);
-    border-color: #38BDF8;
-    box-shadow: 0 10px 24px rgba(56, 189, 248, 0.14);
+    border-color: #CBD5E1;
 }
 
 .frame-shop-card.is-previewing {
