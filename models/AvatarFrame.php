@@ -1,8 +1,8 @@
 <?php
 /**
  * AvatarFrame Model
- * Manages animated avatar frames catalog, point balance calculation,
- * per-account ownership, and equipped frame persistence in MySQL.
+ * Manages the 8 distinct gaming animated avatar frames, real MySQL points ledger
+ * synced with Listening Dictation & Entertainment Games, ownership & equipped state.
  */
 
 require_once __DIR__ . '/../config/database.php';
@@ -10,54 +10,116 @@ require_once __DIR__ . '/../config/database.php';
 class AvatarFrame {
     private static bool $tablesEnsured = false;
 
-    /**
-     * Danh mục khung avatar có hiệu ứng động
-     */
-    public const CATALOG = [
-        'border_light' => [
-            'key' => 'border_light',
-            'name' => 'Ánh Sáng Chạy Viền',
-            'description' => 'Vệt sáng ngọc lam và xanh lục chạy xoay mượt mà quanh viền avatar.',
-            'effect_label' => 'Ánh sáng chạy viền',
-            'cost' => 50,
-            'accent' => '#0D9488'
-        ],
-        'twinkle_stars' => [
-            'key' => 'twinkle_stars',
-            'name' => 'Ngôi Sao Lấp Lánh',
-            'description' => 'Những vì sao vàng ánh kim nhấp nháy tỏa sáng xung quanh ảnh đại diện.',
-            'effect_label' => 'Ngôi sao lấp lánh',
-            'cost' => 120,
-            'accent' => '#F59E0B'
-        ],
-        'neon_pulse' => [
-            'key' => 'neon_pulse',
-            'name' => 'Neon Phát Sáng',
-            'description' => 'Hào quang neon kép rực rỡ với nhịp sáng hiện đại nổi bật.',
-            'effect_label' => 'Neon phát sáng',
-            'cost' => 220,
-            'accent' => '#06B6D4'
-        ],
-        'flutter_butterflies' => [
-            'key' => 'flutter_butterflies',
-            'name' => 'Bướm Bay',
-            'description' => 'Đàn bướm nhỏ vỗ cánh bay lượn nhẹ nhàng quanh viền khung.',
-            'effect_label' => 'Bướm bay',
-            'cost' => 350,
-            'accent' => '#8B5CF6'
-        ],
-        'moving_sparks' => [
-            'key' => 'moving_sparks',
-            'name' => 'Tia Lửa Chuyển Động',
-            'description' => 'Các tia lửa vàng cam rực rỡ chuyển động liên tục đầy năng lượng.',
-            'effect_label' => 'Tia lửa chuyển động',
-            'cost' => 500,
-            'accent' => '#EA580C'
-        ]
+    private const LEGACY_KEY_MAP = [
+        'border_light' => 'silver_music',
+        'twinkle_stars' => 'golden_crown',
+        'flutter_butterflies' => 'mystic_butterfly',
+        'moving_sparks' => 'fire_dragon',
+        'neon_pulse' => 'neon_cyber',
     ];
 
     /**
-     * Tự động khởi tạo bảng lưu khung avatar nếu chưa tồn tại
+     * 8 khung avatar gaming độc lập với thiết kế & animation riêng biệt
+     */
+    public const CATALOG = [
+        'silver_music' => [
+            'key' => 'silver_music',
+            'name' => 'Silver Music',
+            'description' => 'Khung bạc ánh kim khắc họa nhịp điệu âm nhạc với nốt nhạc bay lên và ánh sáng xanh chạy quanh viền.',
+            'effect_label' => 'Nốt nhạc & ánh sáng chạy viền',
+            'rarity' => 'Hiếm',
+            'rarity_key' => 'rare',
+            'cost' => 100,
+            'accent' => '#38BDF8',
+        ],
+        'golden_crown' => [
+            'key' => 'golden_crown',
+            'name' => 'Golden Crown',
+            'description' => 'Khung vàng hoàng gia nổi bật với vương miện đính ngọc ở đỉnh, ngôi sao lấp lánh và hào quang vàng chuyển động.',
+            'effect_label' => 'Vương miện & sao lấp lánh',
+            'rarity' => 'Sử thi',
+            'rarity_key' => 'epic',
+            'cost' => 300,
+            'accent' => '#F59E0B',
+        ],
+        'mystic_butterfly' => [
+            'key' => 'mystic_butterfly',
+            'name' => 'Mystic Butterfly',
+            'description' => 'Khung tím huyền bí mang đôi bướm vỗ cánh bay lượn quanh avatar cùng các hạt ma thuật phát sáng.',
+            'effect_label' => 'Bướm bay & hạt sáng',
+            'rarity' => 'Sử thi',
+            'rarity_key' => 'epic',
+            'cost' => 600,
+            'accent' => '#A855F7',
+        ],
+        'kitty_frame' => [
+            'key' => 'kitty_frame',
+            'name' => 'Kitty Frame',
+            'description' => 'Khung mèo pastel dễ thương với tai mèo nhọn ở đỉnh, dấu chân mèo tinh nghịch và tim lấp lánh.',
+            'effect_label' => 'Tai mèo & dấu chân đáng yêu',
+            'rarity' => 'Cực hiếm',
+            'rarity_key' => 'special',
+            'cost' => 800,
+            'accent' => '#F472B6',
+        ],
+        'angel_frame' => [
+            'key' => 'angel_frame',
+            'name' => 'Angel Frame',
+            'description' => 'Khung thiên thần thanh khiết với đôi cánh trắng vỗ nhẹ hai bên và vòng hào quang vàng tỏa sáng.',
+            'effect_label' => 'Cánh thiên thần & hào quang',
+            'rarity' => 'Cực hiếm',
+            'rarity_key' => 'special',
+            'cost' => 800,
+            'accent' => '#38BDF8',
+        ],
+        'fire_dragon' => [
+            'key' => 'fire_dragon',
+            'name' => 'Fire Dragon',
+            'description' => 'Khung rồng lửa uy lực với cặp sừng rồng, vòng lửa chuyển động rực cháy và tia lửa bay không ngừng.',
+            'effect_label' => 'Sừng rồng, lửa & tia lửa bay',
+            'rarity' => 'Huyền thoại',
+            'rarity_key' => 'legendary',
+            'cost' => 1000,
+            'accent' => '#EA580C',
+        ],
+        'galaxy_frame' => [
+            'key' => 'galaxy_frame',
+            'name' => 'Galaxy Frame',
+            'description' => 'Khung vũ trụ sâu thẳm với hành tinh có vành đai xoay quanh quỹ đạo và chòm sao lấp lánh.',
+            'effect_label' => 'Hành tinh xoay & chòm sao',
+            'rarity' => 'Huyền thoại',
+            'rarity_key' => 'legendary',
+            'cost' => 1200,
+            'accent' => '#6366F1',
+        ],
+        'neon_cyber' => [
+            'key' => 'neon_cyber',
+            'name' => 'Neon Cyber',
+            'description' => 'Khung công nghệ tương lai với vòng radar HUD kép xoay ngược chiều và ánh sáng neon xanh nhấp nháy.',
+            'effect_label' => 'HUD công nghệ & neon nhấp nháy',
+            'rarity' => 'Thần thoại',
+            'rarity_key' => 'mythic',
+            'cost' => 1500,
+            'accent' => '#06B6D4',
+        ],
+    ];
+
+    public static function normalizeFrameKey(?string $frameKey): ?string {
+        if ($frameKey === null) {
+            return null;
+        }
+        $clean = trim($frameKey);
+        if ($clean === '') {
+            return null;
+        }
+        if (isset(self::LEGACY_KEY_MAP[$clean])) {
+            $clean = self::LEGACY_KEY_MAP[$clean];
+        }
+        return isset(self::CATALOG[$clean]) ? $clean : null;
+    }
+
+    /**
+     * Tự động khởi tạo / nâng cấp các bảng MySQL cho Frame Shop & Point Ledger
      */
     public static function ensureTablesExists(bool $force = false): void {
         if (self::$tablesEnsured && !$force) {
@@ -65,6 +127,7 @@ class AvatarFrame {
         }
         try {
             $db = Database::getConnection();
+
             $db->exec("CREATE TABLE IF NOT EXISTS user_avatar_frames (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 user_id INT NOT NULL,
@@ -77,8 +140,30 @@ class AvatarFrame {
 
             $db->exec("CREATE TABLE IF NOT EXISTS user_avatar_settings (
                 user_id INT PRIMARY KEY,
+                total_points INT NOT NULL DEFAULT 0,
                 equipped_frame VARCHAR(64) NULL,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // Bổ sung cột total_points nếu bảng đã tồn tại từ bản trước
+            try {
+                $colCheck = $db->query("SHOW COLUMNS FROM user_avatar_settings LIKE 'total_points'");
+                if ($colCheck && $colCheck->rowCount() === 0) {
+                    $db->exec("ALTER TABLE user_avatar_settings ADD COLUMN total_points INT NOT NULL DEFAULT 0 AFTER user_id");
+                }
+            } catch (Throwable $ignore) {
+            }
+
+            $db->exec("CREATE TABLE IF NOT EXISTS user_point_logs (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                source_type VARCHAR(40) NOT NULL,
+                source_ref VARCHAR(120) NOT NULL,
+                points INT NOT NULL DEFAULT 0,
+                description VARCHAR(255) NOT NULL DEFAULT '',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uniq_user_source (user_id, source_ref),
+                INDEX idx_user_created (user_id, created_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
             self::$tablesEnsured = true;
@@ -88,36 +173,193 @@ class AvatarFrame {
     }
 
     /**
-     * Tính tổng điểm kiếm được từ hệ thống hiện có (Game + Luyện nghe)
+     * Đồng bộ hóa idempotent tất cả nguồn điểm thực tế của user vào user_point_logs
+     * (Game thử thách, Lịch sử hoàn thành bài, Giao dịch mua khung) và cập nhật total_points.
      *
-     * @return array{game_points:int, practice_points:int, earned_points:int}
+     * @return array{total_points:int, earned_points:int, spent_points:int, game_points:int, listening_points:int}
      */
-    private static function getEarnedPointsBreakdown(PDO $db, int $userId): array {
+    private static function syncLedgerAndGetBreakdown(PDO $db, int $userId): array {
         $uidStr = (string)$userId;
-        $gamePoints = 0;
-        $practicePoints = 0;
 
+        // 1. Đồng bộ điểm từ game_records (Sound Quiz, Sentence Puzzle)
         try {
-            $stmtGame = $db->prepare('SELECT COALESCE(SUM(score), 0) FROM game_records WHERE user_id = ?');
-            $stmtGame->execute([$uidStr]);
-            $gamePoints = max(0, (int)$stmtGame->fetchColumn());
+            $stmtGames = $db->prepare('SELECT id, game_type, score FROM game_records WHERE user_id = ? AND score > 0');
+            $stmtGames->execute([$uidStr]);
+            $gameRows = $stmtGames->fetchAll(PDO::FETCH_ASSOC);
+            if ($gameRows) {
+                $insGame = $db->prepare('
+                    INSERT IGNORE INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                    VALUES (?, "game", ?, ?, ?, NOW())
+                ');
+                foreach ($gameRows as $g) {
+                    $ref = 'game:' . (int)$g['id'];
+                    $label = 'Thử thách ' . ($g['game_type'] ?? 'game');
+                    $insGame->execute([$userId, $ref, max(0, (int)$g['score']), $label]);
+                }
+            }
         } catch (Throwable $e) {
-            $gamePoints = 0;
+            // Bỏ qua nếu bảng game_records chưa có
         }
 
+        // 2. Đồng bộ điểm từ practice_records hiện có (+correct_words cho mỗi lần hoàn thành)
         try {
-            $stmtPractice = $db->prepare('SELECT COALESCE(SUM(correct_words), 0) FROM practice_records WHERE user_id = ?');
-            $stmtPractice->execute([$uidStr]);
-            $practicePoints = max(0, (int)$stmtPractice->fetchColumn());
+            $stmtPrac = $db->prepare('SELECT id, lesson_id, correct_words FROM practice_records WHERE user_id = ? AND correct_words > 0');
+            $stmtPrac->execute([$uidStr]);
+            $pracRows = $stmtPrac->fetchAll(PDO::FETCH_ASSOC);
+            if ($pracRows) {
+                $insPrac = $db->prepare('
+                    INSERT IGNORE INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                    VALUES (?, "listening_record", ?, ?, ?, NOW())
+                ');
+                foreach ($pracRows as $p) {
+                    $ref = 'prac:' . (int)$p['id'];
+                    $pts = max(1, (int)$p['correct_words']);
+                    $insPrac->execute([$userId, $ref, $pts, 'Hoàn thành bài nghe #' . (int)$p['lesson_id']]);
+                }
+            }
         } catch (Throwable $e) {
-            $practicePoints = 0;
+            // Bỏ qua nếu bảng practice_records chưa có
+        }
+
+        // 3. Đồng bộ lịch sử tiêu điểm mua khung (nếu có bản ghi trước khi dùng ledger)
+        try {
+            $stmtFrames = $db->prepare('SELECT frame_key, cost_paid FROM user_avatar_frames WHERE user_id = ? AND cost_paid > 0');
+            $stmtFrames->execute([$userId]);
+            $frameRows = $stmtFrames->fetchAll(PDO::FETCH_ASSOC);
+            if ($frameRows) {
+                $insSpend = $db->prepare('
+                    INSERT IGNORE INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                    VALUES (?, "frame_purchase", ?, ?, ?, NOW())
+                ');
+                foreach ($frameRows as $fr) {
+                    $rawKey = (string)$fr['frame_key'];
+                    $ref = 'buy:' . $rawKey;
+                    $insSpend->execute([$userId, $ref, -abs((int)$fr['cost_paid']), 'Đổi khung ' . $rawKey]);
+                }
+            }
+        } catch (Throwable $e) {
+        }
+
+        // 4. Tính tổng từ ledger thực tế
+        $stmtAgg = $db->prepare('
+            SELECT
+                COALESCE(SUM(CASE WHEN points > 0 THEN points ELSE 0 END), 0) AS earned_points,
+                COALESCE(SUM(CASE WHEN points < 0 THEN -points ELSE 0 END), 0) AS spent_points,
+                COALESCE(SUM(CASE WHEN source_type = "game" AND points > 0 THEN points ELSE 0 END), 0) AS game_points,
+                COALESCE(SUM(CASE WHEN source_type IN ("listening_sentence", "listening_record") AND points > 0 THEN points ELSE 0 END), 0) AS listening_points
+            FROM user_point_logs
+            WHERE user_id = ?
+        ');
+        $stmtAgg->execute([$userId]);
+        $agg = $stmtAgg->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $earned = max(0, (int)($agg['earned_points'] ?? 0));
+        $spent = max(0, (int)($agg['spent_points'] ?? 0));
+        $totalPoints = max(0, $earned - $spent);
+
+        // Cập nhật total_points về bảng user_avatar_settings
+        try {
+            $stmtSyncTotal = $db->prepare('
+                INSERT INTO user_avatar_settings (user_id, total_points, updated_at)
+                VALUES (?, ?, NOW())
+                ON DUPLICATE KEY UPDATE total_points = VALUES(total_points), updated_at = NOW()
+            ');
+            $stmtSyncTotal->execute([$userId, $totalPoints]);
+        } catch (Throwable $ignore) {
         }
 
         return [
-            'game_points' => $gamePoints,
-            'practice_points' => $practicePoints,
-            'earned_points' => $gamePoints + $practicePoints
+            'total_points' => $totalPoints,
+            'earned_points' => $earned,
+            'spent_points' => $spent,
+            'game_points' => max(0, (int)($agg['game_points'] ?? 0)),
+            'listening_points' => max(0, (int)($agg['listening_points'] ?? 0)),
         ];
+    }
+
+    /**
+     * Cộng điểm thực tế vào MySQL khi trả lời đúng câu hỏi luyện nghe (idempotent theo từng câu)
+     *
+     * @return array{points_awarded:int, total_points:int}
+     */
+    public static function awardListeningResults(int $userId, int $lessonId, array $results): array {
+        if ($userId <= 0 || $lessonId <= 0 || empty($results)) {
+            return ['points_awarded' => 0, 'total_points' => 0];
+        }
+
+        self::ensureTablesExists();
+        $db = Database::getConnection();
+        $awardedNow = 0;
+
+        try {
+            $stmtIns = $db->prepare('
+                INSERT IGNORE INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                VALUES (?, "listening_sentence", ?, ?, ?, NOW())
+            ');
+
+            foreach ($results as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $sentIndex = isset($item['index']) ? (int)$item['index'] : -1;
+                $accuracy = (int)($item['accuracy'] ?? 0);
+                $correctWords = (int)($item['correctWords'] ?? 0);
+
+                if ($sentIndex < 0 || $correctWords <= 0 || $accuracy < 60) {
+                    continue;
+                }
+
+                // +10 điểm nếu đạt >= 80%, +5 điểm nếu đạt >= 60%
+                $pts = ($accuracy >= 80) ? 10 : 5;
+                $ref = 'listen:' . $lessonId . ':s:' . $sentIndex;
+                $desc = 'Trả lời đúng câu ' . ($sentIndex + 1) . ' (Bài #' . $lessonId . ')';
+
+                $stmtIns->execute([$userId, $ref, $pts, $desc]);
+                if ($stmtIns->rowCount() > 0) {
+                    $awardedNow += $pts;
+                }
+            }
+
+            $breakdown = self::syncLedgerAndGetBreakdown($db, $userId);
+            return [
+                'points_awarded' => $awardedNow,
+                'total_points' => $breakdown['total_points'],
+            ];
+        } catch (Throwable $e) {
+            error_log('AvatarFrame::awardListeningResults failed: ' . $e->getMessage());
+            return ['points_awarded' => 0, 'total_points' => 0];
+        }
+    }
+
+    /**
+     * Cộng điểm thưởng hoàn thành bài luyện nghe
+     */
+    public static function awardPracticeCompletion(int $userId, int $recordId, int $correctWords): array {
+        if ($userId <= 0 || $recordId <= 0) {
+            return ['points_awarded' => 0, 'total_points' => 0];
+        }
+
+        self::ensureTablesExists();
+        $db = Database::getConnection();
+
+        try {
+            $bonus = max(1, $correctWords);
+            $stmt = $db->prepare('
+                INSERT IGNORE INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                VALUES (?, "listening_record", ?, ?, ?, NOW())
+            ');
+            $stmt->execute([$userId, 'prac:' . $recordId, $bonus, 'Hoàn thành bài nghe (#' . $recordId . ')']);
+            $awardedNow = ($stmt->rowCount() > 0) ? $bonus : 0;
+            $breakdown = self::syncLedgerAndGetBreakdown($db, $userId);
+
+            return [
+                'points_awarded' => $awardedNow,
+                'total_points' => $breakdown['total_points'],
+            ];
+        } catch (Throwable $e) {
+            error_log('AvatarFrame::awardPracticeCompletion failed: ' . $e->getMessage());
+            return ['points_awarded' => 0, 'total_points' => 0];
+        }
     }
 
     /**
@@ -130,18 +372,31 @@ class AvatarFrame {
         try {
             self::ensureTablesExists();
             $db = Database::getConnection();
-            $stmt = $db->prepare("
-                SELECT s.equipped_frame
-                FROM user_avatar_settings s
-                INNER JOIN user_avatar_frames f
-                    ON f.user_id = s.user_id AND f.frame_key = s.equipped_frame
-                WHERE s.user_id = ?
-                LIMIT 1
-            ");
-            $stmt->execute([$userId]);
-            $frameKey = $stmt->fetchColumn();
-            if (is_string($frameKey) && isset(self::CATALOG[$frameKey])) {
-                return $frameKey;
+
+            $stmtSet = $db->prepare('SELECT equipped_frame FROM user_avatar_settings WHERE user_id = ? LIMIT 1');
+            $stmtSet->execute([$userId]);
+            $rawEquipped = $stmtSet->fetchColumn();
+            if (!is_string($rawEquipped) || trim($rawEquipped) === '') {
+                return null;
+            }
+
+            $normalized = self::normalizeFrameKey($rawEquipped);
+            if ($normalized === null) {
+                return null;
+            }
+
+            // Kiểm tra quyền sở hữu (chấp nhận key hiện tại hoặc key legacy tương ứng)
+            $candidates = [$normalized];
+            foreach (self::LEGACY_KEY_MAP as $oldK => $newK) {
+                if ($newK === $normalized) {
+                    $candidates[] = $oldK;
+                }
+            }
+            $placeholders = implode(',', array_fill(0, count($candidates), '?'));
+            $stmtOwn = $db->prepare("SELECT 1 FROM user_avatar_frames WHERE user_id = ? AND frame_key IN ({$placeholders}) LIMIT 1");
+            $stmtOwn->execute(array_merge([$userId], $candidates));
+            if ($stmtOwn->fetchColumn()) {
+                return $normalized;
             }
         } catch (Throwable $e) {
             error_log('AvatarFrame::getEquippedFrame failed: ' . $e->getMessage());
@@ -150,28 +405,34 @@ class AvatarFrame {
     }
 
     /**
-     * Lấy toàn bộ trạng thái điểm, khung đã sở hữu và danh sách cửa hàng
+     * Lấy toàn bộ trạng thái điểm, khung sở hữu, lịch sử đổi và catalog
      */
     public static function getUserState(int $userId): array {
         self::ensureTablesExists();
         $db = Database::getConnection();
 
-        $earned = self::getEarnedPointsBreakdown($db, $userId);
+        $points = self::syncLedgerAndGetBreakdown($db, $userId);
 
-        $stmtOwned = $db->prepare('SELECT frame_key, cost_paid, purchased_at FROM user_avatar_frames WHERE user_id = ?');
+        $stmtOwned = $db->prepare('SELECT frame_key, cost_paid, purchased_at FROM user_avatar_frames WHERE user_id = ? ORDER BY purchased_at DESC');
         $stmtOwned->execute([$userId]);
         $ownedRows = $stmtOwned->fetchAll(PDO::FETCH_ASSOC);
 
         $ownedMap = [];
-        $spentPoints = 0;
+        $purchaseHistory = [];
         foreach ($ownedRows as $row) {
-            $k = (string)$row['frame_key'];
-            $ownedMap[$k] = $row['purchased_at'] ?? null;
-            $spentPoints += max(0, (int)$row['cost_paid']);
+            $normKey = self::normalizeFrameKey((string)$row['frame_key']);
+            if ($normKey !== null) {
+                $ownedMap[$normKey] = $row['purchased_at'] ?? null;
+                $purchaseHistory[] = [
+                    'frame_key' => $normKey,
+                    'frame_name' => self::CATALOG[$normKey]['name'],
+                    'cost_paid' => (int)$row['cost_paid'],
+                    'purchased_at' => $row['purchased_at'],
+                ];
+            }
         }
 
         $equippedFrame = self::getEquippedFrame($userId);
-        $availablePoints = max(0, $earned['earned_points'] - $spentPoints);
 
         $frames = [];
         foreach (self::CATALOG as $key => $meta) {
@@ -179,77 +440,100 @@ class AvatarFrame {
             $frames[] = array_merge($meta, [
                 'owned' => $isOwned,
                 'equipped' => ($equippedFrame === $key && $isOwned),
-                'purchased_at' => $ownedMap[$key] ?? null
+                'purchased_at' => $ownedMap[$key] ?? null,
             ]);
         }
 
         return [
-            'points' => $availablePoints,
-            'earned_points' => $earned['earned_points'],
-            'spent_points' => $spentPoints,
-            'game_points' => $earned['game_points'],
-            'practice_points' => $earned['practice_points'],
+            'points' => $points['total_points'],
+            'earned_points' => $points['earned_points'],
+            'spent_points' => $points['spent_points'],
+            'game_points' => $points['game_points'],
+            'practice_points' => $points['listening_points'],
+            'listening_points' => $points['listening_points'],
             'owned_frames' => array_keys($ownedMap),
             'equipped_frame' => $equippedFrame,
-            'frames' => $frames
+            'frames' => $frames,
+            'purchase_history' => $purchaseHistory,
         ];
     }
 
     /**
-     * Đổi khung avatar bằng điểm hiện có (atomic transaction)
-     *
-     * @return array{success:bool, message:string, state?:array}
+     * Đổi khung avatar bằng điểm (atomic MySQL transaction, không cho điểm âm, không mua trùng)
      */
     public static function purchaseFrame(int $userId, string $frameKey): array {
-        $frameKey = trim($frameKey);
-        if (!isset(self::CATALOG[$frameKey])) {
+        $normalized = self::normalizeFrameKey($frameKey);
+        if ($normalized === null) {
             return ['success' => false, 'message' => 'Khung avatar không tồn tại.'];
         }
 
         self::ensureTablesExists();
         $db = Database::getConnection();
-        $cost = (int)self::CATALOG[$frameKey]['cost'];
+        $cost = (int)self::CATALOG[$normalized]['cost'];
 
         try {
+            // Đồng bộ nguồn điểm trước khi mở transaction kiểm tra số dư
+            self::syncLedgerAndGetBreakdown($db, $userId);
+
             $db->beginTransaction();
 
-            $stmtLock = $db->prepare('SELECT frame_key, cost_paid FROM user_avatar_frames WHERE user_id = ? FOR UPDATE');
-            $stmtLock->execute([$userId]);
-            $ownedRows = $stmtLock->fetchAll(PDO::FETCH_ASSOC);
+            // Khóa toàn bộ các dòng sở hữu khung và log điểm của tài khoản
+            $stmtOwnedLock = $db->prepare('SELECT frame_key FROM user_avatar_frames WHERE user_id = ? FOR UPDATE');
+            $stmtOwnedLock->execute([$userId]);
+            $ownedRows = $stmtOwnedLock->fetchAll(PDO::FETCH_COLUMN);
 
-            $spentPoints = 0;
-            foreach ($ownedRows as $row) {
-                if ((string)$row['frame_key'] === $frameKey) {
+            foreach ($ownedRows as $existingRaw) {
+                if (self::normalizeFrameKey((string)$existingRaw) === $normalized) {
                     $db->rollBack();
                     return ['success' => false, 'message' => 'Bạn đã sở hữu khung avatar này rồi.'];
                 }
-                $spentPoints += max(0, (int)$row['cost_paid']);
             }
 
-            $earned = self::getEarnedPointsBreakdown($db, $userId);
-            $availablePoints = max(0, $earned['earned_points'] - $spentPoints);
+            $stmtSumLock = $db->prepare('SELECT COALESCE(SUM(points), 0) FROM user_point_logs WHERE user_id = ? FOR UPDATE');
+            $stmtSumLock->execute([$userId]);
+            $availablePoints = max(0, (int)$stmtSumLock->fetchColumn());
 
             if ($availablePoints < $cost) {
                 $db->rollBack();
                 $missing = $cost - $availablePoints;
                 return [
                     'success' => false,
-                    'message' => "Bạn cần thêm {$missing} điểm để đổi khung này (Luyện nghe hoặc chơi Thử thách để tích điểm)."
+                    'message' => "Bạn còn thiếu {$missing} điểm để đổi khung " . self::CATALOG[$normalized]['name'] . ' (trả lời đúng câu luyện nghe hoặc chơi Thử thách để nhận thêm điểm).'
                 ];
             }
 
-            $stmtInsert = $db->prepare('
+            // Ghi nhận sở hữu khung & trừ điểm thực tế vào ledger
+            $stmtInsFrame = $db->prepare('
                 INSERT INTO user_avatar_frames (user_id, frame_key, cost_paid, purchased_at)
                 VALUES (?, ?, ?, NOW())
             ');
-            $stmtInsert->execute([$userId, $frameKey, $cost]);
+            $stmtInsFrame->execute([$userId, $normalized, $cost]);
+
+            $stmtInsLog = $db->prepare('
+                INSERT INTO user_point_logs (user_id, source_type, source_ref, points, description, created_at)
+                VALUES (?, "frame_purchase", ?, ?, ?, NOW())
+            ');
+            $stmtInsLog->execute([
+                $userId,
+                'buy:' . $normalized,
+                -$cost,
+                'Đổi khung ' . self::CATALOG[$normalized]['name'],
+            ]);
+
+            $newPoints = max(0, $availablePoints - $cost);
+            $stmtUpdateSettings = $db->prepare('
+                INSERT INTO user_avatar_settings (user_id, total_points, updated_at)
+                VALUES (?, ?, NOW())
+                ON DUPLICATE KEY UPDATE total_points = VALUES(total_points), updated_at = NOW()
+            ');
+            $stmtUpdateSettings->execute([$userId, $newPoints]);
 
             $db->commit();
 
             return [
                 'success' => true,
-                'message' => 'Đổi khung "' . self::CATALOG[$frameKey]['name'] . '" thành công!',
-                'state' => self::getUserState($userId)
+                'message' => 'Đổi khung "' . self::CATALOG[$normalized]['name'] . '" thành công! (-' . number_format($cost, 0, ',', '.') . ' điểm)',
+                'state' => self::getUserState($userId),
             ];
         } catch (Throwable $e) {
             if ($db->inTransaction()) {
@@ -262,16 +546,12 @@ class AvatarFrame {
 
     /**
      * Trang bị hoặc tháo khung avatar đã sở hữu
-     *
-     * @return array{success:bool, message:string, state?:array}
      */
     public static function equipFrame(int $userId, ?string $frameKey): array {
         self::ensureTablesExists();
         $db = Database::getConnection();
 
-        $normalized = ($frameKey !== null) ? trim($frameKey) : '';
-
-        if ($normalized === '') {
+        if ($frameKey === null || trim($frameKey) === '') {
             $stmtClear = $db->prepare('
                 INSERT INTO user_avatar_settings (user_id, equipped_frame, updated_at)
                 VALUES (?, NULL, NOW())
@@ -282,16 +562,24 @@ class AvatarFrame {
             return [
                 'success' => true,
                 'message' => 'Đã tháo khung avatar.',
-                'state' => self::getUserState($userId)
+                'state' => self::getUserState($userId),
             ];
         }
 
-        if (!isset(self::CATALOG[$normalized])) {
+        $normalized = self::normalizeFrameKey($frameKey);
+        if ($normalized === null) {
             return ['success' => false, 'message' => 'Khung avatar không hợp lệ.'];
         }
 
-        $stmtCheck = $db->prepare('SELECT 1 FROM user_avatar_frames WHERE user_id = ? AND frame_key = ? LIMIT 1');
-        $stmtCheck->execute([$userId, $normalized]);
+        $candidates = [$normalized];
+        foreach (self::LEGACY_KEY_MAP as $oldK => $newK) {
+            if ($newK === $normalized) {
+                $candidates[] = $oldK;
+            }
+        }
+        $placeholders = implode(',', array_fill(0, count($candidates), '?'));
+        $stmtCheck = $db->prepare("SELECT 1 FROM user_avatar_frames WHERE user_id = ? AND frame_key IN ({$placeholders}) LIMIT 1");
+        $stmtCheck->execute(array_merge([$userId], $candidates));
         if (!$stmtCheck->fetchColumn()) {
             return ['success' => false, 'message' => 'Bạn chưa sở hữu khung avatar này.'];
         }
@@ -306,40 +594,196 @@ class AvatarFrame {
         return [
             'success' => true,
             'message' => 'Đã trang bị khung "' . self::CATALOG[$normalized]['name'] . '"!',
-            'state' => self::getUserState($userId)
+            'state' => self::getUserState($userId),
         ];
     }
 
     /**
-     * Render HTML lớp hiệu ứng khung avatar đồng bộ giữa SSR PHP và JS live update
+     * Render lớp khung SVG ngoài cùng bao quanh 100% avatar (SSR đồng bộ với JS client)
+     * ViewBox 120x120 với vùng tròn avatar nằm chính giữa (tâm 60,60, bán kính lõi ~40.5)
      */
     public static function renderFrameFxHtml(?string $frameKey): string {
-        if ($frameKey === null || !isset(self::CATALOG[$frameKey])) {
+        $normalized = self::normalizeFrameKey($frameKey);
+        if ($normalized === null) {
             return '';
         }
 
-        $html = '<span class="avatar-frame-fx" aria-hidden="true">';
-        $html .= '<span class="af-ring"></span><span class="af-orbit-glow"></span>';
+        $uid = 'af_' . $normalized;
+        $svg = self::buildSvgArtwork($normalized, $uid);
 
-        if ($frameKey === 'twinkle_stars') {
-            $starSvg = '<path fill="currentColor" d="M12 1.5l2.35 6.65L21 10.5l-6.65 2.35L12 19.5l-2.35-6.65L3 10.5l6.65-2.35z"/>';
-            for ($i = 1; $i <= 5; $i++) {
-                $html .= '<svg class="af-star af-s' . $i . '" viewBox="0 0 24 24">' . $starSvg . '</svg>';
-            }
-        } elseif ($frameKey === 'flutter_butterflies') {
-            $butterflySvg = '<g class="af-bf-wings">'
-                . '<path class="af-wing-l" d="M12 12C9 7 3.5 5.5 2.5 9.5c-.8 3.2 3.2 5.2 6.8 4.2-2.8 1.5-4.3 4.2-2.3 5.8 2 1.6 4.4-.8 5-4.5z"/>'
-                . '<path class="af-wing-r" d="M12 12c3-5 8.5-6.5 9.5-2.5.8 3.2-3.2 5.2-6.8 4.2 2.8 1.5 4.3 4.2 2.3 5.8-2 1.6-4.4-.8-5-4.5z"/>'
-                . '</g><line class="af-bf-body" x1="12" y1="8.5" x2="12" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
-            $html .= '<svg class="af-butterfly af-b1" viewBox="0 0 24 24">' . $butterflySvg . '</svg>';
-            $html .= '<svg class="af-butterfly af-b2" viewBox="0 0 24 24">' . $butterflySvg . '</svg>';
-        } elseif ($frameKey === 'moving_sparks') {
-            for ($i = 1; $i <= 6; $i++) {
-                $html .= '<i class="af-spark af-k' . $i . '"></i>';
-            }
+        return '<span class="avatar-frame-outer" aria-hidden="true">'
+             . '<span class="af-glow-layer"></span>'
+             . $svg
+             . '</span>';
+    }
+
+    private static function buildSvgArtwork(string $key, string $idPrefix): string {
+        switch ($key) {
+            case 'silver_music':
+                return '<svg class="af-svg-art af-art-silver-music" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_grad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#F8FAFC"/><stop offset="35%" stop-color="#94A3B8"/><stop offset="65%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#38BDF8"/>'
+                    . '</linearGradient>'
+                    . '<linearGradient id="' . $idPrefix . '_beam" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/><stop offset="50%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_grad)" stroke-width="5"/>'
+                    . '<circle class="af-spin-cw" cx="60" cy="60" r="44.5" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="48 232"/>'
+                    . '<circle cx="60" cy="60" r="48.5" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.7" stroke-dasharray="3 5"/>'
+                    . '<g class="af-note af-note-1"><path d="M16 74V61l9-3v10" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="74.5" r="3" fill="#38BDF8"/><circle cx="22.5" cy="71" r="3" fill="#0EA5E9"/></g>'
+                    . '<g class="af-note af-note-2"><path d="M101 52V39l7-2.5v10" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="98.5" cy="52.5" r="2.8" fill="#7DD3FC"/></g>'
+                    . '<circle class="af-twinkle af-tw-1" cx="24" cy="24" r="2" fill="#E0F2FE"/>'
+                    . '</svg>';
+
+            case 'golden_crown':
+                return '<svg class="af-svg-art af-art-golden-crown" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_gold" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#FEF08A"/><stop offset="45%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_gold)" stroke-width="5.5"/>'
+                    . '<circle class="af-spin-cw" cx="60" cy="60" r="48.5" stroke="#FDE047" stroke-width="2" stroke-dasharray="36 42 12 42" stroke-linecap="round"/>'
+                    . '<g class="af-crown-bob">'
+                    . '<path d="M41 20L45 7l10 7 5-10 5 10 10-7 4 13z" fill="url(#' . $idPrefix . '_gold)" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/>'
+                    . '<rect x="42" y="18.5" width="36" height="3.5" rx="1.5" fill="#FDE047" stroke="#92400E" stroke-width="1"/>'
+                    . '<circle cx="60" cy="13.5" r="2.2" fill="#EF4444"/><circle cx="48.5" cy="15.5" r="1.7" fill="#38BDF8"/><circle cx="71.5" cy="15.5" r="1.7" fill="#10B981"/>'
+                    . '</g>'
+                    . '<path class="af-twinkle af-tw-1" d="M18 42l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#FEF08A"/>'
+                    . '<path class="af-twinkle af-tw-2" d="M103 78l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#FDE047"/>'
+                    . '<path class="af-twinkle af-tw-3" d="M26 92l1.6 3.5 3.5 1.6-3.5 1.6-1.6 3.5-1.6-3.5-3.5-1.6 3.5-1.6z" fill="#FFFFFF"/>'
+                    . '</svg>';
+
+            case 'mystic_butterfly':
+                return '<svg class="af-svg-art af-art-mystic-butterfly" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_mystic" x1="0" y1="120" x2="120" y2="0" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#7E22CE"/><stop offset="50%" stop-color="#C084FC"/><stop offset="100%" stop-color="#EC4899"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_mystic)" stroke-width="5"/>'
+                    . '<circle class="af-spin-ccw" cx="60" cy="60" r="48.5" stroke="#E879F9" stroke-width="1.6" stroke-dasharray="18 14 4 14" stroke-linecap="round"/>'
+                    . '<g class="af-bf af-bf-main" transform="translate(96, 22) rotate(18)">'
+                    . '<g class="af-wing-flap">'
+                    . '<path d="M0 0C-5-7-13-6-11 0c1 3 6 4 10 2-4 2-6 6-3 8 3 2 5-3 4-10z" fill="#E879F9" stroke="#7E22CE" stroke-width="0.9"/>'
+                    . '<path d="M0 0C5-7 13-6 11 0c-1 3-6 4-10 2 4 2 6 6 3 8-3 2-5-3-4-10z" fill="#C084FC" stroke="#7E22CE" stroke-width="0.9"/>'
+                    . '</g><line x1="0" y1="-4" x2="0" y2="7" stroke="#4C1D95" stroke-width="1.5" stroke-linecap="round"/>'
+                    . '</g>'
+                    . '<g class="af-bf af-bf-sub" transform="translate(20, 94) rotate(-24) scale(0.8)">'
+                    . '<g class="af-wing-flap">'
+                    . '<path d="M0 0C-5-7-13-6-11 0c1 3 6 4 10 2-4 2-6 6-3 8 3 2 5-3 4-10z" fill="#5EEAD4"/>'
+                    . '<path d="M0 0C5-7 13-6 11 0c-1 3-6 4-10 2 4 2 6 6 3 8-3 2-5-3-4-10z" fill="#A855F7"/>'
+                    . '</g><line x1="0" y1="-4" x2="0" y2="7" stroke="#3B0764" stroke-width="1.5" stroke-linecap="round"/>'
+                    . '</g>'
+                    . '<circle class="af-mote af-m1" cx="15" cy="40" r="2.2" fill="#F0ABFC"/>'
+                    . '<circle class="af-mote af-m2" cx="105" cy="72" r="2.4" fill="#A78BFA"/>'
+                    . '<circle class="af-mote af-m3" cx="56" cy="11" r="2" fill="#FDE68A"/>'
+                    . '</svg>';
+
+            case 'kitty_frame':
+                return '<svg class="af-svg-art af-art-kitty" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_pink" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#FBCFE8"/><stop offset="50%" stop-color="#F472B6"/><stop offset="100%" stop-color="#FB7185"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<g class="af-kitty-ears">'
+                    . '<path d="M23 32L20 9l19 10z" fill="#FDF2F8" stroke="#EC4899" stroke-width="2.4" stroke-linejoin="round"/>'
+                    . '<path d="M25 26L23.5 14.5l10 5.5z" fill="#F472B6"/>'
+                    . '<path d="M97 32L100 9 81 19z" fill="#FDF2F8" stroke="#EC4899" stroke-width="2.4" stroke-linejoin="round"/>'
+                    . '<path d="M95 26L96.5 14.5l-10 5.5z" fill="#F472B6"/>'
+                    . '</g>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_pink)" stroke-width="5.5"/>'
+                    . '<circle cx="60" cy="60" r="48.5" stroke="#FDF2F8" stroke-width="2" stroke-dasharray="6 5"/>'
+                    . '<g class="af-kitty-paw" transform="translate(95, 93) rotate(-18)">'
+                    . '<ellipse cx="0" cy="3" rx="6.5" ry="5" fill="#F472B6" stroke="#FFFFFF" stroke-width="1.4"/>'
+                    . '<circle cx="-5.5" cy="-4" r="2.2" fill="#F472B6" stroke="#FFFFFF" stroke-width="1"/>'
+                    . '<circle cx="0" cy="-6" r="2.3" fill="#F472B6" stroke="#FFFFFF" stroke-width="1"/>'
+                    . '<circle cx="5.5" cy="-4" r="2.2" fill="#F472B6" stroke="#FFFFFF" stroke-width="1"/>'
+                    . '</g>'
+                    . '<path class="af-heart af-h1" d="M20 82c-2-2.2-5.5-.8-5.5 2 0 2.4 3.2 4.5 5.5 6.3 2.3-1.8 5.5-3.9 5.5-6.3 0-2.8-3.5-4.2-5.5-2z" fill="#FB7185"/>'
+                    . '<circle class="af-twinkle af-tw-1" cx="60" cy="11" r="2" fill="#F9A8D4"/>'
+                    . '</svg>';
+
+            case 'angel_frame':
+                return '<svg class="af-svg-art af-art-angel" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_sky" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#38BDF8"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<g class="af-wing-l">'
+                    . '<path d="M17 55C6 44 2 30 9 27c4 4 8 8 10 14-5-2-9 2-6 8 3 3 6 4 6 6z" fill="#F8FAFC" stroke="#7DD3FC" stroke-width="1.6" stroke-linejoin="round"/>'
+                    . '<path d="M16 64C7 59 5 49 11 48c4 2 6 6 7 11z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.4"/>'
+                    . '</g>'
+                    . '<g class="af-wing-r">'
+                    . '<path d="M103 55c11-11 15-25 8-28-4 4-8 8-10 14 5-2 9 2 6 8-3 3-6 4-6 6z" fill="#F8FAFC" stroke="#7DD3FC" stroke-width="1.6" stroke-linejoin="round"/>'
+                    . '<path d="M104 64c9-5 11-15 5-16-4 2-6 6-7 11z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.4"/>'
+                    . '</g>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_sky)" stroke-width="5"/>'
+                    . '<ellipse class="af-halo-float" cx="60" cy="9.5" rx="19" ry="4.8" stroke="#FACC15" stroke-width="3" fill="rgba(254, 240, 138, 0.2)"/>'
+                    . '<path class="af-twinkle af-tw-1" d="M96 90l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#BAE6FD"/>'
+                    . '<path class="af-twinkle af-tw-2" d="M24 92l1.6 3.5 3.5 1.6-3.5 1.6-1.6 3.5-1.6-3.5-3.5-1.6 3.5-1.6z" fill="#FEF08A"/>'
+                    . '</svg>';
+
+            case 'fire_dragon':
+                return '<svg class="af-svg-art af-art-fire-dragon" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_fire" x1="0" y1="120" x2="120" y2="0" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#B91C1C"/><stop offset="48%" stop-color="#F97316"/><stop offset="100%" stop-color="#FDE047"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<path d="M35 20C28 11 26 5 33 4c2 6 7 11 12 14z" fill="#EA580C" stroke="#7C2D12" stroke-width="1.4"/>'
+                    . '<path d="M85 20C92 11 94 5 87 4c-2 6-7 11-12 14z" fill="#EA580C" stroke="#7C2D12" stroke-width="1.4"/>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_fire)" stroke-width="5.5"/>'
+                    . '<circle class="af-spin-cw" cx="60" cy="60" r="49" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="28 32 14 28" stroke-linecap="round"/>'
+                    . '<g class="af-flame-lick">'
+                    . '<path d="M12 62c-5-8-1-17 4-18-1 6 3 9 2 16z" fill="#F97316"/>'
+                    . '<path d="M108 62c5-8 1-17-4-18 1 6-3 9-2 16z" fill="#FB923C"/>'
+                    . '<path d="M55 111c4-4 6-8 5-13 5 3 8 8 4 13z" fill="#FACC15"/>'
+                    . '</g>'
+                    . '<circle class="af-ember af-e1" cx="22" cy="86" r="2.4" fill="#FDE047"/>'
+                    . '<circle class="af-ember af-e2" cx="98" cy="84" r="2.6" fill="#FB923C"/>'
+                    . '<circle class="af-ember af-e3" cx="60" cy="10" r="2.2" fill="#FEF08A"/>'
+                    . '<circle class="af-ember af-e4" cx="15" cy="34" r="2" fill="#F97316"/>'
+                    . '</svg>';
+
+            case 'galaxy_frame':
+                return '<svg class="af-svg-art af-art-galaxy" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_cosmos" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#312E81"/><stop offset="45%" stop-color="#7C3AED"/><stop offset="80%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#A855F7"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_cosmos)" stroke-width="5.5"/>'
+                    . '<ellipse class="af-spin-ccw" cx="60" cy="60" rx="52" ry="22" transform="rotate(-24 60 60)" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.65" stroke-dasharray="5 4"/>'
+                    . '<g class="af-planet-orbit">'
+                    . '<circle cx="101" cy="33" r="6.5" fill="#6366F1" stroke="#C4B5FD" stroke-width="1.2"/>'
+                    . '<ellipse cx="101" cy="33" rx="11.5" ry="3.2" transform="rotate(-22 101 33)" stroke="#38BDF8" stroke-width="1.6" fill="none"/>'
+                    . '</g>'
+                    . '<circle class="af-planet-moon" cx="19" cy="87" r="4.2" fill="#F472B6" stroke="#FCE7F3" stroke-width="1"/>'
+                    . '<path class="af-twinkle af-tw-1" d="M24 22l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" fill="#FFFFFF"/>'
+                    . '<path class="af-twinkle af-tw-2" d="M96 92l1.6 3.5 3.5 1.6-3.5 1.6-1.6 3.5-1.6-3.5-3.5-1.6 3.5-1.6z" fill="#7DD3FC"/>'
+                    . '<circle class="af-twinkle af-tw-3" cx="60" cy="9" r="2" fill="#E0E7FF"/>'
+                    . '</svg>';
+
+            case 'neon_cyber':
+                return '<svg class="af-svg-art af-art-neon-cyber" viewBox="0 0 120 120" fill="none">'
+                    . '<defs>'
+                    . '<linearGradient id="' . $idPrefix . '_cyber" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">'
+                    . '<stop offset="0%" stop-color="#00F5D4"/><stop offset="50%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#F43F5E"/>'
+                    . '</linearGradient>'
+                    . '</defs>'
+                    . '<circle cx="60" cy="60" r="44.5" stroke="url(#' . $idPrefix . '_cyber)" stroke-width="5"/>'
+                    . '<circle class="af-spin-cw" cx="60" cy="60" r="49.5" stroke="#00F5D4" stroke-width="2.2" stroke-dasharray="20 10 4 10"/>'
+                    . '<circle class="af-spin-ccw" cx="60" cy="60" r="53" stroke="#F43F5E" stroke-width="1.4" stroke-dasharray="14 26" stroke-linecap="square"/>'
+                    . '<path class="af-cyber-pulse" d="M22 22L14 14M98 22l8-8M22 98l-8 8M98 98l8 8" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>'
+                    . '<rect class="af-cyber-node" x="57" y="4" width="6" height="6" rx="1.5" fill="#00F5D4"/>'
+                    . '<rect class="af-cyber-node" x="57" y="110" width="6" height="6" rx="1.5" fill="#F43F5E"/>'
+                    . '</svg>';
         }
-
-        $html .= '</span>';
-        return $html;
+        return '';
     }
 }

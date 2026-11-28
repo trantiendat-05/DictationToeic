@@ -945,7 +945,10 @@ class DictationEngine {
             }
             return res.json();
         }).then(data => {
-            // Đã lưu thành công vào MySQL
+            // Đã lưu thành công vào MySQL & đồng bộ điểm luyện nghe nếu có
+            if (data && data.points_awarded > 0) {
+                window.dispatchEvent(new CustomEvent('dictaflow:pointsUpdated', { detail: data }));
+            }
         }).catch(err => {
             console.warn('Lỗi lưu tiến độ lên MySQL:', err);
         });
@@ -1018,7 +1021,10 @@ class DictationEngine {
                 window.location.href = `/dang-nhap?redirect=${encodeURIComponent(window.location.href)}`;
                 return;
             }
-            await res.json();
+            const json = await res.json();
+            if (json && json.points_awarded > 0) {
+                window.dispatchEvent(new CustomEvent('dictaflow:pointsUpdated', { detail: json }));
+            }
         } catch (err) {
             console.error('Failed to save practice record:', err);
         }

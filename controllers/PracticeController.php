@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../models/Lesson.php';
 require_once __DIR__ . '/../models/PracticeRecord.php';
 require_once __DIR__ . '/../models/UserProgress.php';
+require_once __DIR__ . '/../models/AvatarFrame.php';
 require_once __DIR__ . '/../services/UserService.php';
 require_once __DIR__ . '/../services/AuthService.php';
 
@@ -99,7 +100,19 @@ class PracticeController {
             1 // is_finished = 1
         );
 
-        echo json_encode(['success' => true, 'record_id' => $recordId, 'user_id' => $userId]);
+        $pointResult = ['points_awarded' => 0, 'total_points' => 0];
+        $authId = AuthService::id();
+        if ($authId !== null && $authId > 0) {
+            $pointResult = AvatarFrame::awardPracticeCompletion($authId, $recordId, (int)($input['correct_words'] ?? 0));
+        }
+
+        echo json_encode([
+            'success' => true,
+            'record_id' => $recordId,
+            'user_id' => $userId,
+            'points_awarded' => $pointResult['points_awarded'],
+            'total_points' => $pointResult['total_points'],
+        ]);
         exit;
     }
 
@@ -145,7 +158,23 @@ class PracticeController {
             0
         );
 
-        echo json_encode(['success' => true, 'user_id' => $userId]);
+        $pointResult = ['points_awarded' => 0, 'total_points' => 0];
+        $authId = AuthService::id();
+        if ($authId !== null && $authId > 0) {
+            $decodedResults = is_array($input['results_json'] ?? null)
+                ? $input['results_json']
+                : json_decode($resultsJson, true);
+            if (is_array($decodedResults)) {
+                $pointResult = AvatarFrame::awardListeningResults($authId, $lessonId, $decodedResults);
+            }
+        }
+
+        echo json_encode([
+            'success' => true,
+            'user_id' => $userId,
+            'points_awarded' => $pointResult['points_awarded'],
+            'total_points' => $pointResult['total_points'],
+        ]);
         exit;
     }
 

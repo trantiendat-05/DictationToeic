@@ -213,8 +213,8 @@ class AuthController {
         $user = AuthService::user();
 
         $userId = (string)$user['id'];
-        $stats = PracticeRecord::getUserStats($userId);
-        $recentRecords = PracticeRecord::getRecentByUserId($userId, 10);
+        $stats = PracticeRecord::getStats($userId);
+        $recentRecords = PracticeRecord::getRecent($userId, 10);
 
         $pageTitle = 'Hồ Sơ Của Tôi';
         require __DIR__ . '/../views/auth/profile.php';
