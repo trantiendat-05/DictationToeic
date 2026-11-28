@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../../services/AuthService.php';
+require_once __DIR__ . '/../../models/AvatarFrame.php';
 $currentUser = AuthService::user();
+$equippedAvatarFrame = $currentUser ? AvatarFrame::getEquippedFrame((int)($currentUser['id'] ?? 0)) : null;
+$userAvatarInitial = $currentUser ? strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) : 'U';
 
 // Xác định chính xác Route và URL Path hiện tại để gạch dưới đi theo đúng chức năng
 $currentRoute = $_GET['route'] ?? '';
@@ -102,7 +105,12 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                     <?php if ($currentUser): ?>
                         <div class="user-menu-wrapper" id="userMenuWrapper">
                             <button type="button" class="user-pill-btn rainbow-glow-badge" id="btnUserDropdown" aria-expanded="false" title="Menu tài khoản">
-                                <span class="user-avatar-badge"><?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
+                                <span class="user-avatar-badge avatar-frame-host <?= $equippedAvatarFrame ? 'has-avatar-frame' : '' ?>"
+                                      data-user-avatar-target="1"
+                                      data-avatar-frame="<?= htmlspecialchars((string)$equippedAvatarFrame) ?>">
+                                    <span class="avatar-initial-char"><?= htmlspecialchars($userAvatarInitial) ?></span>
+                                    <?= AvatarFrame::renderFrameFxHtml($equippedAvatarFrame) ?>
+                                </span>
                                 <span class="user-name-text">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></span>
                                 <span class="header-unread-dot" id="headerUnreadDot" style="display:none;" title="Có tin nhắn mới"></span>
                                 <svg class="icon-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -116,6 +124,11 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                                 <button type="button" class="dropdown-item" id="btnOpenChangePassword">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>Đổi Mật Khẩu</span>
+                                </button>
+                                <div class="dropdown-divider"></div>
+                                <button type="button" class="dropdown-item" id="btnOpenAvatarFrameShop">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M7.5 18.2a5.5 5.5 0 0 1 9 0"></path><path d="M19 3l.6 1.4L21 5l-1.4.6L19 7l-.6-1.4L17 5l1.4-.6z"></path></svg>
+                                    <span>Cửa Hàng Khung Avatar</span>
                                 </button>
                                 <div class="dropdown-divider"></div>
                                 <a href="/dang-xuat" class="dropdown-item dropdown-item-danger">
@@ -158,8 +171,11 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
 
             <?php if ($currentUser): ?>
                 <div class="mobile-user-card">
-                    <div class="mobile-user-avatar">
-                        <?= strtoupper(mb_substr($currentUser['username'] ?? $currentUser['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
+                    <div class="mobile-user-avatar avatar-frame-host <?= $equippedAvatarFrame ? 'has-avatar-frame' : '' ?>"
+                         data-user-avatar-target="1"
+                         data-avatar-frame="<?= htmlspecialchars((string)$equippedAvatarFrame) ?>">
+                        <span class="avatar-initial-char"><?= htmlspecialchars($userAvatarInitial) ?></span>
+                        <?= AvatarFrame::renderFrameFxHtml($equippedAvatarFrame) ?>
                     </div>
                     <div class="mobile-user-info">
                         <div class="mobile-user-name">@<?= htmlspecialchars($currentUser['username'] ?? $currentUser['name']) ?></div>
@@ -233,6 +249,12 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                         <button type="button" class="mobile-nav-item" id="btnMobileChangePassword" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                             <span>Đổi Mật Khẩu</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="mobile-nav-item" id="btnMobileAvatarFrameShop" style="width:100%;text-align:left;background:none;border:1px solid #E5E7EB;cursor:pointer;display:flex;align-items:center;gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M7.5 18.2a5.5 5.5 0 0 1 9 0"></path><path d="M19 3l.6 1.4L21 5l-1.4.6L19 7l-.6-1.4L17 5l1.4-.6z"></path></svg>
+                            <span>Cửa Hàng Khung Avatar</span>
                         </button>
                     </li>
                     <li class="mobile-nav-divider"></li>
@@ -395,6 +417,49 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 </div>
                 <button type="button" class="chat-toast-action" id="btnChatToastOpen">Xem</button>
                 <button type="button" class="chat-toast-close" id="btnChatToastClose" aria-label="Đóng thông báo">✕</button>
+            </div>
+
+            <!-- Modal Cửa Hàng Khung Avatar -->
+            <div class="modal-backdrop" id="modalAvatarFrameShopBackdrop" style="display:none;"></div>
+            <div class="modal-dialog modal-frame-shop-dialog" id="modalAvatarFrameShopDialog" style="display:none;" role="dialog" aria-labelledby="modalFrameShopTitle" aria-modal="true">
+                <div class="modal-header frame-shop-header">
+                    <div class="title-with-badge">
+                        <h3 class="modal-title" id="modalFrameShopTitle">Cửa Hàng Khung Avatar</h3>
+                        <span class="frame-points-pill" id="frameShopPointsBadge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                            <span id="frameShopPointsValue">0</span> điểm
+                        </span>
+                    </div>
+                    <button type="button" class="btn-modal-close" id="btnCloseFrameShopModal" aria-label="Đóng">✕</button>
+                </div>
+
+                <div class="modal-body frame-shop-body">
+                    <div class="frame-shop-preview-stage">
+                        <div class="frame-preview-avatar-box">
+                            <div class="frame-shop-preview-avatar avatar-frame-host"
+                                 id="frameShopPreviewAvatar"
+                                 data-avatar-frame="<?= htmlspecialchars((string)$equippedAvatarFrame) ?>">
+                                <span class="avatar-initial-char"><?= htmlspecialchars($userAvatarInitial) ?></span>
+                                <?= AvatarFrame::renderFrameFxHtml($equippedAvatarFrame) ?>
+                            </div>
+                        </div>
+                        <div class="frame-preview-info">
+                            <div class="frame-preview-kicker" id="frameShopPreviewStatus">Xem trước trực tiếp</div>
+                            <h4 class="frame-preview-title" id="frameShopPreviewName">Chọn khung để xem trước</h4>
+                            <p class="frame-preview-desc" id="frameShopPreviewDesc">Nhấn vào bất kỳ khung nào bên dưới để xem hiệu ứng động trên avatar của bạn.</p>
+                            <div class="frame-preview-meta-row">
+                                <span class="frame-points-breakdown" id="frameShopPointsBreakdown">Tích điểm từ Luyện nghe & Thử thách</span>
+                                <div class="frame-preview-actions" id="frameShopPreviewActions"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="frameShopAlert" class="frame-shop-alert" style="display:none;"></div>
+
+                    <div class="frame-shop-grid" id="frameShopGrid">
+                        <div class="frame-shop-loading">Đang tải danh sách khung avatar...</div>
+                    </div>
+                </div>
             </div>
         <?php endif; ?>
     </header>
@@ -1366,6 +1431,282 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
         // Khởi động kiểm tra badge ngay khi tải trang và lặp lại mỗi 4 giây
         checkUnreadAndSync();
         setInterval(checkUnreadAndSync, 4000);
+
+        // ==============================================
+        // CỬA HÀNG KHUNG AVATAR (ACCOUNT DROPDOWN POPUP)
+        // ==============================================
+        const frameShopBackdrop = document.getElementById('modalAvatarFrameShopBackdrop');
+        const frameShopDialog = document.getElementById('modalAvatarFrameShopDialog');
+        const btnOpenFrameShop = document.getElementById('btnOpenAvatarFrameShop');
+        const btnMobileFrameShop = document.getElementById('btnMobileAvatarFrameShop');
+        const btnCloseFrameShop = document.getElementById('btnCloseFrameShopModal');
+        const frameShopPointsValue = document.getElementById('frameShopPointsValue');
+        const frameShopPointsBreakdown = document.getElementById('frameShopPointsBreakdown');
+        const frameShopPreviewAvatar = document.getElementById('frameShopPreviewAvatar');
+        const frameShopPreviewStatus = document.getElementById('frameShopPreviewStatus');
+        const frameShopPreviewName = document.getElementById('frameShopPreviewName');
+        const frameShopPreviewDesc = document.getElementById('frameShopPreviewDesc');
+        const frameShopPreviewActions = document.getElementById('frameShopPreviewActions');
+        const frameShopAlert = document.getElementById('frameShopAlert');
+        const frameShopGrid = document.getElementById('frameShopGrid');
+
+        let frameShopState = null;
+        let selectedPreviewFrameKey = <?= json_encode($equippedAvatarFrame ?: 'border_light') ?>;
+        let isFrameActionBusy = false;
+
+        function buildAvatarFrameFxHtml(frameKey) {
+            if (!frameKey) return '';
+            let inner = '<span class="af-ring"></span><span class="af-orbit-glow"></span>';
+            if (frameKey === 'twinkle_stars') {
+                const starPath = '<path fill="currentColor" d="M12 1.5l2.35 6.65L21 10.5l-6.65 2.35L12 19.5l-2.35-6.65L3 10.5l6.65-2.35z"/>';
+                for (let i = 1; i <= 5; i++) {
+                    inner += `<svg class="af-star af-s${i}" viewBox="0 0 24 24">${starPath}</svg>`;
+                }
+            } else if (frameKey === 'flutter_butterflies') {
+                const bfBody = '<g class="af-bf-wings">'
+                    + '<path class="af-wing-l" d="M12 12C9 7 3.5 5.5 2.5 9.5c-.8 3.2 3.2 5.2 6.8 4.2-2.8 1.5-4.3 4.2-2.3 5.8 2 1.6 4.4-.8 5-4.5z"/>'
+                    + '<path class="af-wing-r" d="M12 12c3-5 8.5-6.5 9.5-2.5.8 3.2-3.2 5.2-6.8 4.2 2.8 1.5 4.3 4.2 2.3 5.8-2 1.6-4.4-.8-5-4.5z"/>'
+                    + '</g><line class="af-bf-body" x1="12" y1="8.5" x2="12" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+                inner += `<svg class="af-butterfly af-b1" viewBox="0 0 24 24">${bfBody}</svg>`;
+                inner += `<svg class="af-butterfly af-b2" viewBox="0 0 24 24">${bfBody}</svg>`;
+            } else if (frameKey === 'moving_sparks') {
+                for (let i = 1; i <= 6; i++) {
+                    inner += `<i class="af-spark af-k${i}"></i>`;
+                }
+            }
+            return `<span class="avatar-frame-fx" aria-hidden="true">${inner}</span>`;
+        }
+
+        function applyFrameToElement(el, frameKey) {
+            if (!el) return;
+            const cleanKey = frameKey ? String(frameKey) : '';
+            el.setAttribute('data-avatar-frame', cleanKey);
+            el.classList.toggle('has-avatar-frame', Boolean(cleanKey));
+            const oldFx = el.querySelector('.avatar-frame-fx');
+            if (oldFx) oldFx.remove();
+            if (cleanKey) {
+                el.insertAdjacentHTML('beforeend', buildAvatarFrameFxHtml(cleanKey));
+            }
+        }
+
+        function syncUserAvatarFramesInDom(equippedKey) {
+            document.querySelectorAll('[data-user-avatar-target="1"]').forEach(el => {
+                applyFrameToElement(el, equippedKey);
+            });
+        }
+
+        function showFrameShopAlert(message, type = 'success') {
+            if (!frameShopAlert) return;
+            if (!message) {
+                frameShopAlert.style.display = 'none';
+                frameShopAlert.textContent = '';
+                return;
+            }
+            frameShopAlert.className = `frame-shop-alert is-${type}`;
+            frameShopAlert.textContent = message;
+            frameShopAlert.style.display = 'block';
+        }
+
+        function renderPreviewStage() {
+            if (!frameShopState) return;
+            const frames = Array.isArray(frameShopState.frames) ? frameShopState.frames : [];
+            const selected = frames.find(f => f.key === selectedPreviewFrameKey) || frames[0];
+            if (!selected) return;
+
+            selectedPreviewFrameKey = selected.key;
+            applyFrameToElement(frameShopPreviewAvatar, selected.key);
+            if (frameShopPreviewName) frameShopPreviewName.textContent = selected.name;
+            if (frameShopPreviewDesc) frameShopPreviewDesc.textContent = selected.description;
+
+            if (frameShopPreviewStatus) {
+                if (selected.equipped) {
+                    frameShopPreviewStatus.textContent = 'Đang trang bị trên avatar của bạn';
+                    frameShopPreviewStatus.className = 'frame-preview-kicker is-equipped';
+                } else if (selected.owned) {
+                    frameShopPreviewStatus.textContent = 'Đã sở hữu • Xem trước';
+                    frameShopPreviewStatus.className = 'frame-preview-kicker is-owned';
+                } else {
+                    frameShopPreviewStatus.textContent = `Xem trước • Giá ${selected.cost} điểm`;
+                    frameShopPreviewStatus.className = 'frame-preview-kicker';
+                }
+            }
+
+            if (frameShopPreviewActions) {
+                const points = Number(frameShopState.points || 0);
+                if (selected.equipped) {
+                    frameShopPreviewActions.innerHTML = `<button type="button" class="btn-frame-action is-unequip" data-action="unequip" data-key="${selected.key}" ${isFrameActionBusy ? 'disabled' : ''}>Tháo khung</button>`;
+                } else if (selected.owned) {
+                    frameShopPreviewActions.innerHTML = `<button type="button" class="btn-frame-action is-equip" data-action="equip" data-key="${selected.key}" ${isFrameActionBusy ? 'disabled' : ''}>Trang bị ngay</button>`;
+                } else {
+                    const canAfford = points >= Number(selected.cost || 0);
+                    frameShopPreviewActions.innerHTML = `<button type="button" class="btn-frame-action is-buy" data-action="buy" data-key="${selected.key}" ${(!canAfford || isFrameActionBusy) ? 'disabled' : ''}>${canAfford ? `Đổi ${selected.cost} điểm` : `Thiếu ${Number(selected.cost || 0) - points} điểm`}</button>`;
+                }
+            }
+        }
+
+        function renderFrameShopUi() {
+            if (!frameShopState) return;
+            const points = Number(frameShopState.points || 0);
+            const frames = Array.isArray(frameShopState.frames) ? frameShopState.frames : [];
+
+            if (frameShopPointsValue) frameShopPointsValue.textContent = points.toLocaleString('vi-VN');
+            if (frameShopPointsBreakdown) {
+                const gPts = Number(frameShopState.game_points || 0).toLocaleString('vi-VN');
+                const pPts = Number(frameShopState.practice_points || 0).toLocaleString('vi-VN');
+                const spentPts = Number(frameShopState.spent_points || 0).toLocaleString('vi-VN');
+                frameShopPointsBreakdown.textContent = `Luyện nghe: ${pPts}đ • Thử thách: ${gPts}đ • Đã dùng: ${spentPts}đ`;
+            }
+
+            if (!frames.some(f => f.key === selectedPreviewFrameKey)) {
+                selectedPreviewFrameKey = frameShopState.equipped_frame || (frames[0] ? frames[0].key : '');
+            }
+
+            renderPreviewStage();
+
+            if (frameShopGrid) {
+                const initialChar = <?= json_encode($userAvatarInitial) ?>;
+                frameShopGrid.innerHTML = frames.map(frame => {
+                    const isSelected = frame.key === selectedPreviewFrameKey;
+                    const canAfford = points >= Number(frame.cost || 0);
+                    let actionBtnHtml = '';
+                    let badgeHtml = '';
+
+                    if (frame.equipped) {
+                        badgeHtml = '<span class="frame-status-chip is-equipped">Đang dùng</span>';
+                        actionBtnHtml = `<button type="button" class="btn-frame-action is-unequip" data-action="unequip" data-key="${frame.key}" ${isFrameActionBusy ? 'disabled' : ''}>Tháo khung</button>`;
+                    } else if (frame.owned) {
+                        badgeHtml = '<span class="frame-status-chip is-owned">Đã sở hữu</span>';
+                        actionBtnHtml = `<button type="button" class="btn-frame-action is-equip" data-action="equip" data-key="${frame.key}" ${isFrameActionBusy ? 'disabled' : ''}>Trang bị</button>`;
+                    } else {
+                        badgeHtml = `<span class="frame-status-chip is-cost">${Number(frame.cost).toLocaleString('vi-VN')} điểm</span>`;
+                        actionBtnHtml = `<button type="button" class="btn-frame-action is-buy" data-action="buy" data-key="${frame.key}" ${(!canAfford || isFrameActionBusy) ? 'disabled' : ''}>Đổi khung</button>`;
+                    }
+
+                    return `
+                        <div class="frame-shop-card ${isSelected ? 'is-previewing' : ''} ${frame.equipped ? 'is-equipped' : ''}" data-frame-card="${frame.key}">
+                            <div class="frame-card-top">
+                                <span class="frame-effect-tag">${escapeChatHtml(frame.effect_label)}</span>
+                                ${badgeHtml}
+                            </div>
+                            <div class="frame-card-stage" data-action="preview" data-key="${frame.key}" title="Nhấn để xem trước">
+                                <div class="frame-card-avatar avatar-frame-host has-avatar-frame" data-avatar-frame="${frame.key}">
+                                    <span class="avatar-initial-char">${escapeChatHtml(initialChar)}</span>
+                                    ${buildAvatarFrameFxHtml(frame.key)}
+                                </div>
+                            </div>
+                            <div class="frame-card-title">${escapeChatHtml(frame.name)}</div>
+                            <div class="frame-card-actions">
+                                <button type="button" class="btn-frame-preview" data-action="preview" data-key="${frame.key}">Xem trước</button>
+                                ${actionBtnHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            syncUserAvatarFramesInDom(frameShopState.equipped_frame || null);
+        }
+
+        async function loadFrameShopState() {
+            if (frameShopGrid && !frameShopState) {
+                frameShopGrid.innerHTML = '<div class="frame-shop-loading">Đang tải khung avatar...</div>';
+            }
+            try {
+                const res = await fetch('/api/avatar-frames', { cache: 'no-store' });
+                const data = await res.json();
+                if (!data.success) {
+                    showFrameShopAlert(data.message || 'Không thể tải Cửa Hàng Khung Avatar.', 'error');
+                    return;
+                }
+                frameShopState = data;
+                if (data.equipped_frame) {
+                    selectedPreviewFrameKey = data.equipped_frame;
+                }
+                renderFrameShopUi();
+            } catch (e) {
+                showFrameShopAlert('Mất kết nối máy chủ khi tải khung avatar.', 'error');
+            }
+        }
+
+        async function postFrameAction(endpoint, payload) {
+            if (isFrameActionBusy) return;
+            isFrameActionBusy = true;
+            renderFrameShopUi();
+            showFrameShopAlert('');
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.state) {
+                    frameShopState = data.state;
+                }
+                showFrameShopAlert(data.message || (data.success ? 'Thành công!' : 'Không thể thực hiện.'), data.success ? 'success' : 'error');
+                if (data.success && payload.frame_key) {
+                    selectedPreviewFrameKey = payload.frame_key;
+                }
+            } catch (e) {
+                showFrameShopAlert('Có lỗi kết nối, vui lòng thử lại.', 'error');
+            } finally {
+                isFrameActionBusy = false;
+                renderFrameShopUi();
+            }
+        }
+
+        const openFrameShopModal = () => {
+            if (userMenu) userMenu.classList.remove('show');
+            closeMenu();
+            if (frameShopBackdrop && frameShopDialog) {
+                showFrameShopAlert('');
+                frameShopBackdrop.style.display = 'block';
+                frameShopDialog.style.display = 'flex';
+                loadFrameShopState();
+            }
+        };
+
+        const closeFrameShopModal = () => {
+            if (frameShopBackdrop && frameShopDialog) {
+                frameShopBackdrop.style.display = 'none';
+                frameShopDialog.style.display = 'none';
+            }
+        };
+
+        if (btnOpenFrameShop) btnOpenFrameShop.addEventListener('click', openFrameShopModal);
+        if (btnMobileFrameShop) btnMobileFrameShop.addEventListener('click', openFrameShopModal);
+        if (btnCloseFrameShop) btnCloseFrameShop.addEventListener('click', closeFrameShopModal);
+        if (frameShopBackdrop) frameShopBackdrop.addEventListener('click', closeFrameShopModal);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && frameShopDialog && frameShopDialog.style.display === 'flex') {
+                closeFrameShopModal();
+            }
+        });
+
+        function handleFrameShopClick(e) {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const key = btn.getAttribute('data-key');
+            if (!action) return;
+
+            if (action === 'preview' && key) {
+                selectedPreviewFrameKey = key;
+                renderFrameShopUi();
+            } else if (action === 'buy' && key) {
+                selectedPreviewFrameKey = key;
+                postFrameAction('/api/avatar-frames/buy', { frame_key: key });
+            } else if (action === 'equip' && key) {
+                selectedPreviewFrameKey = key;
+                postFrameAction('/api/avatar-frames/equip', { frame_key: key });
+            } else if (action === 'unequip') {
+                postFrameAction('/api/avatar-frames/equip', { frame_key: null });
+            }
+        }
+
+        if (frameShopGrid) frameShopGrid.addEventListener('click', handleFrameShopClick);
+        if (frameShopPreviewActions) frameShopPreviewActions.addEventListener('click', handleFrameShopClick);
         <?php endif; ?>
     });
 

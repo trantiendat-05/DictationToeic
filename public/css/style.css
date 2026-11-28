@@ -1825,7 +1825,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
-    min-width: 190px;
+    min-width: 232px;
     background: #ffffff;
     border: 2px solid #111111;
     box-shadow: 4px 4px 0 #111111;
@@ -7291,6 +7291,671 @@ input[type="text"]:focus, select:focus, textarea:focus {
     }
     .btn-mobile-chat-back {
         display: inline-flex;
+    }
+}
+
+/* =========================================================
+ * AVATAR FRAME SHOP MODAL & 5 ANIMATED AVATAR FRAMES
+ * ========================================================= */
+
+/* Host avatar positioning & circular frame support */
+.avatar-frame-host {
+    position: relative;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.avatar-frame-host .avatar-initial-char {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+}
+
+.avatar-frame-host.has-avatar-frame {
+    border-radius: 50% !important;
+    background: linear-gradient(145deg, #0f172a, #1e293b) !important;
+    color: #ffffff !important;
+}
+
+.user-avatar-badge.has-avatar-frame {
+    margin-left: 2px;
+    margin-right: 2px;
+}
+
+.avatar-frame-fx {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50% !important;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.user-avatar-badge .avatar-frame-fx {
+    inset: -3.5px;
+}
+
+.frame-shop-preview-avatar .avatar-frame-fx,
+.profile-avatar .avatar-frame-fx {
+    inset: -6px;
+}
+
+.af-ring,
+.af-orbit-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50% !important;
+    pointer-events: none;
+}
+
+/* 1. Ánh Sáng Chạy Viền (border_light) */
+.avatar-frame-host[data-avatar-frame="border_light"] .af-ring {
+    padding: 3px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(13, 148, 136, 0.12) 0deg,
+        rgba(13, 148, 136, 0.25) 110deg,
+        #14B8A6 170deg,
+        #99F6E4 215deg,
+        #FFFFFF 235deg,
+        #2DD4BF 260deg,
+        rgba(13, 148, 136, 0.12) 330deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: afRotateLight 2s linear infinite;
+}
+
+.avatar-frame-host[data-avatar-frame="border_light"] .af-orbit-glow {
+    inset: -1px;
+    box-shadow: 0 0 10px rgba(20, 184, 166, 0.48), inset 0 0 6px rgba(45, 212, 191, 0.25);
+    animation: afSoftPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes afRotateLight {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes afSoftPulse {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+}
+
+/* 2. Ngôi Sao Lấp Lánh (twinkle_stars) */
+.avatar-frame-host[data-avatar-frame="twinkle_stars"] .af-ring {
+    padding: 3px;
+    background: conic-gradient(
+        from 0deg,
+        #F59E0B,
+        #FDE68A,
+        #6366F1,
+        #FBBF24,
+        #F59E0B
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: afRotateLight 7s linear infinite;
+}
+
+.avatar-frame-host[data-avatar-frame="twinkle_stars"] .af-orbit-glow {
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
+.af-star {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    color: #FDE047;
+    filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.95));
+    animation: afTwinkleStar 1.7s ease-in-out infinite;
+}
+
+.user-avatar-badge .af-star {
+    width: 7px;
+    height: 7px;
+}
+
+.af-star.af-s1 { top: -4px; right: 6%; animation-delay: 0s; }
+.af-star.af-s2 { bottom: -3px; left: 8%; color: #FEF08A; animation-delay: 0.35s; }
+.af-star.af-s3 { top: 14%; left: -5px; width: 9px; height: 9px; color: #FBBF24; animation-delay: 0.7s; }
+.af-star.af-s4 { bottom: 18%; right: -5px; width: 9px; height: 9px; animation-delay: 1.05s; }
+.af-star.af-s5 { top: -5px; left: 32%; width: 8px; height: 8px; color: #FFFFFF; animation-delay: 1.35s; }
+
+@keyframes afTwinkleStar {
+    0%, 100% {
+        transform: scale(0.55) rotate(0deg);
+        opacity: 0.35;
+    }
+    50% {
+        transform: scale(1.22) rotate(22deg);
+        opacity: 1;
+    }
+}
+
+/* 3. Neon Phát Sáng (neon_pulse) */
+.avatar-frame-host[data-avatar-frame="neon_pulse"] .af-ring {
+    padding: 3px;
+    background: linear-gradient(135deg, #00F5D4 0%, #0EA5E9 50%, #EC4899 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: afRotateLight 3.2s linear infinite;
+}
+
+.avatar-frame-host[data-avatar-frame="neon_pulse"] .af-orbit-glow {
+    inset: -2px;
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
+    animation: afNeonPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes afNeonPulse {
+    0%, 100% {
+        box-shadow: 0 0 8px rgba(0, 245, 212, 0.7), 0 0 16px rgba(236, 72, 153, 0.45);
+        transform: scale(0.98);
+    }
+    50% {
+        box-shadow: 0 0 14px rgba(0, 245, 212, 0.95), 0 0 24px rgba(236, 72, 153, 0.75);
+        transform: scale(1.04);
+    }
+}
+
+/* 4. Bướm Bay (flutter_butterflies) */
+.avatar-frame-host[data-avatar-frame="flutter_butterflies"] .af-ring {
+    padding: 3px;
+    background: conic-gradient(from 40deg, #10B981, #A855F7, #F472B6, #34D399, #10B981);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.avatar-frame-host[data-avatar-frame="flutter_butterflies"] .af-orbit-glow {
+    box-shadow: 0 0 11px rgba(168, 85, 247, 0.45);
+}
+
+.af-butterfly {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+    filter: drop-shadow(0 1px 3px rgba(139, 92, 246, 0.55));
+}
+
+.user-avatar-badge .af-butterfly {
+    width: 9px;
+    height: 9px;
+}
+
+.af-butterfly.af-b1 {
+    top: -6px;
+    right: -4px;
+    color: #C084FC;
+    animation: afButterflyFlightA 3.2s ease-in-out infinite;
+}
+
+.af-butterfly.af-b1 .af-wing-l,
+.af-butterfly.af-b1 .af-wing-r {
+    fill: #E879F9;
+}
+
+.af-butterfly.af-b2 {
+    bottom: -5px;
+    left: -5px;
+    width: 12px;
+    height: 12px;
+    color: #2DD4BF;
+    animation: afButterflyFlightB 3.6s ease-in-out infinite;
+}
+
+.user-avatar-badge .af-butterfly.af-b2 {
+    width: 8px;
+    height: 8px;
+}
+
+.af-butterfly.af-b2 .af-wing-l,
+.af-butterfly.af-b2 .af-wing-r {
+    fill: #5EEAD4;
+}
+
+.af-bf-wings {
+    transform-origin: 12px 12px;
+    animation: afWingFlap 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes afWingFlap {
+    from { transform: scaleX(1) scaleY(1); }
+    to { transform: scaleX(0.45) scaleY(1.06); }
+}
+
+@keyframes afButterflyFlightA {
+    0%, 100% { transform: translate(0, 0) rotate(-14deg); }
+    33% { transform: translate(4px, -5px) rotate(-4deg); }
+    66% { transform: translate(-3px, -3px) rotate(-22deg); }
+}
+
+@keyframes afButterflyFlightB {
+    0%, 100% { transform: translate(0, 0) rotate(18deg); }
+    40% { transform: translate(-4px, -4px) rotate(6deg); }
+    75% { transform: translate(3px, 2px) rotate(26deg); }
+}
+
+/* 5. Tia Lửa Chuyển Động (moving_sparks) */
+.avatar-frame-host[data-avatar-frame="moving_sparks"] .af-ring {
+    padding: 3px;
+    background: conic-gradient(
+        from 0deg,
+        #7C2D12 0deg,
+        #EA580C 70deg,
+        #FACC15 140deg,
+        #FFFBEB 165deg,
+        #F97316 210deg,
+        #9A3412 290deg,
+        #F59E0B 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: afRotateLight 1.5s linear infinite;
+}
+
+.avatar-frame-host[data-avatar-frame="moving_sparks"] .af-orbit-glow {
+    box-shadow: 0 0 13px rgba(249, 115, 22, 0.72), 0 0 22px rgba(250, 204, 21, 0.35);
+    animation: afSoftPulse 1.3s ease-in-out infinite;
+}
+
+.af-spark {
+    position: absolute;
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50% !important;
+    background: radial-gradient(circle, #FEF08A 15%, #F97316 70%, transparent 100%);
+    box-shadow: 0 0 7px #FACC15, 0 0 11px #EA580C;
+    animation: afSparkFloat 1.5s ease-out infinite;
+}
+
+.user-avatar-badge .af-spark {
+    width: 3.5px;
+    height: 3.5px;
+}
+
+.af-spark.af-k1 { top: 8%; right: -2px; animation-delay: 0s; }
+.af-spark.af-k2 { top: 68%; right: -3px; animation-delay: 0.25s; }
+.af-spark.af-k3 { bottom: 0; left: 26%; animation-delay: 0.5s; }
+.af-spark.af-k4 { top: 55%; left: -3px; animation-delay: 0.75s; }
+.af-spark.af-k5 { top: 4%; left: 10%; animation-delay: 1s; }
+.af-spark.af-k6 { top: -3px; left: 52%; animation-delay: 1.2s; }
+
+@keyframes afSparkFloat {
+    0% {
+        transform: translate(0, 2px) scale(0.6);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+        transform: translate(2px, -3px) scale(1.18);
+    }
+    100% {
+        transform: translate(-3px, -11px) scale(0.25);
+        opacity: 0;
+    }
+}
+
+/* =========================================================
+ * FRAME SHOP POPUP MODAL STYLES
+ * ========================================================= */
+.modal-frame-shop-dialog {
+    max-width: 720px;
+    width: min(94vw, 720px);
+    max-height: 88vh;
+    border-radius: 14px !important;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+}
+
+.frame-shop-header {
+    background: #ffffff;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 15px 20px;
+}
+
+.frame-points-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    border-radius: 9999px !important;
+    color: #0F766E;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.frame-points-pill svg {
+    color: #F59E0B;
+}
+
+.frame-shop-body {
+    padding: 18px 20px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #F8FAFC;
+}
+
+.frame-shop-preview-stage {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px !important;
+    padding: 16px 18px;
+}
+
+.frame-preview-avatar-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    flex-shrink: 0;
+}
+
+.frame-shop-preview-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50% !important;
+    background: linear-gradient(145deg, #0F172A, #1E293B);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.frame-preview-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.frame-preview-kicker {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.frame-preview-kicker.is-equipped {
+    color: #0F766E;
+}
+
+.frame-preview-kicker.is-owned {
+    color: #1D4ED8;
+}
+
+.frame-preview-title {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0F172A;
+}
+
+.frame-preview-desc {
+    margin: 0 0 10px;
+    font-size: 0.84rem;
+    color: #475569;
+    line-height: 1.45;
+}
+
+.frame-preview-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.frame-points-breakdown {
+    font-size: 0.76rem;
+    color: #64748B;
+    font-weight: 600;
+}
+
+.frame-preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.frame-shop-alert {
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border-radius: 8px !important;
+    border: 1px solid transparent;
+}
+
+.frame-shop-alert.is-success {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
+}
+
+.frame-shop-alert.is-error {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #B91C1C;
+}
+
+.frame-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.frame-shop-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px;
+    color: #64748B;
+    font-size: 0.9rem;
+}
+
+.frame-shop-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px !important;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.frame-shop-card:hover {
+    border-color: #94A3B8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.frame-shop-card.is-previewing {
+    border-color: #0D9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.frame-shop-card.is-equipped {
+    background: #F0FDFA;
+    border-color: #0D9488;
+}
+
+.frame-card-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.frame-effect-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #475569;
+    background: #F1F5F9;
+    padding: 2px 7px;
+    border-radius: 9999px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.frame-status-chip {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 9999px !important;
+    white-space: nowrap;
+}
+
+.frame-status-chip.is-cost {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.frame-status-chip.is-owned {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.frame-status-chip.is-equipped {
+    background: #0D9488;
+    color: #FFFFFF;
+}
+
+.frame-card-stage {
+    padding: 10px 0 6px;
+    cursor: pointer;
+}
+
+.frame-card-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50% !important;
+    background: linear-gradient(145deg, #0F172A, #1E293B);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.frame-card-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0F172A;
+    text-align: center;
+}
+
+.frame-card-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.btn-frame-preview,
+.btn-frame-action {
+    border-radius: 8px !important;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-frame-preview {
+    flex: 1;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+}
+
+.btn-frame-preview:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+}
+
+.btn-frame-action {
+    flex: 1.25;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.btn-frame-action.is-buy {
+    background: #0D9488;
+    color: #FFFFFF;
+    border-color: #0D9488;
+}
+
+.btn-frame-action.is-buy:hover:not(:disabled) {
+    background: #0F766E;
+    border-color: #0F766E;
+}
+
+.btn-frame-action.is-buy:disabled {
+    background: #E2E8F0;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+    cursor: not-allowed;
+}
+
+.btn-frame-action.is-equip {
+    background: #0F172A;
+    color: #FFFFFF;
+    border-color: #0F172A;
+}
+
+.btn-frame-action.is-equip:hover:not(:disabled) {
+    background: #1E293B;
+}
+
+.btn-frame-action.is-unequip {
+    background: #FFFFFF;
+    color: #DC2626;
+    border-color: #FCA5A5;
+}
+
+.btn-frame-action.is-unequip:hover:not(:disabled) {
+    background: #FEF2F2;
+    border-color: #EF4444;
+}
+
+@media (max-width: 720px) {
+    .frame-shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .frame-shop-preview-stage {
+        flex-direction: column;
+        text-align: center;
+    }
+    .frame-preview-meta-row {
+        justify-content: center;
+    }
+    .frame-shop-grid {
+        grid-template-columns: 1fr;
     }
 }
 

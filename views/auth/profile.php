@@ -7,8 +7,11 @@ $isAdmin = ($user['role'] ?? '') === 'admin';
 <div class="container profile-page">
     <div class="profile-header-card">
         <div class="profile-user-info">
-            <div class="profile-avatar">
-                <?= strtoupper(mb_substr($user['username'] ?? $user['name'] ?? 'U', 0, 1, 'UTF-8')) ?>
+            <div class="profile-avatar avatar-frame-host <?= $equippedAvatarFrame ? 'has-avatar-frame' : '' ?>"
+                 data-user-avatar-target="1"
+                 data-avatar-frame="<?= htmlspecialchars((string)$equippedAvatarFrame) ?>">
+                <span class="avatar-initial-char"><?= strtoupper(mb_substr($user['username'] ?? $user['name'] ?? 'U', 0, 1, 'UTF-8')) ?></span>
+                <?= AvatarFrame::renderFrameFxHtml($equippedAvatarFrame) ?>
             </div>
             <div class="profile-meta">
                 <span class="profile-badge <?= $isAdmin ? 'profile-badge-admin' : '' ?>">

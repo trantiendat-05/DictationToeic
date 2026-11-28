@@ -32,6 +32,7 @@ require_once __DIR__ . '/../controllers/EntertainmentController.php';
 require_once __DIR__ . '/../controllers/VocabularyController.php';
 require_once __DIR__ . '/../controllers/LandingController.php';
 require_once __DIR__ . '/../controllers/MessageController.php';
+require_once __DIR__ . '/../controllers/AvatarFrameController.php';
 
 // Khởi tạo session an toàn
 AuthService::init();
@@ -226,6 +227,18 @@ switch ($route) {
 
     case 'api/messages/conversations':
         (new MessageController())->apiGetConversations();
+        break;
+
+    case 'api/avatar-frames':
+        (new AvatarFrameController())->apiGetState();
+        break;
+
+    case 'api/avatar-frames/buy':
+        (new AvatarFrameController())->apiPurchase();
+        break;
+
+    case 'api/avatar-frames/equip':
+        (new AvatarFrameController())->apiEquip();
         break;
 
     case 'api/change-password':
