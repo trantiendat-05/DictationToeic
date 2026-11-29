@@ -683,12 +683,16 @@ require __DIR__ . '/layouts/header.php';
                     </ul>
                 </div>
 
-                <!-- Tài khoản -->
+                <!-- Tài khoản & Chính sách -->
                 <div>
-                    <div class="footer-col-title">Tài Khoản</div>
+                    <div class="footer-col-title">Tài Khoản &amp; Chính Sách</div>
                     <ul class="footer-links-list">
                         <li><a href="/dang-nhap">Đăng nhập</a></li>
                         <li><a href="/dang-ky">Đăng ký</a></li>
+                        <li><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a></li>
+                        <li><a href="/chinh-sach-quyen-rieng-tu">Chính sách quyền riêng tư</a></li>
+                        <li><a href="/chinh-sach-diem-thuong">Chính sách điểm thưởng</a></li>
+                        <li><a href="/lien-he">Liên hệ</a></li>
                         <li><a href="#top">Về đầu trang ↑</a></li>
                     </ul>
                 </div>

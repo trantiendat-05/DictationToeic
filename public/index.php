@@ -33,6 +33,7 @@ require_once __DIR__ . '/../controllers/VocabularyController.php';
 require_once __DIR__ . '/../controllers/LandingController.php';
 require_once __DIR__ . '/../controllers/MessageController.php';
 require_once __DIR__ . '/../controllers/AvatarFrameController.php';
+require_once __DIR__ . '/../controllers/PolicyController.php';
 
 // Khởi tạo session an toàn
 AuthService::init();
@@ -104,6 +105,14 @@ if (empty($route)) {
         $route = 'logout';
     } elseif ($rawPath === 'tai-khoan' || $rawPath === 'profile') {
         $route = 'profile';
+    } elseif ($rawPath === 'dieu-khoan-su-dung' || $rawPath === 'terms' || $rawPath === 'terms-of-service') {
+        $route = 'terms';
+    } elseif ($rawPath === 'chinh-sach-quyen-rieng-tu' || $rawPath === 'privacy' || $rawPath === 'privacy-policy') {
+        $route = 'privacy';
+    } elseif ($rawPath === 'chinh-sach-diem-thuong' || $rawPath === 'rewards-policy' || $rawPath === 'reward-policy') {
+        $route = 'rewards';
+    } elseif ($rawPath === 'lien-he' || $rawPath === 'contact') {
+        $route = 'contact';
     } elseif ($rawPath === 'tim-kiem' || $rawPath === 'search') {
         $route = 'home';
     } elseif (preg_match('#^audio/([^/]+)/([^/]+)$#i', $rawPath, $m)) {
@@ -217,8 +226,28 @@ switch ($route) {
         (new AuthController())->googleLogin();
         break;
 
+    case 'api/auth/google-confirm-consent':
+        (new AuthController())->googleConfirmConsent();
+        break;
+
     case 'profile':
         (new AuthController())->profile();
+        break;
+
+    case 'terms':
+        (new PolicyController())->terms();
+        break;
+
+    case 'privacy':
+        (new PolicyController())->privacy();
+        break;
+
+    case 'rewards':
+        (new PolicyController())->rewards();
+        break;
+
+    case 'contact':
+        (new PolicyController())->contact();
         break;
 
     case 'api/messages':

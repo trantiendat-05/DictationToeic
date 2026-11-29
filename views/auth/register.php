@@ -25,7 +25,7 @@ require __DIR__ . '/../layouts/header.php';
             </div>
         <?php endif; ?>
 
-        <form action="/dang-ky" method="POST" class="auth-form" novalidate>
+        <form action="/dang-ky" method="POST" class="auth-form" id="formRegister">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(AuthService::getCsrfToken()) ?>">
             <?php if (!empty($redirect)): ?>
                 <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
@@ -56,6 +56,21 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
             </div>
 
+            <div class="auth-terms-group">
+                <label class="auth-terms-label" for="agree_terms">
+                    <input type="checkbox" id="agree_terms" name="agree_terms" value="1" required>
+                    <span>
+                        Tôi đã đọc và đồng ý với
+                        <a href="/dieu-khoan-su-dung" target="_blank" rel="noopener noreferrer" class="auth-link">Điều khoản sử dụng</a>
+                        và
+                        <a href="/chinh-sach-quyen-rieng-tu" target="_blank" rel="noopener noreferrer" class="auth-link">Chính sách quyền riêng tư</a>.
+                    </span>
+                </label>
+                <div id="registerTermsError" class="auth-terms-error" style="display:none;">
+                    Vui lòng đánh dấu đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư trước khi đăng ký.
+                </div>
+            </div>
+
             <button type="submit" class="btn btn-primary btn-auth-submit">TẠO TÀI KHOẢN & VÀO HỌC NGAY</button>
         </form>
 
@@ -71,6 +86,26 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const formReg = document.getElementById('formRegister');
+    const agreeCb = document.getElementById('agree_terms');
+    const termsErr = document.getElementById('registerTermsError');
+    if (formReg && agreeCb) {
+        formReg.addEventListener('submit', function(e) {
+            if (!agreeCb.checked) {
+                e.preventDefault();
+                if (termsErr) termsErr.style.display = 'block';
+                agreeCb.focus();
+            }
+        });
+        agreeCb.addEventListener('change', function() {
+            if (agreeCb.checked && termsErr) {
+                termsErr.style.display = 'none';
+            }
+        });
+    }
+});
+
 function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;

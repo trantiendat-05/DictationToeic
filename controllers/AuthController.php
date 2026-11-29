@@ -147,6 +147,15 @@ class AuthController {
             exit;
         }
 
+        // Kiểm tra xác nhận đồng ý Điều khoản sử dụng & Chính sách quyền riêng tư tại backend
+        if (empty($_POST['agree_terms'])) {
+            $_SESSION['auth_error'] = 'Bạn phải đọc và đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư trước khi đăng ký.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
+            exit;
+        }
+
         // Kiểm tra trùng username
         if (User::findByUsername($username)) {
             $_SESSION['auth_error'] = 'Tên tài khoản này đã được sử dụng. Vui lòng chọn tên khác hoặc đăng nhập.';
@@ -156,11 +165,17 @@ class AuthController {
             exit;
         }
 
-        // Tạo tài khoản và băm mật khẩu bằng BCRYPT
+        $policyCfg = require __DIR__ . '/../config/policies.php';
+        $policyVer = (string)($policyCfg['policy_version'] ?? '2026-11-29');
+
+        // Tạo tài khoản, băm mật khẩu BCRYPT và lưu thời điểm + phiên bản chính sách đã đồng ý
         $userId = User::create([
             'username' => $username,
             'password' => $password,
-            'role' => 'user'
+            'role' => 'user',
+            'terms_accepted_at' => date('Y-m-d H:i:s'),
+            'terms_version' => $policyVer,
+            'privacy_version' => $policyVer,
         ]);
 
         $newUser = User::findById($userId);
@@ -289,7 +304,39 @@ class AuthController {
             return;
         }
 
-        $user = User::findOrLinkGoogleAccount($verification['claims']);
+        $claims = $verification['claims'];
+        $termsAccepted = !empty($input['terms_accepted']);
+        $redirect = trim((string)($input['redirect'] ?? ''));
+        $isSafeLocalRedirect = $redirect !== '' && (
+            (str_starts_with($redirect, '/') && !str_starts_with($redirect, '//') && !str_contains($redirect, '\\')) ||
+            str_starts_with($redirect, 'index.php')
+        );
+        $finalRedirect = $isSafeLocalRedirect ? $redirect : '/luyen-nghe';
+
+        // Không tự động coi việc bấm Đăng nhập Google là đồng ý điều khoản nếu người dùng chưa xác nhận
+        if (!$termsAccepted && User::needsPolicyConsentForGoogle($claims)) {
+            $_SESSION['pending_google_auth'] = [
+                'claims' => $claims,
+                'redirect' => $finalRedirect,
+                'expires_at' => time() + 300,
+            ];
+            echo json_encode([
+                'success' => false,
+                'requires_terms_consent' => true,
+                'email' => $claims['email'],
+                'name' => $claims['name'] ?? '',
+                'message' => 'Vui lòng xác nhận đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để hoàn tất.'
+            ]);
+            return;
+        }
+
+        $policyCfg = require __DIR__ . '/../config/policies.php';
+        $policyVer = (string)($policyCfg['policy_version'] ?? '2026-11-29');
+        $consentPayload = $termsAccepted
+            ? ['terms_version' => $policyVer, 'privacy_version' => $policyVer]
+            : null;
+
+        $user = User::findOrLinkGoogleAccount($claims, $consentPayload);
         if (!$user || empty($user['id'])) {
             http_response_code(500);
             echo json_encode([
@@ -302,15 +349,89 @@ class AuthController {
         // Tạo session + JWT cookie theo cơ chế bảo mật hiện tại của website
         AuthService::login($user, true);
 
-        $redirect = trim((string)($input['redirect'] ?? ''));
-        $isSafeLocalRedirect = $redirect !== '' && (
-            (str_starts_with($redirect, '/') && !str_starts_with($redirect, '//') && !str_contains($redirect, '\\')) ||
-            str_starts_with($redirect, 'index.php')
-        );
+        echo json_encode([
+            'success' => true,
+            'redirect' => $finalRedirect,
+            'user' => [
+                'id' => (int)$user['id'],
+                'username' => $user['username'],
+                'name' => $user['name'] ?? $user['username'],
+                'role' => $user['role'] ?? 'user',
+            ],
+        ]);
+    }
+
+    /**
+     * Xác nhận đồng ý Điều khoản sử dụng & Chính sách quyền riêng tư sau khi đã xác minh Google token
+     * POST /api/auth/google-confirm-consent
+     */
+    public function googleConfirmConsent(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        AuthService::init();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Phương thức không hợp lệ.']);
+            return;
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Dữ liệu không hợp lệ.']);
+            return;
+        }
+
+        if (!AuthService::requireCsrfJson($input)) {
+            return;
+        }
+
+        if (empty($input['terms_accepted'])) {
+            http_response_code(400);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Bạn cần đánh dấu đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư.'
+            ]);
+            return;
+        }
+
+        $pending = $_SESSION['pending_google_auth'] ?? null;
+        if (!is_array($pending) || empty($pending['claims']) || ((int)($pending['expires_at'] ?? 0) < time())) {
+            unset($_SESSION['pending_google_auth']);
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Phiên xác thực Google đã hết hạn. Vui lòng bấm Đăng nhập bằng Google lại.'
+            ]);
+            return;
+        }
+
+        $claims = $pending['claims'];
+        $finalRedirect = $pending['redirect'] ?? '/luyen-nghe';
+        unset($_SESSION['pending_google_auth']);
+
+        $policyCfg = require __DIR__ . '/../config/policies.php';
+        $policyVer = (string)($policyCfg['policy_version'] ?? '2026-11-29');
+
+        $user = User::findOrLinkGoogleAccount($claims, [
+            'terms_version' => $policyVer,
+            'privacy_version' => $policyVer,
+        ]);
+
+        if (!$user || empty($user['id'])) {
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể hoàn tất tạo hoặc liên kết tài khoản Google.'
+            ]);
+            return;
+        }
+
+        AuthService::login($user, true);
 
         echo json_encode([
             'success' => true,
-            'redirect' => $isSafeLocalRedirect ? $redirect : '/luyen-nghe',
+            'redirect' => $finalRedirect,
             'user' => [
                 'id' => (int)$user['id'],
                 'username' => $user['username'],

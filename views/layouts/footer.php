@@ -6,12 +6,15 @@
                 <div>
                     <strong>TOEIC Dictation</strong> — Nền tảng luyện nghe và chép chính tả tiếng Anh tối giản.
                 </div>
-                <div style="font-family:var(--font-mono);font-size:0.8rem;">
-                    [LẮNG NGHE] • [GÕ CHÉP] • [ĐỐI CHIẾU] • [TIẾN BỘ]
-                </div>
+                <nav class="site-footer-links" aria-label="Điều khoản và chính sách">
+                    <a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a>
+                    <a href="/chinh-sach-quyen-rieng-tu">Chính sách quyền riêng tư</a>
+                    <a href="/chinh-sach-diem-thuong">Chính sách điểm thưởng</a>
+                    <a href="/lien-he">Liên hệ</a>
+                </nav>
             </div>
-            <div style="margin-top:16px;padding-top:12px;border-top:1px solid #EEEEEE;font-size:0.75rem;color:#888888;line-height:1.6;">
-                * Tuyên bố miễn trừ trách nhiệm (Disclaimer): TOEIC Dictation là nền tảng phi thương mại phục vụ mục đích nghiên cứu và tự học cá nhân. Mọi dữ liệu âm thanh và ngữ liệu thuộc bản quyền của các đơn vị sở hữu tương ứng.
+            <div class="site-footer-note">
+                * TOEIC Dictation là nền tảng phục vụ học tập cá nhân. Mọi dữ liệu âm thanh và ngữ liệu thuộc bản quyền của các đơn vị sở hữu tương ứng.
             </div>
         </div>
     </footer>

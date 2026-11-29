@@ -239,6 +239,9 @@ class Database {
             google_id VARCHAR(128) NULL UNIQUE,
             auth_provider VARCHAR(30) NOT NULL DEFAULT 'local',
             avatar_url VARCHAR(500) NULL,
+            terms_accepted_at DATETIME NULL,
+            terms_version VARCHAR(32) NULL,
+            privacy_version VARCHAR(32) NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

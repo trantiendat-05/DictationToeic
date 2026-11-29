@@ -39,6 +39,15 @@ class User {
             if (!isset($cols['avatar_url'])) {
                 $db->exec('ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500) NULL AFTER auth_provider');
             }
+            if (!isset($cols['terms_accepted_at'])) {
+                $db->exec('ALTER TABLE users ADD COLUMN terms_accepted_at DATETIME NULL AFTER avatar_url');
+            }
+            if (!isset($cols['terms_version'])) {
+                $db->exec('ALTER TABLE users ADD COLUMN terms_version VARCHAR(32) NULL AFTER terms_accepted_at');
+            }
+            if (!isset($cols['privacy_version'])) {
+                $db->exec('ALTER TABLE users ADD COLUMN privacy_version VARCHAR(32) NULL AFTER terms_version');
+            }
 
             self::$googleColumnsEnsured = true;
         } catch (Throwable $e) {
@@ -59,12 +68,15 @@ class User {
         $googleId = !empty($data['google_id']) ? trim((string)$data['google_id']) : null;
         $authProvider = trim((string)($data['auth_provider'] ?? 'local'));
         $avatarUrl = !empty($data['avatar_url']) ? trim((string)$data['avatar_url']) : null;
+        $termsAcceptedAt = !empty($data['terms_accepted_at']) ? trim((string)$data['terms_accepted_at']) : null;
+        $termsVersion = !empty($data['terms_version']) ? trim((string)$data['terms_version']) : null;
+        $privacyVersion = !empty($data['privacy_version']) ? trim((string)$data['privacy_version']) : null;
 
         $stmt = $db->prepare('
-            INSERT INTO users (username, name, email, password, role, google_id, auth_provider, avatar_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO users (username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ');
-        $stmt->execute([$username, $name, $email, $hashed, $role, $googleId, $authProvider, $avatarUrl]);
+        $stmt->execute([$username, $name, $email, $hashed, $role, $googleId, $authProvider, $avatarUrl, $termsAcceptedAt, $termsVersion, $privacyVersion]);
         return (int)$db->lastInsertId();
     }
 
@@ -72,7 +84,7 @@ class User {
         self::ensureGoogleColumns();
         $db = Database::getConnection();
         $stmt = $db->prepare('
-            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, created_at, updated_at
+            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version, created_at, updated_at
             FROM users WHERE LOWER(username) = ? LIMIT 1
         ');
         $stmt->execute([strtolower(trim($username))]);
@@ -84,7 +96,7 @@ class User {
         self::ensureGoogleColumns();
         $db = Database::getConnection();
         $stmt = $db->prepare('
-            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, created_at, updated_at
+            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version, created_at, updated_at
             FROM users WHERE id = ? LIMIT 1
         ');
         $stmt->execute([$id]);
@@ -96,7 +108,7 @@ class User {
         self::ensureGoogleColumns();
         $db = Database::getConnection();
         $stmt = $db->prepare('
-            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, created_at, updated_at
+            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version, created_at, updated_at
             FROM users WHERE LOWER(email) = ? LIMIT 1
         ');
         $stmt->execute([strtolower(trim($email))]);
@@ -108,12 +120,36 @@ class User {
         self::ensureGoogleColumns();
         $db = Database::getConnection();
         $stmt = $db->prepare('
-            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, created_at, updated_at
+            SELECT id, username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version, created_at, updated_at
             FROM users WHERE google_id = ? LIMIT 1
         ');
         $stmt->execute([trim($googleId)]);
         $user = $stmt->fetch();
         return $user ?: null;
+    }
+
+    /**
+     * Kiểm tra tài khoản Google (theo sub hoặc email đã xác minh) có cần người dùng
+     * xác nhận đồng ý Điều khoản & Chính sách trước khi hoàn tất hay không.
+     */
+    public static function needsPolicyConsentForGoogle(array $claims): bool {
+        self::ensureGoogleColumns();
+        $googleId = trim((string)($claims['sub'] ?? ''));
+        $email = strtolower(trim((string)($claims['email'] ?? '')));
+
+        if ($googleId !== '') {
+            $byGoogle = self::findByGoogleId($googleId);
+            if ($byGoogle) {
+                return empty($byGoogle['terms_accepted_at']);
+            }
+        }
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $byEmail = self::findByEmail($email);
+            if ($byEmail) {
+                return empty($byEmail['terms_accepted_at']);
+            }
+        }
+        return true;
     }
 
     /**
@@ -123,7 +159,7 @@ class User {
      *    bảo toàn toàn bộ điểm, khung avatar, lịch sử học, tin nhắn & role (không tự nâng admin).
      * 3. Nếu chưa tồn tại -> tạo mới tài khoản với role = 'user'.
      */
-    public static function findOrLinkGoogleAccount(array $claims): ?array {
+    public static function findOrLinkGoogleAccount(array $claims, ?array $policyConsent = null): ?array {
         self::ensureGoogleColumns();
         $googleId = trim((string)($claims['sub'] ?? ''));
         $email = strtolower(trim((string)($claims['email'] ?? '')));
@@ -134,6 +170,10 @@ class User {
         if ($googleId === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$isVerified) {
             return null;
         }
+
+        $consentTermsVer = is_array($policyConsent) ? trim((string)($policyConsent['terms_version'] ?? '')) : '';
+        $consentPrivacyVer = is_array($policyConsent) ? trim((string)($policyConsent['privacy_version'] ?? '')) : '';
+        $hasConsentNow = ($consentTermsVer !== '' && $consentPrivacyVer !== '');
 
         $db = Database::getConnection();
 
@@ -150,12 +190,32 @@ class User {
                     ? $displayName
                     : $existing['name'];
                 $nextAvatar = ($avatarUrl !== '' && empty($existing['avatar_url'])) ? $avatarUrl : $existing['avatar_url'];
+                $nextAcceptedAt = $existing['terms_accepted_at'] ?? null;
+                $nextTermsVer = $existing['terms_version'] ?? null;
+                $nextPrivacyVer = $existing['privacy_version'] ?? null;
 
-                if ($nextName !== $existing['name'] || $nextAvatar !== $existing['avatar_url']) {
-                    $upd = $db->prepare('UPDATE users SET name = ?, avatar_url = ? WHERE id = ?');
-                    $upd->execute([$nextName, $nextAvatar, (int)$existing['id']]);
+                if ($hasConsentNow && empty($nextAcceptedAt)) {
+                    $nextAcceptedAt = date('Y-m-d H:i:s');
+                    $nextTermsVer = $consentTermsVer;
+                    $nextPrivacyVer = $consentPrivacyVer;
+                }
+
+                if (
+                    $nextName !== $existing['name'] ||
+                    $nextAvatar !== $existing['avatar_url'] ||
+                    $nextAcceptedAt !== ($existing['terms_accepted_at'] ?? null)
+                ) {
+                    $upd = $db->prepare('
+                        UPDATE users
+                        SET name = ?, avatar_url = ?, terms_accepted_at = ?, terms_version = ?, privacy_version = ?
+                        WHERE id = ?
+                    ');
+                    $upd->execute([$nextName, $nextAvatar, $nextAcceptedAt, $nextTermsVer, $nextPrivacyVer, (int)$existing['id']]);
                     $existing['name'] = $nextName;
                     $existing['avatar_url'] = $nextAvatar;
+                    $existing['terms_accepted_at'] = $nextAcceptedAt;
+                    $existing['terms_version'] = $nextTermsVer;
+                    $existing['privacy_version'] = $nextPrivacyVer;
                 }
 
                 $db->commit();
@@ -178,18 +238,39 @@ class User {
                 $nextProvider = ($currentProvider === 'google') ? 'google' : 'local+google';
                 $nextName = (!empty($emailMatch['name']) ? $emailMatch['name'] : ($displayName ?: $emailMatch['username']));
                 $nextAvatar = (!empty($emailMatch['avatar_url']) ? $emailMatch['avatar_url'] : ($avatarUrl ?: null));
+                $nextAcceptedAt = $emailMatch['terms_accepted_at'] ?? null;
+                $nextTermsVer = $emailMatch['terms_version'] ?? null;
+                $nextPrivacyVer = $emailMatch['privacy_version'] ?? null;
+
+                if ($hasConsentNow && empty($nextAcceptedAt)) {
+                    $nextAcceptedAt = date('Y-m-d H:i:s');
+                    $nextTermsVer = $consentTermsVer;
+                    $nextPrivacyVer = $consentPrivacyVer;
+                }
 
                 $updLink = $db->prepare('
                     UPDATE users
-                    SET google_id = ?, auth_provider = ?, name = ?, avatar_url = ?
+                    SET google_id = ?, auth_provider = ?, name = ?, avatar_url = ?, terms_accepted_at = ?, terms_version = ?, privacy_version = ?
                     WHERE id = ?
                 ');
-                $updLink->execute([$googleId, $nextProvider, $nextName, $nextAvatar, (int)$emailMatch['id']]);
+                $updLink->execute([
+                    $googleId,
+                    $nextProvider,
+                    $nextName,
+                    $nextAvatar,
+                    $nextAcceptedAt,
+                    $nextTermsVer,
+                    $nextPrivacyVer,
+                    (int)$emailMatch['id']
+                ]);
 
                 $emailMatch['google_id'] = $googleId;
                 $emailMatch['auth_provider'] = $nextProvider;
                 $emailMatch['name'] = $nextName;
                 $emailMatch['avatar_url'] = $nextAvatar;
+                $emailMatch['terms_accepted_at'] = $nextAcceptedAt;
+                $emailMatch['terms_version'] = $nextTermsVer;
+                $emailMatch['privacy_version'] = $nextPrivacyVer;
 
                 $db->commit();
                 return $emailMatch;
@@ -200,10 +281,11 @@ class User {
             $randomPassword = bin2hex(random_bytes(32));
             $hashed = password_hash($randomPassword, PASSWORD_BCRYPT);
             $finalName = $displayName !== '' ? mb_substr($displayName, 0, 100, 'UTF-8') : $username;
+            $acceptedAt = $hasConsentNow ? date('Y-m-d H:i:s') : null;
 
             $ins = $db->prepare('
-                INSERT INTO users (username, name, email, password, role, google_id, auth_provider, avatar_url)
-                VALUES (?, ?, ?, ?, "user", ?, "google", ?)
+                INSERT INTO users (username, name, email, password, role, google_id, auth_provider, avatar_url, terms_accepted_at, terms_version, privacy_version)
+                VALUES (?, ?, ?, ?, "user", ?, "google", ?, ?, ?, ?)
             ');
             $ins->execute([
                 $username,
@@ -212,6 +294,9 @@ class User {
                 $hashed,
                 $googleId,
                 $avatarUrl !== '' ? $avatarUrl : null,
+                $acceptedAt,
+                $hasConsentNow ? $consentTermsVer : null,
+                $hasConsentNow ? $consentPrivacyVer : null,
             ]);
             $newId = (int)$db->lastInsertId();
 
