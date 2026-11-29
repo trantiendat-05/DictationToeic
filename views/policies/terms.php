@@ -1,13 +1,13 @@
 <?php
 $policyHeading = 'Điều Khoản Sử Dụng';
-$policySubtitle = 'Quy định về tạo tài khoản, hành vi sử dụng hợp lệ, điểm thưởng, khung avatar và xử lý vi phạm trên website TOEIC Dictation.';
+$policySubtitle = 'Quy định dành cho người học khi tạo tài khoản, luyện tập, tích lũy điểm thưởng, đổi khung ảnh đại diện và sử dụng website TOEIC Dictation.';
 $policyToc = [
     ['id' => 'gioi-thieu', 'label' => '1. Phạm vi áp dụng'],
     ['id' => 'quy-dinh-tai-khoan', 'label' => '2. Quy định tài khoản'],
-    ['id' => 'quy-dinh-su-dung', 'label' => '3. Quy định sử dụng hợp lệ'],
+    ['id' => 'quy-dinh-su-dung', 'label' => '3. Quy định sử dụng'],
     ['id' => 'diem-thuong-vat-pham', 'label' => '4. Điểm thưởng & vật phẩm'],
-    ['id' => 'xu-ly-vi-pham', 'label' => '5. Xử lý vi phạm & chấm dứt'],
-    ['id' => 'mien-tru-lien-he', 'label' => '6. Thay đổi điều khoản & liên hệ'],
+    ['id' => 'xu-ly-vi-pham', 'label' => '5. Xử lý vi phạm'],
+    ['id' => 'mien-tru-lien-he', 'label' => '6. Cập nhật & liên hệ'],
 ];
 
 ob_start();
@@ -16,69 +16,69 @@ ob_start();
     <h2>1. Phạm vi áp dụng</h2>
     <p>
         Chào mừng bạn đến với <strong><?= htmlspecialchars($policy['site_name']) ?></strong> — nền tảng luyện nghe chép chính tả tiếng Anh trực tuyến.
-        Khi đăng ký tài khoản hoặc sử dụng các tính năng trên website (bao gồm luyện nghe TOEIC, từ vựng, trò chơi thử thách,
-        Frame Shop, thống kê học tập và hỗ trợ trực tuyến), bạn xác nhận đã đọc, hiểu và đồng ý tuân thủ các điều khoản dưới đây.
+        Khi đăng ký tài khoản hoặc sử dụng các tính năng học tập trên website (luyện nghe, từ vựng, trò chơi luyện tập, cửa hàng khung ảnh đại diện, thống kê tiến độ và tin nhắn hỗ trợ),
+        bạn xác nhận đã đọc và đồng ý tuân thủ các quy định dưới đây.
     </p>
     <p>
-        Thông tin đơn vị vận hành: <strong><?= htmlspecialchars($policy['operator_name']) ?></strong>.
+        Đơn vị quản lý website: <strong><?= htmlspecialchars($policy['operator_name']) ?></strong>.
     </p>
 </section>
 
 <section id="quy-dinh-tai-khoan" class="policy-section">
-    <h2>2. Quy định tài khoản</h2>
+    <h2>2. Quy định về tài khoản</h2>
     <ul>
-        <li><strong>Thông tin hợp lệ:</strong> Người dùng phải cung cấp thông tin đăng ký trung thực và hợp lệ (tên tài khoản theo quy chuẩn hệ thống hoặc tài khoản Google đã xác minh email).</li>
-        <li><strong>Không sử dụng trái phép:</strong> Nghiêm cấm hành vi mạo danh, truy cập hoặc sử dụng tài khoản của người dùng khác khi chưa được sự cho phép.</li>
-        <li><strong>Trách nhiệm bảo mật:</strong> Bạn chịu trách nhiệm bảo mật mật khẩu, phiên đăng nhập trên thiết bị cá nhân và mọi hoạt động phát sinh từ tài khoản của mình.</li>
-        <li><strong>Quyền quản lý tài khoản:</strong> Bạn có thể chủ động đăng xuất khỏi phiên làm việc bất kỳ lúc nào hoặc gửi yêu cầu xóa tài khoản theo hướng dẫn tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</li>
-        <li><strong>Giới hạn quyền hạn:</strong> Website có quyền từ chối, tạm khóa hoặc hạn chế một phần hoặc toàn bộ tính năng của tài khoản có dấu hiệu vi phạm quy định.</li>
+        <li><strong>Thông tin hợp lệ:</strong> Người dùng cần cung cấp thông tin đăng ký trung thực và hợp lệ (tên tài khoản hợp lệ hoặc tài khoản Google chính chủ).</li>
+        <li><strong>Không dùng tài khoản người khác:</strong> Không được phép sử dụng, mạo danh hoặc truy cập trái phép vào tài khoản của người dùng khác.</li>
+        <li><strong>Tự bảo vệ tài khoản:</strong> Bạn có trách nhiệm giữ bí mật mật khẩu, đăng xuất khi dùng thiết bị công cộng và tự chịu trách nhiệm với các hoạt động phát sinh từ tài khoản của mình.</li>
+        <li><strong>Quyền đăng xuất và xóa tài khoản:</strong> Bạn có thể đăng xuất khỏi website bất kỳ lúc nào hoặc gửi yêu cầu xóa tài khoản theo hướng dẫn tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</li>
+        <li><strong>Quyền hạn chế của website:</strong> Website có quyền hạn chế tính năng hoặc tạm khóa tài khoản nếu phát hiện dấu hiệu vi phạm quy định.</li>
     </ul>
 </section>
 
 <section id="quy-dinh-su-dung" class="policy-section">
     <h2>3. Quy định sử dụng hợp lệ</h2>
-    <p>Trong quá trình sử dụng <?= htmlspecialchars($policy['site_name']) ?>, người dùng cam kết <strong>không</strong> thực hiện các hành vi sau:</p>
+    <p>Khi sử dụng <?= htmlspecialchars($policy['site_name']) ?>, người dùng cam kết <strong>không</strong> thực hiện các hành vi sau:</p>
     <ul>
-        <li>Phá hoại, gây quá tải hạ tầng máy chủ hoặc làm gián đoạn khả năng truy cập bình thường của người dùng khác.</li>
-        <li>Spam nội dung tin nhắn, tạo tài khoản hàng loạt hoặc gửi request tự động bất thường bằng bot/script.</li>
-        <li>Sử dụng công cụ bên ngoài, giả mạo request hoặc can thiệp dữ liệu để tự cộng điểm, mở khóa khung avatar hoặc thay đổi kết quả học tập.</li>
-        <li>Dò quét, khai thác lỗ hổng bảo mật, vượt qua cơ chế xác thực JWT/CSRF hoặc truy cập trái phép dữ liệu của tài khoản khác.</li>
-        <li>Sử dụng website hoặc hệ thống tin nhắn hỗ trợ cho bất kỳ mục đích vi phạm pháp luật hoặc quấy rối nào.</li>
+        <li>Phá hoại, gây nghẽn hoặc làm ảnh hưởng đến hoạt động ổn định của website.</li>
+        <li>Gửi tin nhắn rác hoặc gửi lượt truy cập tự động hàng loạt làm quá tải hệ thống.</li>
+        <li>Sử dụng phần mềm, công cụ bên ngoài hoặc thủ thuật gian lận để tự cộng điểm hay thay đổi kết quả học tập.</li>
+        <li>Tìm cách can thiệp, lợi dụng lỗi kỹ thuật để truy cập dữ liệu hoặc quyền hạn không thuộc về mình.</li>
+        <li>Sử dụng website hoặc mục tin nhắn hỗ trợ cho các hành vi vi phạm pháp luật hoặc quấy rối người khác.</li>
     </ul>
 </section>
 
 <section id="diem-thuong-vat-pham" class="policy-section">
     <h2>4. Quy định điểm thưởng và vật phẩm</h2>
     <ul>
-        <li><strong>Nguồn điểm hợp lệ:</strong> Điểm thưởng được ghi nhận tại máy chủ thông qua các hoạt động học tập thực tế (như luyện nghe chép câu TOEIC, hoàn thành bài nghe, tham gia thử thách Sound Quiz / Sentence Puzzle và các tính năng tương tác hợp lệ khác khi được kích hoạt).</li>
-        <li><strong>Mục đích sử dụng:</strong> Điểm thưởng được dùng để đổi khung avatar trong Cửa Hàng Khung Avatar (Frame Shop) và các vật phẩm nội bộ thuộc hệ sinh thái website (nếu được mở trên hệ thống).</li>
-        <li><strong>Không có giá trị tiền mặt:</strong> Điểm thưởng, khung avatar và vật phẩm ảo không phải tiền tệ, không có giá trị quy đổi thành tiền mặt, hiện vật hay tài sản tài chính dưới bất kỳ hình thức nào.</li>
-        <li><strong>Cấm giao dịch trái phép:</strong> Nghiêm cấm mua bán, trao đổi, tặng cho hoặc chuyển nhượng điểm thưởng, khung avatar hay tài khoản giữa các cá nhân.</li>
-        <li><strong>Lưu trữ và điều chỉnh:</strong> Các khung avatar đã đổi được lưu trực tiếp theo tài khoản trong cơ sở dữ liệu MySQL. Website có quyền cân chỉnh công thức điểm hoặc giá đổi khung khi cần thiết để đảm bảo tính công bằng và vận hành ổn định.</li>
+        <li><strong>Cách tích lũy hợp lệ:</strong> Điểm thưởng được hệ thống cộng khi bạn hoàn thành câu luyện nghe, hoàn thành bài nghe hoặc tham gia các trò chơi học tập trên website.</li>
+        <li><strong>Phạm vi sử dụng:</strong> Điểm thưởng chỉ dùng để đổi khung ảnh đại diện trong cửa hàng của website và các vật phẩm học tập nội bộ (khi được mở trên hệ thống).</li>
+        <li><strong>Không có giá trị tiền mặt:</strong> Điểm thưởng, khung ảnh đại diện và vật phẩm trên website không phải tiền thật và không thể quy đổi thành tiền mặt hay quà tặng bên ngoài.</li>
+        <li><strong>Không mua bán, chuyển nhượng:</strong> Không được phép mua bán, trao đổi hoặc chuyển điểm, khung ảnh đại diện hay tài khoản cho người khác dưới mọi hình thức.</li>
+        <li><strong>Lưu trữ và điều chỉnh:</strong> Các khung ảnh đại diện bạn đã đổi sẽ được lưu gắn liền với tài khoản của bạn. Website có quyền điều chỉnh mức điểm thưởng hoặc giá đổi vật phẩm khi cần thiết để đảm bảo công bằng.</li>
     </ul>
     <p class="policy-inline-note">
-        Xem chi tiết cách tính điểm và xử lý điểm bất thường tại <a href="<?= htmlspecialchars($policy['urls']['rewards']) ?>">Chính sách điểm thưởng</a>.
+        Bạn có thể xem hướng dẫn chi tiết cách tính điểm tại <a href="<?= htmlspecialchars($policy['urls']['rewards']) ?>">Chính sách điểm thưởng</a>.
     </p>
 </section>
 
 <section id="xu-ly-vi-pham" class="policy-section">
-    <h2>5. Xử lý vi phạm và tạm khóa tài khoản</h2>
-    <p>Khi phát hiện dấu hiệu gian lận điểm, spam hoặc phá hoại hệ thống, ban quản trị có thể áp dụng từng bước hoặc ngay lập tức các biện pháp sau tùy mức độ:</p>
+    <h2>5. Quy định xử lý vi phạm</h2>
+    <p>Nếu phát hiện tài khoản có hành vi gian lận điểm, gửi tin nhắn rác hoặc gây hại cho website, ban quản trị có thể áp dụng các biện pháp sau tùy theo mức độ:</p>
     <ol>
-        <li><strong>Nhắc nhở / Thu hồi dữ liệu sai lệch:</strong> Xóa hoặc trừ lại phần điểm thưởng, khung avatar hay bản ghi học tập phát sinh từ hành vi gian lận hoặc lỗi kỹ thuật.</li>
-        <li><strong>Hạn chế tính năng:</strong> Tạm ngưng quyền tham gia thử thách, đổi thưởng hoặc gửi tin nhắn hỗ trợ.</li>
-        <li><strong>Tạm khóa hoặc chấm dứt tài khoản:</strong> Khóa quyền đăng nhập vĩnh viễn đối với các trường hợp cố tình khai thác lỗ hổng, tái phạm hoặc gây ảnh hưởng nghiêm trọng tới hệ thống.</li>
+        <li><strong>Nhắc nhở và thu hồi:</strong> Thu hồi phần điểm thưởng hoặc khung ảnh đại diện có được từ gian lận hay lỗi kỹ thuật.</li>
+        <li><strong>Hạn chế quyền sử dụng:</strong> Tạm ngưng quyền tham gia trò chơi tính điểm, đổi khung ảnh đại diện hoặc gửi tin nhắn hỗ trợ.</li>
+        <li><strong>Tạm khóa hoặc khóa vĩnh viễn:</strong> Khóa quyền đăng nhập đối với các trường hợp cố tình tái phạm hoặc vi phạm nghiêm trọng.</li>
     </ol>
 </section>
 
 <section id="mien-tru-lien-he" class="policy-section">
-    <h2>6. Tuyên bố miễn trừ, cập nhật điều khoản &amp; liên hệ</h2>
+    <h2>6. Cập nhật điều khoản &amp; liên hệ</h2>
     <p>
-        Website được cung cấp theo hiện trạng phục vụ học tập cá nhân; mọi dữ liệu bài nghe và học liệu tiếng Anh thuộc quyền sở hữu của các chủ thể tương ứng.
-        Website có thể cập nhật nội dung Điều khoản sử dụng theo sự phát triển của các tính năng thực tế; phiên bản và ngày cập nhật mới nhất luôn được công bố ở đầu trang này.
+        Website được xây dựng nhằm mục đích hỗ trợ tự học tiếng Anh; nội dung bài nghe và ngữ liệu thuộc bản quyền của các đơn vị sở hữu tương ứng.
+        Nội dung Điều khoản sử dụng có thể được cập nhật theo các tính năng mới của website, kèm ngày cập nhật hiển thị rõ ở đầu trang.
     </p>
     <p>
-        Nếu có thắc mắc hoặc khiếu nại liên quan đến điều khoản, vui lòng xem hướng dẫn tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.
+        Mọi thắc mắc hoặc góp ý, vui lòng xem tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.
     </p>
 </section>
 <?php

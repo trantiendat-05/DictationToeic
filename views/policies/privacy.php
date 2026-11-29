@@ -1,83 +1,82 @@
 <?php
 $policyHeading = 'Chính Sách Quyền Riêng Tư';
-$policySubtitle = 'Giải thích minh bạch các dữ liệu được thu thập thực tế, cách bảo vệ tài khoản, cơ chế đăng nhập Google và quyền kiểm soát dữ liệu của người dùng.';
+$policySubtitle = 'Giải thích rõ những thông tin cá nhân nào được lưu lại khi bạn sử dụng TOEIC Dictation, cách bảo vệ thông tin và quyền của bạn đối với dữ liệu tài khoản.';
 $policyToc = [
-    ['id' => 'du-lieu-thu-thap', 'label' => '1. Dữ liệu chúng tôi thu thập'],
-    ['id' => 'muc-dich-su-dung', 'label' => '2. Mục đích sử dụng dữ liệu'],
+    ['id' => 'du-lieu-thu-thap', 'label' => '1. Dữ liệu được thu thập'],
+    ['id' => 'muc-dich-su-dung', 'label' => '2. Mục đích sử dụng'],
     ['id' => 'dang-nhap-google', 'label' => '3. Đăng nhập bằng Google'],
-    ['id' => 'bao-ve-du-lieu', 'label' => '4. Bảo vệ dữ liệu & bảo mật'],
+    ['id' => 'bao-ve-du-lieu', 'label' => '4. Bảo vệ dữ liệu'],
     ['id' => 'quyen-nguoi-dung', 'label' => '5. Quyền của người dùng'],
-    ['id' => 'lien-he-rieng-tu', 'label' => '6. Thông tin liên hệ'],
+    ['id' => 'lien-he-rieng-tu', 'label' => '6. Liên hệ'],
 ];
 
 ob_start();
 ?>
 <section id="du-lieu-thu-thap" class="policy-section">
     <h2>1. Dữ liệu chúng tôi thu thập</h2>
-    <p><?= htmlspecialchars($policy['site_name']) ?> chỉ thu thập và lưu trữ trong cơ sở dữ liệu MySQL những thông tin phục vụ trực tiếp cho các chức năng thực tế của website:</p>
+    <p>Website <strong><?= htmlspecialchars($policy['site_name']) ?></strong> chỉ lưu trữ những thông tin thực sự cần thiết để vận hành các tính năng học tập cho tài khoản của bạn:</p>
     <ul>
-        <li><strong>Thông tin tài khoản:</strong> Tên tài khoản (<code>username</code>), tên hiển thị (<code>name</code>), địa chỉ email (khi bạn cung cấp hoặc đăng nhập qua Google), ảnh đại diện (<code>avatar_url</code> nếu có từ Google), và mật khẩu được băm bằng thuật toán BCRYPT đối với tài khoản truyền thống.</li>
-        <li><strong>Thông tin liên kết Google:</strong> Mã định danh duy nhất từ Google (<code>google_id</code> lấy từ trường <code>sub</code> của ID token đã xác minh) và phương thức xác thực tài khoản (<code>auth_provider</code>).</li>
-        <li><strong>Xác nhận đồng ý điều khoản:</strong> Thời điểm đồng ý (<code>terms_accepted_at</code>) và phiên bản Điều khoản / Chính sách tại thời điểm đăng ký hoặc xác nhận tài khoản.</li>
-        <li><strong>Dữ liệu học tập &amp; thống kê:</strong> Tiến độ từng câu đang làm (<code>user_progress</code>), kết quả hoàn thành bài luyện nghe, độ chính xác, số từ gõ đúng/sai và thời gian làm bài (<code>practice_records</code>).</li>
-        <li><strong>Điểm thưởng &amp; vật phẩm tài khoản:</strong> Điểm trò chơi thử thách (<code>game_records</code>), sổ cái cộng/trừ điểm (<code>user_point_logs</code>), khung avatar đã sở hữu và khung đang trang bị (<code>user_avatar_frames</code>, <code>user_avatar_settings</code>).</li>
-        <li><strong>Thú cưng &amp; vật phẩm mở rộng (Pet English / Lucky Listening):</strong> Website chỉ ghi nhận và lưu dữ liệu thú cưng hoặc vật phẩm khi các tính năng này được chính thức kích hoạt trên hệ thống và bạn sử dụng chúng.</li>
-        <li><strong>Lịch sử hỗ trợ:</strong> Nội dung trao đổi giữa bạn và quản trị viên qua mục <em>Tin Nhắn Hỗ Trợ</em> (<code>support_messages</code>).</li>
+        <li><strong>Thông tin tài khoản:</strong> Tên đăng nhập, tên hiển thị, địa chỉ email (nếu bạn cung cấp hoặc đăng nhập bằng Google), ảnh đại diện (nếu có) và mật khẩu đã được mã hóa một chiều đối với tài khoản tạo bằng mật khẩu.</li>
+        <li><strong>Thông tin liên kết Google:</strong> Mã nhận diện tài khoản Google khi bạn chọn đăng nhập bằng Google để nhận biết đúng tài khoản của bạn ở những lần đăng nhập sau.</li>
+        <li><strong>Xác nhận điều khoản:</strong> Thời điểm và phiên bản điều khoản mà bạn đã bấm đồng ý khi đăng ký hoặc xác nhận tài khoản.</li>
+        <li><strong>Tiến độ và kết quả học tập:</strong> Số câu nghe đã hoàn thành, bài đã luyện tập, độ chính xác, số từ gõ đúng/sai và thời gian học.</li>
+        <li><strong>Điểm thưởng và khung ảnh đại diện:</strong> Tổng điểm thưởng, lịch sử cộng/trừ điểm, các khung ảnh đại diện bạn đã đổi và khung đang trang bị.</li>
+        <li><strong>Thú cưng và vật phẩm học tập:</strong> Dữ liệu thú cưng hoặc vật phẩm (nếu tính năng này được bật trên hệ thống và bạn tham gia sử dụng).</li>
+        <li><strong>Tin nhắn hỗ trợ:</strong> Nội dung bạn gửi cho quản trị viên qua mục <em>Tin Nhắn Hỗ Trợ</em> trên website.</li>
     </ul>
 </section>
 
 <section id="muc-dich-su-dung" class="policy-section">
     <h2>2. Mục đích sử dụng dữ liệu</h2>
     <ul>
-        <li>Tạo, duy trì và quản lý tài khoản người dùng trên <?= htmlspecialchars($policy['site_name']) ?>.</li>
-        <li>Xác thực phiên đăng nhập hợp lệ, chống giả mạo request (CSRF) và ngăn truy cập trái phép.</li>
-        <li>Lưu trữ và đồng bộ tiến độ luyện nghe chép, lịch sử thử thách và biểu đồ thống kê theo đúng tài khoản.</li>
-        <li>Quản lý chính xác số dư điểm thưởng, quyền sở hữu khung avatar và vật phẩm tài khoản (khi có).</li>
-        <li>Cá nhân hóa hiển thị giao diện học tập và khung avatar của bạn trên thanh điều hướng và trang hồ sơ.</li>
-        <li>Phát hiện, ngăn chặn hành vi spam, gửi yêu cầu bất thường hoặc gian lận điểm.</li>
+        <li>Tạo, nhận diện và duy trì tài khoản học tập của bạn trên <?= htmlspecialchars($policy['site_name']) ?>.</li>
+        <li>Kiểm tra quyền đăng nhập hợp lệ và giữ trạng thái đăng nhập thuận tiện khi chuyển trang.</li>
+        <li>Lưu tiến độ nghe chép từng câu để bạn có thể quay lại học tiếp bất kỳ lúc nào.</li>
+        <li>Tính điểm thưởng, lưu trữ khung ảnh đại diện đã đổi và thống kê quá trình rèn luyện của bạn.</li>
+        <li>Cá nhân hóa hiển thị ảnh đại diện và hỗ trợ giải đáp thắc mắc khi bạn cần giúp đỡ.</li>
+        <li>Phát hiện và ngăn chặn hành vi gian lận điểm hoặc sử dụng tài khoản trái phép.</li>
     </ul>
 </section>
 
 <section id="dang-nhap-google" class="policy-section">
-    <h2>3. Đăng nhập bằng Google (Google Sign-In)</h2>
-    <p>Website sử dụng dịch vụ <strong>Google Identity Services</strong> để hỗ trợ đăng nhập thuận tiện và an toàn:</p>
+    <h2>3. Quy định khi đăng nhập bằng Google</h2>
+    <p>Khi bạn chọn nút <strong>Đăng nhập bằng Google</strong>, website thực hiện theo nguyên tắc tối thiểu thông tin:</p>
     <ul>
-        <li><strong>Phạm vi thông tin tối thiểu:</strong> Chỉ sử dụng thông tin định danh cơ bản gồm <code>openid</code>, <code>email</code>, <code>profile</code> (tên hiển thị, email đã xác minh, ảnh đại diện công khai và mã <code>sub</code>).</li>
-        <li><strong>Không xin quyền thừa:</strong> Website <strong>không</strong> yêu cầu quyền truy cập hộp thư Gmail, Google Drive, Danh bạ, Lịch hay bất kỳ dữ liệu riêng tư nào khác trong tài khoản Google của bạn.</li>
-        <li><strong>Không lưu mật khẩu Google:</strong> Website hoàn toàn không nhìn thấy và không bao giờ lưu trữ mật khẩu tài khoản Google của bạn.</li>
-        <li><strong>Xác minh tại máy chủ:</strong> ID token từ Google được gửi lên backend để kiểm tra chữ ký RSA, nhà phát hành (<code>iss</code>), mã ứng dụng (<code>aud</code>) và thời hạn token; không lưu Google ID token hoặc Client Secret trong <code>localStorage</code>.</li>
-        <li><strong>Không chia sẻ tùy tiện:</strong> Dữ liệu nhận từ Google chỉ dùng để tạo/liên kết và đăng nhập tài khoản của chính bạn trên <?= htmlspecialchars($policy['site_name']) ?>.</li>
+        <li><strong>Chỉ xin quyền cơ bản:</strong> Hệ thống chỉ nhận thông tin hồ sơ công khai cơ bản từ Google gồm tên hiển thị, địa chỉ email đã xác minh, ảnh đại diện (nếu có) và mã định danh tài khoản Google.</li>
+        <li><strong>Không đọc dữ liệu cá nhân khác:</strong> Website <strong>không</strong> yêu cầu quyền xem hộp thư Gmail, tệp tin trên Google Drive, danh bạ hay lịch cá nhân của bạn.</li>
+        <li><strong>Không lưu mật khẩu Google:</strong> Website không nhìn thấy và không bao giờ lưu giữ mật khẩu tài khoản Google của bạn.</li>
+        <li><strong>Xác thực an toàn:</strong> Thẻ xác nhận từ Google được kiểm tra trực tiếp tại máy chủ của website và không lưu lộ trên bộ nhớ tạm của trình duyệt.</li>
+        <li><strong>Không chia sẻ tùy tiện:</strong> Thông tin nhận từ Google chỉ dùng để tạo hoặc liên kết vào đúng tài khoản học tập của bạn trên <?= htmlspecialchars($policy['site_name']) ?>.</li>
     </ul>
 </section>
 
 <section id="bao-ve-du-lieu" class="policy-section">
-    <h2>4. Bảo vệ dữ liệu &amp; bảo mật</h2>
+    <h2>4. Cách bảo vệ dữ liệu</h2>
     <ul>
-        <li><strong>Bảo mật phiên đăng nhập:</strong> Phiên xác thực sử dụng JWT ký HMAC-SHA256 đặt trong cookie <code>HttpOnly</code>, thuộc tính <code>SameSite=Lax</code> và bật <code>Secure</code> khi chạy qua HTTPS.</li>
-        <li><strong>Chống CSRF và kiểm soát truy cập:</strong> Các thao tác thay đổi mật khẩu, đăng nhập Google, đổi khung và trang bị khung đều yêu cầu xác thực người dùng và kiểm tra mã CSRF theo phiên làm việc.</li>
-        <li><strong>Không bán hoặc công khai dữ liệu:</strong> Chúng tôi không bán, cho thuê hoặc công khai email, tiến độ học tập hay lịch sử trò chuyện cá nhân của bạn cho bên thứ ba phục vụ quảng cáo.</li>
-        <li><strong>Giới hạn phân quyền:</strong> Chỉ quản trị viên được ủy quyền mới có quyền tiếp nhận và phản hồi tin nhắn hỗ trợ trong phạm vi vận hành hệ thống.</li>
+        <li><strong>Mã hóa mật khẩu và phiên đăng nhập:</strong> Mật khẩu được mã hóa an toàn trước khi lưu; phiên đăng nhập của bạn được bảo vệ bằng khóa riêng tư và giới hạn quyền truy cập theo đúng tài khoản.</li>
+        <li><strong>Không bán hay công khai dữ liệu:</strong> Website không bán, cho thuê hay công khai email, lịch sử học tập hoặc nội dung tin nhắn hỗ trợ của bạn ra bên ngoài.</li>
+        <li><strong>Phân quyền quản lý rõ ràng:</strong> Chỉ bạn mới xem được lịch sử học và khung ảnh đại diện của mình; quản trị viên chỉ tiếp cận nội dung tin nhắn hỗ trợ khi cần giải quyết yêu cầu của bạn.</li>
     </ul>
 </section>
 
 <section id="quyen-nguoi-dung" class="policy-section">
     <h2>5. Quyền của người dùng</h2>
-    <p>Bạn có các quyền sau đối với dữ liệu tài khoản của mình:</p>
+    <p>Đối với dữ liệu cá nhân trên website, bạn luôn có các quyền sau:</p>
     <ul>
-        <li><strong>Xem thông tin &amp; lịch sử:</strong> Xem tên tài khoản, khung avatar, số điểm hiện có tại Frame Shop và xem tiến độ/lịch sử luyện nghe tại mục <a href="/thong-ke">Tiến độ &amp; Thống kê</a> hoặc <a href="/tai-khoan">Hồ sơ cá nhân</a>.</li>
-        <li><strong>Chỉnh sửa / Đổi mật khẩu:</strong> Cập nhật mật khẩu trực tiếp qua mục <em>Đổi Mật Khẩu</em> trong menu tài khoản, hoặc gửi yêu cầu điều chỉnh thông tin hiển thị.</li>
-        <li><strong>Đăng xuất hoặc yêu cầu xóa dữ liệu:</strong> Đăng xuất bất kỳ lúc nào để hủy cookie và phiên làm việc hiện tại, hoặc gửi yêu cầu xóa tài khoản và dữ liệu cá nhân kèm tên tài khoản/email đăng ký thông qua kênh hỗ trợ tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</li>
+        <li><strong>Xem thông tin cá nhân:</strong> Xem tên tài khoản, điểm thưởng, khung ảnh đại diện và lịch sử luyện nghe trong trang tài khoản và mục Tiến độ &amp; Thống kê.</li>
+        <li><strong>Yêu cầu chỉnh sửa thông tin:</strong> Tự đổi mật khẩu trong menu tài khoản hoặc liên hệ ban quản trị nếu cần điều chỉnh thông tin hiển thị.</li>
+        <li><strong>Đăng xuất và yêu cầu xóa dữ liệu:</strong> Bạn có thể đăng xuất bất cứ lúc nào hoặc gửi yêu cầu xóa tài khoản và toàn bộ dữ liệu cá nhân liên quan qua trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</li>
     </ul>
 </section>
 
 <section id="lien-he-rieng-tu" class="policy-section">
-    <h2>6. Thông tin liên hệ về quyền riêng tư</h2>
-    <p>Mọi câu hỏi về quyền riêng tư hoặc yêu cầu truy xuất/chỉnh sửa/xóa dữ liệu cá nhân, vui lòng liên hệ:</p>
+    <h2>6. Liên hệ về quyền riêng tư</h2>
+    <p>Nếu có thắc mắc về cách xử lý thông tin cá nhân hoặc muốn gửi yêu cầu chỉnh sửa/xóa tài khoản, bạn có thể liên hệ theo thông tin sau:</p>
     <div class="policy-contact-box">
         <div><strong>Đơn vị vận hành:</strong> <?= htmlspecialchars($policy['operator_name']) ?></div>
         <div><strong>Email liên hệ:</strong> <?= htmlspecialchars($policy['contact_email']) ?></div>
         <div><strong>Địa chỉ:</strong> <?= htmlspecialchars($policy['operator_address']) ?></div>
-        <div><strong>Kênh hỗ trợ trực tiếp trên web:</strong> Mở menu tài khoản → <em>Tin Nhắn Hỗ Trợ</em> (sau khi đăng nhập) hoặc xem trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</div>
+        <div><strong>Hỗ trợ trực tiếp:</strong> Đăng nhập website → mở menu tài khoản góc trên bên phải → chọn <em>Tin Nhắn Hỗ Trợ</em>, hoặc xem tại trang <a href="<?= htmlspecialchars($policy['urls']['contact']) ?>">Liên hệ</a>.</div>
     </div>
 </section>
 <?php
