@@ -39,25 +39,54 @@ class Database {
     public static function getEnv(string $key, ?string $default = null): ?string {
         if (self::$envCache === null) {
             self::$envCache = [];
+            $dotEnvFile = __DIR__ . '/../.env';
+            if (file_exists($dotEnvFile)) {
+                $lines = @file($dotEnvFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+                if (is_array($lines)) {
+                    foreach ($lines as $line) {
+                        $trimmed = trim($line);
+                        if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+                            continue;
+                        }
+                        $eqPos = strpos($trimmed, '=');
+                        if ($eqPos === false) {
+                            continue;
+                        }
+                        $envK = trim(substr($trimmed, 0, $eqPos));
+                        $envV = trim(substr($trimmed, $eqPos + 1));
+                        if (strlen($envV) >= 2 && (($envV[0] === '"' && $envV[strlen($envV) - 1] === '"') || ($envV[0] === "'" && $envV[strlen($envV) - 1] === "'"))) {
+                            $envV = substr($envV, 1, -1);
+                        }
+                        if ($envK !== '' && $envV !== '') {
+                            self::$envCache[$envK] = $envV;
+                        }
+                    }
+                }
+            }
+
             $envFile = __DIR__ . '/env.json';
             if (file_exists($envFile)) {
                 $content = @file_get_contents($envFile);
                 if ($content) {
                     $data = json_decode($content, true);
                     if (is_array($data)) {
-                        self::$envCache = $data;
+                        foreach ($data as $k => $v) {
+                            if ($v !== '' && $v !== null) {
+                                self::$envCache[$k] = $v;
+                            }
+                        }
                     }
                 }
             }
         }
 
-        if (isset(self::$envCache[$key]) && self::$envCache[$key] !== '') {
-            return (string)self::$envCache[$key];
-        }
         if (!empty($_SERVER[$key])) return (string)$_SERVER[$key];
         if (!empty($_ENV[$key])) return (string)$_ENV[$key];
         $val = getenv($key);
         if ($val !== false && $val !== '') return (string)$val;
+        if (isset(self::$envCache[$key]) && self::$envCache[$key] !== '') {
+            return (string)self::$envCache[$key];
+        }
         return $default;
     }
 
@@ -207,6 +236,9 @@ class Database {
             email VARCHAR(191) NULL,
             password VARCHAR(255) NOT NULL,
             role VARCHAR(20) DEFAULT 'user',
+            google_id VARCHAR(128) NULL UNIQUE,
+            auth_provider VARCHAR(30) NOT NULL DEFAULT 'local',
+            avatar_url VARCHAR(500) NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

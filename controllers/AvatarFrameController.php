@@ -12,25 +12,8 @@ class AvatarFrameController {
      * Xác thực người dùng và trả về ID tài khoản
      */
     private function requireAuthenticatedUserId(): ?int {
-        if (!AuthService::check()) {
-            http_response_code(401);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Vui lòng đăng nhập để sử dụng Cửa Hàng Khung Avatar.'
-            ]);
-            return null;
-        }
-        $user = AuthService::user();
-        $userId = (int)($user['id'] ?? 0);
-        if ($userId <= 0) {
-            http_response_code(401);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Phiên đăng nhập không hợp lệ.'
-            ]);
-            return null;
-        }
-        return $userId;
+        $user = AuthService::requireApiAuth();
+        return $user ? (int)$user['id'] : null;
     }
 
     /**
@@ -73,6 +56,9 @@ class AvatarFrameController {
                 return;
             }
             $input = json_decode(file_get_contents('php://input'), true);
+            if (!AuthService::requireCsrfJson(is_array($input) ? $input : null)) {
+                return;
+            }
             $frameKey = is_array($input) ? (string)($input['frame_key'] ?? '') : '';
 
             $result = AvatarFrame::purchaseFrame($userId, $frameKey);
@@ -107,6 +93,9 @@ class AvatarFrameController {
                 return;
             }
             $input = json_decode(file_get_contents('php://input'), true);
+            if (!AuthService::requireCsrfJson(is_array($input) ? $input : null)) {
+                return;
+            }
             $frameKey = (is_array($input) && array_key_exists('frame_key', $input) && $input['frame_key'] !== null)
                 ? (string)$input['frame_key']
                 : null;

@@ -9,6 +9,12 @@ class JwtService {
     private const DEFAULT_SECRET = 'dictaflow_jwt_toeic_2026_super_secure_key_#892!';
 
     private static function getSecret(): string {
+        if (class_exists('Database')) {
+            $env = Database::getEnv('JWT_SECRET');
+            if (!empty($env)) {
+                return $env;
+            }
+        }
         $env = getenv('JWT_SECRET');
         return !empty($env) ? $env : self::DEFAULT_SECRET;
     }

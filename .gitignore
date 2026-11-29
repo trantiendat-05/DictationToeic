@@ -23,8 +23,12 @@ Thumbs.db
 *.swp
 *.bak
 
-# Logs
+# Logs & Runtime Env
 *.log
+.env
+.env.local
+config/env.json
+data/google_jwks_cache.json
 
 # 2023 raw tests folder & unused raw audio sources
 2023/

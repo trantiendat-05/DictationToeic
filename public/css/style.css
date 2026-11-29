@@ -8508,3 +8508,82 @@ input[type="text"]:focus, select:focus, textarea:focus {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+ * GOOGLE IDENTITY SERVICES SIGN-IN SECTION
+ * ========================================================= */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    color: #6B7280;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #E5E7EB;
+}
+
+.google-signin-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.google-btn-host {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.google-btn-skeleton {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.google-btn-disabled {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #F9FAFB;
+    border: 1px solid #D1D5DB;
+    color: #4B5563;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: not-allowed;
+    text-align: center;
+}
+
+.google-auth-alert {
+    margin-bottom: 4px;
+}
+
+.google-auth-status {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0F766E;
+    padding: 6px 0;
+}

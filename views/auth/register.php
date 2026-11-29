@@ -26,6 +26,7 @@ require __DIR__ . '/../layouts/header.php';
         <?php endif; ?>
 
         <form action="/dang-ky" method="POST" class="auth-form" novalidate>
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(AuthService::getCsrfToken()) ?>">
             <?php if (!empty($redirect)): ?>
                 <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
             <?php endif; ?>
@@ -57,6 +58,11 @@ require __DIR__ . '/../layouts/header.php';
 
             <button type="submit" class="btn btn-primary btn-auth-submit">TẠO TÀI KHOẢN & VÀO HỌC NGAY</button>
         </form>
+
+        <?php
+        $googleAuthContext = 'register';
+        require __DIR__ . '/_google_signin.php';
+        ?>
 
         <div class="auth-footer">
             <p>Đã có tài khoản? <a href="/dang-nhap<?= !empty($redirect) ? '?redirect=' . urlencode($redirect) : '' ?>" class="auth-link">Đăng nhập ngay</a></p>

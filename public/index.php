@@ -213,6 +213,10 @@ switch ($route) {
         (new AuthController())->logout();
         break;
 
+    case 'api/auth/google':
+        (new AuthController())->googleLogin();
+        break;
+
     case 'profile':
         (new AuthController())->profile();
         break;

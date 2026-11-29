@@ -2,8 +2,8 @@
 /**
  * Authentication Service
  * DictaFlow - Minimalist English Dictation Platform
- * Manages user authentication state via signed JWT (JSON Web Token - HS256)
- * Strictly 2 credentials: username and password
+ * Manages user authentication state via signed JWT (HttpOnly/SameSite/Secure cookie)
+ * plus PHP session CSRF protection and API authentication middleware.
  */
 
 require_once __DIR__ . '/../models/User.php';
@@ -13,19 +13,90 @@ require_once __DIR__ . '/JwtService.php';
 class AuthService {
     public const JWT_COOKIE = 'dictaflow_jwt';
 
+    public static function isHttps(): bool {
+        if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
+            return true;
+        }
+        if (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https') {
+            return true;
+        }
+        if ((string)($_SERVER['SERVER_PORT'] ?? '') === '443') {
+            return true;
+        }
+        return false;
+    }
+
     public static function init(): void {
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
             @ini_set('session.cookie_httponly', '1');
             @ini_set('session.use_only_cookies', '1');
+            @session_set_cookie_params([
+                'lifetime' => 0,
+                'path' => '/',
+                'httponly' => true,
+                'secure' => self::isHttps(),
+                'samesite' => 'Lax',
+            ]);
             @session_start();
         }
     }
 
     /**
-     * Authenticate user, issue a signed JWT and store in HttpOnly cookie
+     * Lấy hoặc sinh CSRF token gắn với session hiện tại
+     */
+    public static function getCsrfToken(): string {
+        self::init();
+        if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    public static function verifyCsrfToken(?string $token): bool {
+        self::init();
+        $sessionToken = $_SESSION['csrf_token'] ?? '';
+        if (!is_string($sessionToken) || $sessionToken === '' || !is_string($token) || $token === '') {
+            return false;
+        }
+        return hash_equals($sessionToken, trim($token));
+    }
+
+    public static function extractCsrfFromRequest(?array $jsonBody = null): ?string {
+        $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+        if (is_string($headerToken) && trim($headerToken) !== '') {
+            return trim($headerToken);
+        }
+        if (is_array($jsonBody) && !empty($jsonBody['csrf_token'])) {
+            return trim((string)$jsonBody['csrf_token']);
+        }
+        if (!empty($_POST['csrf_token'])) {
+            return trim((string)$_POST['csrf_token']);
+        }
+        return null;
+    }
+
+    public static function requireCsrfJson(?array $jsonBody = null): bool {
+        $token = self::extractCsrfFromRequest($jsonBody);
+        if (!self::verifyCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Phiên bảo mật CSRF không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang và thử lại.'
+            ]);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Authenticate user, rotate session ID, issue signed JWT & set secure HttpOnly cookie
      */
     public static function login(array $user, bool $remember = true): string {
         self::init();
+
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            @session_regenerate_id(true);
+        }
 
         $ttl = $remember ? (86400 * 30) : 86400; // 30 days or 24 hours
         $token = JwtService::encode([
@@ -34,19 +105,22 @@ class AuthService {
             'role' => $user['role'] ?? 'user'
         ], $ttl);
 
-        // Store JWT token in secure HTTP-only Cookie
+        // Store JWT token in secure HttpOnly Cookie
         if (!headers_sent()) {
             setcookie(self::JWT_COOKIE, $token, [
                 'expires' => time() + $ttl,
                 'path' => '/',
                 'httponly' => true,
                 'samesite' => 'Lax',
-                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                'secure' => self::isHttps()
             ]);
         }
 
         // Keep in session for fast current-request verification
         $_SESSION['dictaflow_jwt_token'] = $token;
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
 
         // Migrate any anonymous/guest progress to this user account
         $guestUid = $_COOKIE['dictaflow_uid'] ?? '';
@@ -58,21 +132,37 @@ class AuthService {
     }
 
     /**
-     * Invalidate authentication and destroy JWT cookie
+     * Invalidate authentication, destroy JWT cookie and session cleanly
      */
     public static function logout(): void {
         self::init();
         unset($_SESSION['dictaflow_jwt_token']);
         unset($_SESSION['dictaflow_auth_user']);
+        unset($_SESSION['csrf_token']);
 
         if (!headers_sent()) {
-            setcookie(self::JWT_COOKIE, '', time() - 86400, '/');
-            // Clean legacy cookies if any
+            $cookieOpts = [
+                'expires' => time() - 86400,
+                'path' => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+                'secure' => self::isHttps(),
+            ];
+            setcookie(self::JWT_COOKIE, '', $cookieOpts);
             if (isset($_COOKIE['dictaflow_auth_token'])) {
-                setcookie('dictaflow_auth_token', '', time() - 86400, '/');
+                setcookie('dictaflow_auth_token', '', $cookieOpts);
+            }
+            if (session_status() === PHP_SESSION_ACTIVE && session_name() !== '') {
+                setcookie(session_name(), '', $cookieOpts);
             }
         }
-        session_regenerate_id(true);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+            if (!headers_sent()) {
+                @session_destroy();
+            }
+        }
     }
 
     /**
@@ -136,5 +226,22 @@ class AuthService {
             header('Location: ' . $target);
             exit;
         }
+    }
+
+    /**
+     * Middleware xác thực API trả về HTTP 401 JSON nếu chưa đăng nhập hoặc token hết hạn
+     */
+    public static function requireApiAuth(): ?array {
+        $user = self::user();
+        if (!$user || (int)($user['id'] ?? 0) <= 0) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'require_login' => true,
+                'message' => 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
+            ]);
+            return null;
+        }
+        return $user;
     }
 }

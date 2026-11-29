@@ -9,6 +9,7 @@ require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/PracticeRecord.php';
 require_once __DIR__ . '/../models/SupportMessage.php';
 require_once __DIR__ . '/../services/AuthService.php';
+require_once __DIR__ . '/../services/GoogleAuthService.php';
 
 class AuthController {
     public function showLogin(): void {
@@ -36,6 +37,14 @@ class AuthController {
         $password = trim($_POST['password'] ?? '');
         $remember = !empty($_POST['remember']);
         $redirect = trim($_POST['redirect'] ?? '');
+
+        if (!AuthService::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            $_SESSION['auth_error'] = 'Phiên bảo mật CSRF không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.';
+            $target = 'index.php?route=login';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
+            exit;
+        }
 
         if (empty($username) || empty($password)) {
             $_SESSION['auth_error'] = 'Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.';
@@ -95,6 +104,14 @@ class AuthController {
         $password = trim($_POST['password'] ?? '');
         $passwordConfirm = trim($_POST['password_confirm'] ?? '');
         $redirect = trim($_POST['redirect'] ?? '');
+
+        if (!AuthService::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            $_SESSION['auth_error'] = 'Phiên bảo mật CSRF không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.';
+            $target = 'index.php?route=register';
+            if (!empty($redirect)) $target .= '&redirect=' . urlencode($redirect);
+            header('Location: ' . $target);
+            exit;
+        }
 
         if (empty($username) || empty($password) || empty($passwordConfirm)) {
             $_SESSION['auth_error'] = 'Vui lòng điền đầy đủ tên tài khoản và mật khẩu.';
@@ -168,14 +185,17 @@ class AuthController {
 
     public function changePassword(): void {
         header('Content-Type: application/json; charset=utf-8');
-        
-        if (!AuthService::check()) {
-            http_response_code(401);
-            echo json_encode(['success' => false, 'message' => 'Vui lòng đăng nhập để thực hiện thao tác này.']);
+
+        $authUser = AuthService::requireApiAuth();
+        if (!$authUser) {
             exit;
         }
 
         $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+        if (!AuthService::requireCsrfJson(is_array($input) ? $input : null)) {
+            exit;
+        }
+
         $currentPassword = trim($input['current_password'] ?? '');
         $newPassword = trim($input['new_password'] ?? '');
         $confirmPassword = trim($input['confirm_password'] ?? '');
@@ -218,5 +238,85 @@ class AuthController {
 
         $pageTitle = 'Hồ Sơ Của Tôi';
         require __DIR__ . '/../views/auth/profile.php';
+    }
+
+    /**
+     * API Đăng nhập bằng Google Identity Services (POST /api/auth/google)
+     * Chỉ tin tưởng credential ID token đã được xác minh chữ ký RS256, iss, aud, exp ở backend.
+     */
+    public function googleLogin(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        AuthService::init();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Phương thức không hợp lệ.']);
+            return;
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($input)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Dữ liệu gửi lên không hợp lệ.']);
+            return;
+        }
+
+        if (!AuthService::requireCsrfJson($input)) {
+            return;
+        }
+
+        if (!GoogleAuthService::isConfigured()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'Chức năng đăng nhập Google chưa được cấu hình GOOGLE_CLIENT_ID.']);
+            return;
+        }
+
+        // Chỉ đọc credential ID token, tuyệt đối không nhận email/username/google_id tự gửi từ client
+        $credential = trim((string)($input['credential'] ?? ''));
+        if ($credential === '') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Thiếu Google ID token (credential).']);
+            return;
+        }
+
+        $verification = GoogleAuthService::verifyIdToken($credential);
+        if (!$verification['success'] || empty($verification['claims'])) {
+            http_response_code(401);
+            echo json_encode([
+                'success' => false,
+                'message' => $verification['message'] ?? 'Xác thực Google thất bại.'
+            ]);
+            return;
+        }
+
+        $user = User::findOrLinkGoogleAccount($verification['claims']);
+        if (!$user || empty($user['id'])) {
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể liên kết hoặc tạo tài khoản Google lúc này.'
+            ]);
+            return;
+        }
+
+        // Tạo session + JWT cookie theo cơ chế bảo mật hiện tại của website
+        AuthService::login($user, true);
+
+        $redirect = trim((string)($input['redirect'] ?? ''));
+        $isSafeLocalRedirect = $redirect !== '' && (
+            (str_starts_with($redirect, '/') && !str_starts_with($redirect, '//') && !str_contains($redirect, '\\')) ||
+            str_starts_with($redirect, 'index.php')
+        );
+
+        echo json_encode([
+            'success' => true,
+            'redirect' => $isSafeLocalRedirect ? $redirect : '/luyen-nghe',
+            'user' => [
+                'id' => (int)$user['id'],
+                'username' => $user['username'],
+                'name' => $user['name'] ?? $user['username'],
+                'role' => $user['role'] ?? 'user',
+            ],
+        ]);
     }
 }

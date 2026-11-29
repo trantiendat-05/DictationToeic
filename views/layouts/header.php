@@ -41,6 +41,7 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
     <meta charset="UTF-8">
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars(AuthService::getCsrfToken()) ?>">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | ' : '' ?>TOEIC Dictation - Luyện Nghe Chép Chính Tả Tiếng Anh</title>
     <meta name="description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Nền tảng luyện nghe và chép chính tả tiếng Anh tối giản, chuẩn giọng bản xứ Part 1 & Part 2. Chia ô từng từ thông minh, hỗ trợ sửa lỗi tức thì.' ?>">
     <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl ?? ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">
@@ -646,9 +647,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
                 if (submitBtn) submitBtn.disabled = true;
 
                 try {
+                    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
                     const res = await fetch('/api/change-password', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': csrfMeta ? csrfMeta.content : ''
+                        },
                         body: JSON.stringify({ current_password: cur, new_password: nxt, confirm_password: cfm })
                     });
                     const data = await res.json();
@@ -1717,9 +1722,13 @@ $isNavProfile   = in_array($currentRoute, ['profile', 'tai-khoan']) || str_start
             showFrameShopAlert('');
             let shouldActivateBurst = false;
             try {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
                 const res = await fetch(endpoint, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfMeta ? csrfMeta.content : ''
+                    },
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
