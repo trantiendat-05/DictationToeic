@@ -10,35 +10,40 @@ require __DIR__ . '/layouts/header.php';
          ========================================================================= -->
     <section class="landing-hero-section">
         <div class="container">
-            <div class="landing-hero-content">
-                <h1 class="landing-hero-title">
-                    Nghe Chuẩn Từng Từ, Bứt Phá Kỹ Năng Nghe Tiếng Anh
-                </h1>
-
-                <p class="landing-hero-desc">
-                    Luyện nghe chép chính tả theo từng câu với audio bản xứ kết hợp từ vựng theo chủ đề và thử thách phản xạ trên TOEIC Dictation.
-                </p>
-
-                <div class="landing-hero-actions">
-                    <a href="/luyen-nghe" class="btn-landing-primary">
-                        <span>Bắt đầu học</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a href="#features" class="btn-landing-secondary">
-                        Khám phá tính năng
-                    </a>
-                </div>
-
-                <!-- KHU VỰC MINH HỌA GIAO DIỆN DICTATION -->
-                <div class="hero-illustration-wrapper">
+            <div class="hero-split-grid">
+                <div class="hero-split-media">
                     <div class="hero-banner-showcase">
                         <img src="/images/hero-banner.jpg"
                              alt="Minh họa không gian luyện nghe chép chính tả tiếng Anh trực tuyến TOEIC Dictation"
                              class="hero-banner-img"
                              loading="eager">
                     </div>
+                </div>
 
-                    <div class="landing-mockup-card">
+                <div class="hero-split-text">
+                    <h1 class="landing-hero-title">
+                        Nghe Chuẩn Từng Từ, Bứt Phá Kỹ Năng Nghe Tiếng Anh
+                    </h1>
+
+                    <p class="landing-hero-desc">
+                        Luyện nghe chép chính tả theo từng câu với audio bản xứ kết hợp từ vựng theo chủ đề và thử thách phản xạ trên TOEIC Dictation.
+                    </p>
+
+                    <div class="landing-hero-actions">
+                        <a href="/luyen-nghe" class="btn-landing-primary">
+                            <span>Bắt đầu học</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                        <a href="#features" class="btn-landing-secondary">
+                            Khám phá tính năng
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHU VỰC MINH HỌA GIAO DIỆN DICTATION -->
+            <div class="hero-illustration-wrapper">
+                <div class="landing-mockup-card">
                         <div class="mockup-header-row">
                             <div class="mockup-indicator">
                                 <span class="mockup-dot red"></span>
@@ -98,7 +103,6 @@ require __DIR__ . '/layouts/header.php';
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
     </section>
 
