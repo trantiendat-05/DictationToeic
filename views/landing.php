@@ -31,6 +31,13 @@ require __DIR__ . '/layouts/header.php';
 
                 <!-- KHU VỰC MINH HỌA GIAO DIỆN DICTATION -->
                 <div class="hero-illustration-wrapper">
+                    <div class="hero-banner-showcase">
+                        <img src="/images/hero-banner.jpg"
+                             alt="Minh họa không gian luyện nghe chép chính tả tiếng Anh trực tuyến TOEIC Dictation"
+                             class="hero-banner-img"
+                             loading="eager">
+                    </div>
+
                     <div class="landing-mockup-card">
                         <div class="mockup-header-row">
                             <div class="mockup-indicator">
