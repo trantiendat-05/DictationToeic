@@ -21,20 +21,36 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentIndex = 0;
     let isFlipped = false;
 
-    // Mastered words tracked in LocalStorage
-    let masteredWordIds = new Set();
+    // Mastered words isolated per user account from MySQL (never shared via localStorage)
+    const initialMastered = Array.isArray(window.VOCAB_MASTERED_IDS) ? window.VOCAB_MASTERED_IDS : [];
+    let masteredWordIds = new Set(initialMastered.map(id => parseInt(id, 10)).filter(id => !isNaN(id)));
+
     try {
-        const stored = localStorage.getItem('dictaflow_mastered_words');
-        if (stored) {
-            masteredWordIds = new Set(JSON.parse(stored));
-        }
+        // Xóa dữ liệu cache trình duyệt cũ dùng chung giữa các tài khoản
+        localStorage.removeItem('dictaflow_mastered_words');
     } catch (e) {}
 
-    function saveMasteredWords() {
-        try {
-            localStorage.setItem('dictaflow_mastered_words', JSON.stringify([...masteredWordIds]));
-        } catch (e) {}
+    async function persistMasteredWord(wordId, isMastered) {
         updateMasteredCounter();
+        try {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const res = await fetch('/api/vocabulary/toggle-mastered', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfMeta ? csrfMeta.content : ''
+                },
+                body: JSON.stringify({ word_id: wordId, mastered: Boolean(isMastered) })
+            });
+            const data = await res.json();
+            if (data && data.success && Array.isArray(data.mastered_ids)) {
+                masteredWordIds = new Set(data.mastered_ids.map(id => parseInt(id, 10)));
+                updateMasteredCounter();
+            }
+        } catch (e) {
+            console.warn('Không thể đồng bộ từ đã thuộc lên máy chủ:', e);
+        }
     }
 
     function updateMasteredCounter() {
@@ -346,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filteredWords.length === 0) return;
         const w = filteredWords[currentIndex];
         masteredWordIds.add(w.id);
-        saveMasteredWords();
+        persistMasteredWord(w.id, true);
 
         // Audio feedback
         if (typeof SoundFX !== 'undefined') SoundFX.playCorrect();
@@ -364,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filteredWords.length === 0) return;
         const w = filteredWords[currentIndex];
         masteredWordIds.delete(w.id);
-        saveMasteredWords();
+        persistMasteredWord(w.id, false);
 
         if (currentStatus === 'mastered') {
             filteredWords = scopedWords.filter(item => masteredWordIds.has(item.id));
@@ -503,13 +519,16 @@ document.addEventListener('DOMContentLoaded', () => {
         vocabWordsGrid.querySelectorAll('.btn-toggle-mastered').forEach(btn => {
             btn.addEventListener('click', () => {
                 const wid = parseInt(btn.dataset.id, 10);
+                let nextState = false;
                 if (masteredWordIds.has(wid)) {
                     masteredWordIds.delete(wid);
+                    nextState = false;
                 } else {
                     masteredWordIds.add(wid);
+                    nextState = true;
                     if (typeof SoundFX !== 'undefined') SoundFX.playCorrect();
                 }
-                saveMasteredWords();
+                persistMasteredWord(wid, nextState);
                 renderListView();
             });
         });

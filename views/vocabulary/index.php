@@ -40,7 +40,7 @@ require __DIR__ . '/../layouts/header.php';
                 </div>
                 <div class="vocab-learned-summary">
                     <span class="learned-label">ĐÃ THUỘC:</span>
-                    <span class="learned-counter font-mono" id="learnedCounterBadge">0 / <?= count($words) ?></span>
+                    <span class="learned-counter font-mono" id="learnedCounterBadge"><?= count($masteredWordIds ?? []) ?> / <?= count($words) ?></span>
                 </div>
             </div>
         </div>
@@ -241,8 +241,9 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 
 <script>
-    // Embed vocabulary dataset safely
+    // Embed vocabulary dataset & per-user MySQL mastered progress safely
     window.VOCAB_DATA = <?= json_encode($data, JSON_UNESCAPED_UNICODE) ?>;
+    window.VOCAB_MASTERED_IDS = <?= json_encode(array_values($masteredWordIds ?? [])) ?>;
 </script>
 <script src="/js/vocabulary.js?v=<?= file_exists(__DIR__ . '/../../public/js/vocabulary.js') ? filemtime(__DIR__ . '/../../public/js/vocabulary.js') : time() ?>"></script>
 

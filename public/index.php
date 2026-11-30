@@ -262,6 +262,10 @@ switch ($route) {
         (new MessageController())->apiGetConversations();
         break;
 
+    case 'api/vocabulary/toggle-mastered':
+        (new VocabularyController())->apiToggleMastered();
+        break;
+
     case 'api/avatar-frames':
         (new AvatarFrameController())->apiGetState();
         break;

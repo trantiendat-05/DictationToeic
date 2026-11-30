@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../services/UserService.php';
 require_once __DIR__ . '/../services/AuthService.php';
+require_once __DIR__ . '/../models/VocabularyProgress.php';
 
 class VocabularyController {
     private static function loadData(): array {
@@ -55,6 +56,10 @@ class VocabularyController {
                 $groupCounts[$gid]++;
             }
         }
+
+        $authUser = AuthService::user();
+        $userId = (int)($authUser['id'] ?? 0);
+        $masteredWordIds = VocabularyProgress::getMasteredWordIds($userId);
 
         $pageTitle = '600 Từ Vựng Tiếng Anh Theo 50 Chủ Đề - TOEIC Dictation';
         $pageDescription = 'Hệ thống 600 từ vựng tiếng Anh thương mại chia theo 10 nhóm và 50 chủ đề với Flashcard 3D, phát âm IPA chuẩn bản xứ, câu ví dụ và trắc nghiệm ghi nhớ nhanh.';
@@ -111,6 +116,53 @@ class VocabularyController {
             'groups' => $data['groups'] ?? [],
             'topics' => $data['topics'] ?? []
         ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /**
+     * API lưu trạng thái Đã thuộc / Chưa thuộc cho từng tài khoản trong MySQL
+     * POST /api/vocabulary/toggle-mastered
+     */
+    public function apiToggleMastered(): void {
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Phương thức không hợp lệ.']);
+            exit;
+        }
+
+        $authUser = AuthService::requireApiAuth();
+        if (!$authUser) {
+            exit;
+        }
+
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($input) || !AuthService::requireCsrfJson($input)) {
+            if (!is_array($input)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Dữ liệu không hợp lệ.']);
+            }
+            exit;
+        }
+
+        $wordId = (int)($input['word_id'] ?? 0);
+        if ($wordId <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Thiếu mã từ vựng hợp lệ.']);
+            exit;
+        }
+
+        $mastered = !empty($input['mastered']);
+        $masteredIds = VocabularyProgress::setWordMastered((int)$authUser['id'], $wordId, $mastered);
+
+        echo json_encode([
+            'success' => true,
+            'word_id' => $wordId,
+            'mastered' => $mastered,
+            'mastered_count' => count($masteredIds),
+            'mastered_ids' => $masteredIds,
+        ]);
         exit;
     }
 }
