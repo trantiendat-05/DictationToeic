@@ -20,7 +20,7 @@ require __DIR__ . '/layouts/header.php';
                 </p>
 
                 <div class="landing-hero-actions">
-                    <a href="/dang-nhap?redirect=/luyen-nghe" class="btn-landing-primary">
+                    <a href="/luyen-nghe" class="btn-landing-primary">
                         <span>Bắt đầu học</span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
@@ -628,7 +628,7 @@ require __DIR__ . '/layouts/header.php';
                         Tạo tài khoản và bắt đầu bài nghe chép chính tả đầu tiên ngay hôm nay.
                     </p>
                     <div class="cta-actions-group">
-                        <a href="/dang-ky" class="btn-cta-main">
+                        <a href="/luyen-nghe" class="btn-cta-main">
                             <span>Bắt đầu luyện tập</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>

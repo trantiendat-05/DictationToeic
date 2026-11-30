@@ -11,15 +11,6 @@ require_once __DIR__ . '/../services/AuthService.php';
 
 class LessonController {
     public function index(): void {
-        // YÊU CẦU ĐĂNG NHẬP ĐỂ VÀO TRANG LUYỆN NGHE
-        if (!AuthService::check()) {
-            AuthService::init();
-            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập để truy cập kho bài luyện nghe và bắt đầu học tập.';
-            $targetUrl = '/luyen-nghe' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '');
-            header('Location: /dang-nhap?redirect=' . urlencode($targetUrl));
-            exit;
-        }
-
         $level = $_GET['level'] ?? null;
         $categories = Category::getAll();
 
@@ -64,8 +55,8 @@ class LessonController {
 
         // Mỗi Part đều thuộc về danh mục của năm đó
         $lessons = Lesson::getAll($level, $categoryId, $searchQuery);
-        
-        $userId = UserService::getUserId();
+
+        $userId = AuthService::check() ? UserService::getUserId() : null;
         $stats = PracticeRecord::getStats($userId);
 
         $maxTest = ($selectedYear === '2023' ? 10 : 8);
