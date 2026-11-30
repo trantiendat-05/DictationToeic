@@ -632,7 +632,8 @@ require __DIR__ . '/layouts/header.php';
          ========================================================================= -->
     <section class="landing-cta-section reveal-on-scroll" id="cta">
         <div class="container">
-            <div class="landing-cta-card">
+            <?php $ctaBannerVer = file_exists(__DIR__ . '/../public/images/cta-banner.jpg') ? filemtime(__DIR__ . '/../public/images/cta-banner.jpg') : time(); ?>
+            <div class="landing-cta-card landing-cta-banner" style="background-image: linear-gradient(90deg, rgba(15, 118, 110, 0.36) 0%, rgba(13, 148, 136, 0.26) 50%, rgba(15, 118, 110, 0.44) 100%), url('/images/cta-banner.jpg?v=<?= $ctaBannerVer ?>');">
                 <div class="cta-content">
                     <h2 class="cta-title">Sẵn Sàng Cải Thiện Kỹ Năng Nghe Của Bạn?</h2>
                     <p class="cta-desc">
