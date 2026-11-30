@@ -4705,7 +4705,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
 
 .hero-split-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 40px;
     align-items: center;
     margin-bottom: 40px;
@@ -4846,7 +4846,7 @@ input[type="text"]:focus, select:focus, textarea:focus {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 84% center;
+    object-position: center;
 }
 
 .landing-mockup-card {

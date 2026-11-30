@@ -11,15 +11,6 @@ require __DIR__ . '/layouts/header.php';
     <section class="landing-hero-section">
         <div class="container">
             <div class="hero-split-grid">
-                <div class="hero-split-media">
-                    <div class="hero-banner-showcase">
-                        <img src="/images/hero-banner.jpg"
-                             alt="Minh họa không gian luyện nghe chép chính tả tiếng Anh trực tuyến TOEIC Dictation"
-                             class="hero-banner-img"
-                             loading="eager">
-                    </div>
-                </div>
-
                 <div class="hero-split-text">
                     <h1 class="landing-hero-title">
                         Nghe Chuẩn Từng Từ, Bứt Phá Kỹ Năng Nghe Tiếng Anh
@@ -37,6 +28,15 @@ require __DIR__ . '/layouts/header.php';
                         <a href="#features" class="btn-landing-secondary">
                             Khám phá tính năng
                         </a>
+                    </div>
+                </div>
+
+                <div class="hero-split-media">
+                    <div class="hero-banner-showcase">
+                        <img src="/images/hero-banner.jpg?v=<?= file_exists(__DIR__ . '/../public/images/hero-banner.jpg') ? filemtime(__DIR__ . '/../public/images/hero-banner.jpg') : time() ?>"
+                             alt="Minh họa học viên đeo tai nghe luyện nghe chép chính tả TOEIC Dictation"
+                             class="hero-banner-img"
+                             loading="eager">
                     </div>
                 </div>
             </div>
