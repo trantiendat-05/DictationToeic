@@ -1,30 +1,25 @@
-FROM php:8.2-apache
+# Stage 1: Build Spring Boot JAR with Maven
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /build
+COPY spring-app/pom.xml .
+RUN mvn dependency:go-offline -B
+COPY spring-app/src ./src
+RUN mvn clean package -DskipTests -B
 
-# Cài đặt các extension cần thiết (PDO MySQL)
-RUN apt-get update && apt-get install -y \
-    default-mysql-client \
-    && docker-php-ext-install pdo pdo_mysql \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# Stage 2: Lightweight JRE runtime
+FROM eclipse-temurin:17-jre
+WORKDIR /app
 
-# Kích hoạt module rewrite & cấu hình AllowOverride All cho public/
-RUN a2enmod rewrite && \
-    echo '<Directory /var/www/html/public>\n    Options -Indexes +FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>' > /etc/apache2/conf-available/override.conf && \
-    a2enconf override
+# Copy compiled JAR
+COPY --from=build /build/target/toeic-dictation-spring-1.0.0.jar /app/app.jar
 
-# Cấu hình DocumentRoot trỏ vào thư mục public/
-ENV APACHE_DOCUMENT_ROOT /var/www/html/public
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
-RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+# Copy data & audio assets from repository root
+COPY data /app/data
+COPY AUDIO /app/AUDIO
+COPY AUDIO_CLIPS /app/AUDIO_CLIPS
 
-# Copy mã nguồn và cấp quyền thư mục data & public
-COPY . /var/www/html/
-RUN chown -R www-data:www-data /var/www/html/data /var/www/html/public
+ENV APP_WORKSPACE_DIR=/app
+ENV TZ=Asia/Ho_Chi_Minh
 
-# Script khởi động tại RUNTIME:
-# 1. Trích xuất toàn bộ biến môi trường Railway ra file config/env.json cho PHP & Apache
-# 2. Chuyển tiếp toàn bộ biến môi trường Railway sang Apache (PassEnv & railway-env.conf)
-# 3. Xóa triệt để mọi file MPM xung đột (mpm_event, mpm_worker)
-# 4. Đảm bảo chỉ có duy nhất mpm_prefork cho PHP
-# 5. Gán dynamic PORT do Railway chỉ định
-# 6. Tự động kích hoạt khởi tạo Database MySQL và nạp bài học
-CMD ["sh", "-c", "php -r 'file_put_contents(\"/var/www/html/config/env.json\", json_encode(getenv()));' && chown www-data:www-data /var/www/html/config/env.json 2>/dev/null || true && echo 'PassEnv MYSQL_URL MYSQLHOST MYSQLPORT MYSQLUSER MYSQLPASSWORD MYSQLDATABASE DATABASE_URL JWT_SECRET GOOGLE_CLIENT_ID PORT' > /etc/apache2/conf-available/railway-env.conf && a2enconf railway-env 2>/dev/null || true && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && a2enmod mpm_prefork 2>/dev/null || true && sed -i \"s/Listen 80/Listen ${PORT:-80}/g\" /etc/apache2/ports.conf && sed -i \"s/:80/:${PORT:-80}/g\" /etc/apache2/sites-available/*.conf && php -r 'require \"/var/www/html/config/database.php\"; Database::getConnection();' 2>/dev/null || true && apache2-foreground"]
+EXPOSE 8000
+ENTRYPOINT ["sh", "-c", "java -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -jar /app/app.jar --server.port=${PORT:-8000}"]

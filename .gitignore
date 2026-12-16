@@ -1,25 +1,20 @@
 # ===================================================
-# DictaFlow - Git Ignore Configuration
+# TOEIC Dictation - Git Ignore Configuration
 # ===================================================
 
-# Audio Files (Dung lượng lớn ~309MB, nên để trên Drive/OneDrive nếu public repo)
-# Bỏ comment dòng dưới nếu muốn loại trừ toàn bộ thư mục AUDIO khi push lên GitHub:
-# AUDIO/
-
-# Python Cache & Virtual Environments
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-*.venv
-env/
-venv/
+# Maven / Java Build Outputs
+target/
+spring-app/target/
+*.jar
+*.war
+*.class
 
 # OS & Editor Files
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+*.iml
 *.swp
 *.bak
 
@@ -27,14 +22,10 @@ Thumbs.db
 *.log
 .env
 .env.local
-config/env.json
 data/google_jwks_cache.json
 
-# 2023 raw tests folder & unused raw audio sources
+# Raw / Temporary Data
 2023/
 AUDIO/Test */
 temp*
 data/ets_2023_lessons_clean.json
-
-
-
